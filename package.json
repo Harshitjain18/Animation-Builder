@@ -17,7 +17,13 @@
     "still": "node tools/still.js",
     "studio": "node tools/serve.js",
     "serve": "node bin/lumen serve the_last_light",
-    "test": "node tools/test.js"
+    "doctor": "node bin/lumen doctor",
+    "test": "node tools/test.js",
+    "test:core": "node --test tests/*.test.mjs",
+    "test:all": "node --test tests/*.test.mjs && node tools/test.js --strict",
+    "build:afterglow": "node bin/lumen build afterglow",
+    "check:afterglow": "node bin/lumen check afterglow",
+    "new": "node bin/lumen new"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

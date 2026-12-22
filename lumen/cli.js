@@ -2,6 +2,8 @@
 // Lumen — general code-only SVG film system CLI.
 //
 //   lumen projects [--json]
+//   lumen new <slug> [--title T]      scaffold projects/<slug> from the creative kit template
+//   lumen doctor [--json]             inspect local toolchain (node/python/ffmpeg/chrome/TTS/fonts)
 //   lumen build <slug> [--out DIR] [--workers N] [--streaming] [--force|--no-cache]
 //                      [--force-voice] [--skip-render|--skip-stills|--skip-studio|--skip-srt|--skip-audio|--skip-voice]
 //                      [--only stage,stage,...] [--strict-check] [--no-mux]
@@ -24,6 +26,7 @@ import { renderProject } from './render/engine.js';
 import { buildStudio } from './studio/build.js';
 import { attachShutdown } from './studio/server.js';
 import { runChecks } from './checks.js';
+import { scaffoldProject, doctorReport } from './creative/scaffold.js';
 
 const PYTHON = process.env.LUMEN_PYTHON || 'python3';
 const ALL_STAGES = ['compile', 'voice', 'audio', 'studio', 'srt', 'stills', 'render'];
@@ -39,6 +42,8 @@ Usage:  lumen <command> [project] [options]
 
 Commands:
   projects                         list available projects
+  new <slug> [--title T]           scaffold projects/<slug> from the creative kit template
+  doctor [--json]                  check local toolchain (node/python/ffmpeg/chrome/TTS/fonts)
   build <slug> [stages...]         compile -> voice -> audio -> studio -> srt -> stills -> render
       --out DIR                    output directory (defaults to the project's outDir)
       --workers N                  render workers (default 2)
@@ -136,7 +141,7 @@ function compileFingerprint(state) {
     ...(state.project.fingerprint?.compile || []),
     ...(state.project.fingerprint?.extra || []),
   ];
-  const trees = [state.dir, 'lumen/core', 'src/art', 'src/film', ...extra];
+  const trees = [state.dir, 'lumen/core', 'lumen/packs', 'lumen/creative', 'src/art', 'src/film', ...extra];
   return fingerprintOf({ json: { fpVersion: 2 }, trees }, state.root);
 }
 
@@ -279,6 +284,31 @@ async function cmdProjects(args) {
     console.log(`${r.slug.padEnd(16)} ${String(r.title).padEnd(18)} ${r.resolution.padEnd(9)} ${String(r.fps).padEnd(4)} ${String(r.duration + 's').padEnd(7)} ${(r.scenes + '/' + r.shots).padEnd(6)} ${String(r.cues).padEnd(5)} ${r.outDir.padEnd(12)} ${r.built ? 'yes' : 'no'}`);
   }
   return 0;
+}
+
+async function cmdNew(args) {
+  const slug = args._[0];
+  if (!slug) throw new Error('usage: lumen new <slug> [--title T]');
+  const dir = path.join(REPO_ROOT, 'projects', String(slug));
+  const res = scaffoldProject(dir, { slug: String(slug), title: args.title ? String(args.title) : undefined });
+  console.log(`[new] ${res.slug} — ${res.title}`);
+  console.log(`  created ${path.relative(REPO_ROOT, res.dir) || '.'}/ (${res.files.join(', ')})`);
+  console.log(`  edit ${path.relative(REPO_ROOT, path.join(res.dir, 'creative.mjs'))}, then:`);
+  console.log(`    lumen stills ${res.slug} --nosubs   # quick look frames`);
+  console.log(`    lumen build ${res.slug} --strict-check`);
+  return 0;
+}
+
+async function cmdDoctor(args) {
+  const report = doctorReport({ root: REPO_ROOT });
+  if (args.json) { console.log(JSON.stringify(report, null, 1)); return report.ok ? 0 : 1; }
+  console.log('[doctor] local toolchain');
+  for (const c of report.checks) {
+    const mark = c.ok ? '✓' : c.required ? '✗' : '~';
+    console.log(`  ${mark} ${c.name} — ${c.detail}`);
+  }
+  console.log(report.ok ? '\nOK — required toolchain present' : '\nMISSING required tools (see ✗ above)');
+  return report.ok ? 0 : 1;
 }
 
 function wantStage(args, name) {
@@ -603,6 +633,8 @@ async function main(argv = process.argv.slice(2)) {
   try {
     switch (cmd) {
       case 'projects': return await cmdProjects(args);
+      case 'new': return await cmdNew(args);
+      case 'doctor': return await cmdDoctor(args);
       case 'build': return await cmdBuild(args);
       case 'render': return await cmdRender(args);
       case 'voice': return await cmdVoice(args);

@@ -213,7 +213,11 @@ export function runChecks(state, opts = {}) {
       ok(`master loudness within 1.5 LU of ${targetI} LUFS, TP ≤ ${Math.min(-1.0, targetTP + 0.5).toFixed(1)} dBFS`,
         I !== undefined && Math.abs(I - targetI) <= 1.5 && TP <= targetTP + 0.5,
         `I=${I} LUFS, LRA=${rep.final_ebur128?.LRA}, TP=${TP} dBFS`, 'audio');
-      ok(`dialogue sits ≥ ${minSnr} dB over the ducked bed`, typeof snr === 'number' && snr >= minSnr, `mean SNR ${snr > 0 ? '+' : ''}${snr} dB`, 'audio');
+      if (tl.cues.some(nonSilent)) {
+        ok(`dialogue sits ≥ ${minSnr} dB over the ducked bed`, typeof snr === 'number' && snr >= minSnr, `mean SNR ${snr > 0 ? '+' : ''}${snr} dB`, 'audio');
+      } else {
+        ok('no spoken dialogue — dialogue SNR check not applicable', true, 'silent / instrumental film', 'audio');
+      }
       ok('report matches timeline scenes and SFX count',
         rep.scenes?.length === tl.scenes.length && rep.sfx_events?.length === tl.sfx.length,
         `${rep.scenes?.length} scenes, ${rep.sfx_events?.length} sfx events`, 'audio');

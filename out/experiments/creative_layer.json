@@ -1,0 +1,597 @@
+{
+ "generatedBy": "experiments/exp_creative_layer.mjs",
+ "timestamp": "2026-12-22T20:33:59.010Z",
+ "environment": {
+  "platform": "Linux 7.0.0-44-generic x64",
+  "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+  "cpu_count": 8,
+  "mem_total_gb": 3.6,
+  "node": "v23.11.0",
+  "python": "Python 3.14.4",
+  "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2+esm5 Copyright (c) 2000-2025 the FFmpeg developers",
+  "chrome": "Google Chrome 158.0.8127.107",
+  "numpy_scipy": "python 3.14.4 numpy 2.3.5 scipy 1.16.3"
+ },
+ "creative_kit": {
+  "source_lines": 145,
+  "slug": "afterglow",
+  "title": "Afterglow",
+  "creative": {
+   "source": "creative-kit",
+   "kitVersion": 1,
+   "pack": "anime",
+   "packVersion": "1.0.0"
+  },
+  "resolution": "1280x720",
+  "fps": 24,
+  "duration_s": 19.8,
+  "frames": 475,
+  "scenes": 3,
+  "shots": 7,
+  "cues": 4,
+  "sfx_events": 8,
+  "framings": [
+   "wide",
+   "close",
+   "action",
+   "insert",
+   "medium",
+   "two",
+   "insert"
+  ],
+  "focus": [
+   null,
+   "hina",
+   "sora",
+   null,
+   "sora",
+   null,
+   null
+  ],
+  "score": {
+   "pack": "preset:anime",
+   "config": {
+    "preset": "anime",
+    "tempo": 76,
+    "key": "D"
+   }
+  },
+  "checks_expect": {
+   "width": 1280,
+   "height": 720,
+   "fps": 24,
+   "duration": 19.8,
+   "scenes": 3,
+   "shots": 7,
+   "cues": 4,
+   "sfxEvents": 8
+  },
+  "delivery_stills": [
+   3.08,
+   9.56,
+   16.65
+  ],
+  "cast": {
+   "hina": {
+    "name": "Hina",
+    "hair": "long",
+    "outfit": "sailor",
+    "ahoge": true,
+    "expression": "soft",
+    "provider": "kokoro",
+    "voice": "af_heart:0.78,bf_emma:0.22",
+    "silent": false
+   },
+   "sora": {
+    "name": "Sora",
+    "hair": "short",
+    "outfit": "coat",
+    "ahoge": false,
+    "expression": "neutral",
+    "provider": "piper",
+    "voice": "en_US-ryan-high",
+    "silent": false
+   }
+  },
+  "error_aggregation_demo": {
+   "problems_reported": 19,
+   "example_problems": [
+    "slug: required, lowercase letters/digits/_/- (got \"Bad Slug!\")",
+    "format.width: H.264 output requires an even width",
+    "format.fps: must be between 1 and 60",
+    "cast.hina: voice string \"nope\" must be \"provider:voice\" (e.g. \"piper:en_US-lessac-high\")",
+    "cast.hina.colors.hair: expected #rrggbb, got \"red\"",
+    "cast.hina.chain: unknown chain \"ghost\" (built-in: narrator, mira, pip; or define audio.voice.chains.ghost)"
+   ]
+  }
+ },
+ "visual_pack": {
+  "id": "anime",
+  "version": "1.0.0",
+  "defs_bytes": 5793,
+  "defs_sha256": "b76dbc5d33dfc658fab013e198376f05cc64ea222be16cdff5ac1f54cd1d2a47",
+  "defs_deterministic": true,
+  "defs_external_refs": false,
+  "symbols": [
+   "snow",
+   "petal",
+   "letter",
+   "star",
+   "bird",
+   "lantern"
+  ],
+  "symbol_inserts": {
+   "snow": {
+    "ok": true,
+    "bytes": 27229
+   },
+   "petal": {
+    "ok": true,
+    "bytes": 18558
+   },
+   "letter": {
+    "ok": true,
+    "bytes": 15920
+   },
+   "star": {
+    "ok": true,
+    "bytes": 16764
+   },
+   "bird": {
+    "ok": true,
+    "bytes": 17064
+   },
+   "lantern": {
+    "ok": true,
+    "bytes": 20606
+   }
+  },
+  "matrix": {
+   "dimensions": {
+    "settings": 5,
+    "times": 4,
+    "framings": 6,
+    "weathers": 4
+   },
+   "combos": 480,
+   "valid": 480,
+   "deterministic": 480,
+   "asset_free": 480,
+   "no_duplicate_ids": 480,
+   "no_nan_or_inf": 480,
+   "framing_reaches_pack": 480,
+   "non_trivial": 480,
+   "svg_bytes": {
+    "min": 16954,
+    "max": 75691,
+    "mean": 41419
+   },
+   "total_ms": 1199,
+   "ms_per_combo_3_renders": 2.498
+  },
+  "looks_matrix": {
+   "dimensions": {
+    "hair": 5,
+    "outfits": 5,
+    "expressions": 7
+   },
+   "combos": 175,
+   "deterministic": 175,
+   "clean": 175,
+   "total_ms": 425
+  },
+  "empty_cast_render": {
+   "valid": true,
+   "bytes": 35541
+  }
+ },
+ "score_preset": {
+  "resolved": true,
+  "config": {
+   "tempo": 76,
+   "key": "D"
+  },
+  "afterglow_timeline": {
+   "shape": [
+    2,
+    950400
+   ],
+   "dtype": "float64",
+   "peak": 1.2642,
+   "rms": 0.1742,
+   "finite": true,
+   "deterministic": true,
+   "seconds": 3.998
+  },
+  "standalone_20s": {
+   "shape": [
+    2,
+    960000
+   ],
+   "peak": 1.2642,
+   "rms": 0.1734,
+   "finite": true,
+   "seconds": 3.569
+  },
+  "errors": {
+   "unknown_preset": "ValueError: unknown score preset \"nope\" (built-in: anime)",
+   "tempo_200": "ValueError: anime score preset: tempo must be 48..140 bpm (got 200)",
+   "key_H": "ValueError: anime score preset: unknown key 'H' (use one of A, A#, Ab, B, Bb, C, C#, D, D#, Db, E, Eb, F, F#, G, G#, Gb)",
+   "intensity_loud": "ValueError: anime score preset: intensity must be a number (got 'loud')"
+  }
+ },
+ "scaffold": {
+  "files": [
+   {
+    "name": "creative.mjs",
+    "bytes": 3532,
+    "placeholders_left": false
+   },
+   {
+    "name": "project.mjs",
+    "bytes": 341,
+    "placeholders_left": false
+   },
+   {
+    "name": "README.md",
+    "bytes": 714,
+    "placeholders_left": false
+   }
+  ],
+  "title_defaulted": "Demo Short",
+  "template": {
+   "duration_s": 13.6,
+   "scenes": 2,
+   "shots": 4,
+   "cues": 3,
+   "framings": [
+    "wide",
+    "close",
+    "two",
+    "insert"
+   ]
+  }
+ },
+ "doctor": {
+  "ok": true,
+  "required_ok": 5,
+  "required_total": 5,
+  "optional_ok": 4,
+  "optional_total": 4,
+  "checks": [
+   {
+    "name": "node",
+    "ok": true,
+    "required": true,
+    "detail": "v23.11.0"
+   },
+   {
+    "name": "python (numpy + scipy)",
+    "ok": true,
+    "required": true,
+    "detail": "python3: python 3.14.4, numpy 2.3.5, scipy 1.16.3"
+   },
+   {
+    "name": "ffmpeg",
+    "ok": true,
+    "required": true,
+    "detail": "ffmpeg version 8.0.1-3ubuntu2+esm5 Copyright (c) 2000-2025 the FFmpeg developers"
+   },
+   {
+    "name": "ffprobe",
+    "ok": true,
+    "required": true,
+    "detail": "ffprobe version 8.0.1-3ubuntu2+esm5 Copyright (c) 2007-2025 the FFmpeg developers"
+   },
+   {
+    "name": "chrome",
+    "ok": true,
+    "required": true,
+    "detail": "Google Chrome 158.0.8127.107"
+   },
+   {
+    "name": "piper TTS (optional)",
+    "ok": true,
+    "required": false,
+    "detail": "piper-tts installed; 3 voice(s): en_US-lessac-high, en_US-libritts_r-medium, en_US-ryan-high"
+   },
+   {
+    "name": "kokoro + ASR QA (optional)",
+    "ok": true,
+    "required": false,
+    "detail": "kokoro-onnx + faster-whisper ready; kokoro model files present"
+   },
+   {
+    "name": "fonts Lato + C059 (optional)",
+    "ok": true,
+    "required": false,
+    "detail": "Lato ok, C059 ok (C059 only needed for legacy the_last_light parity)"
+   },
+   {
+    "name": "disk",
+    "ok": true,
+    "required": false,
+    "detail": "7.7 GB free at /home/harshit/Documents/Try"
+   }
+  ]
+ },
+ "afterglow_build": {
+  "command": "node bin/lumen build afterglow --strict-check",
+  "fresh_build_observed": {
+   "engine_reported_total_seconds": 49.7,
+   "wall_seconds": 50.29,
+   "stage_seconds": {
+    "compile": 0,
+    "voice": 8.56,
+    "audio": 11.16,
+    "studio": 0.04,
+    "srt": 0,
+    "stills": 2.03,
+    "render": 27.57
+   },
+   "note": "Cold-cache run measured immediately before this experiment (time node bin/lumen build afterglow --strict-check). Not re-run here because stochastic neural TTS would change the shipped audio/video byte hashes."
+  },
+  "artifacts": {
+   "mp4_bytes": 9517734,
+   "poster_png_bytes": 273144,
+   "poster_jpg_bytes": 44923,
+   "master_wav_bytes": 5702502,
+   "stills": [
+    "still_03.08.jpg",
+    "still_09.56.jpg",
+    "still_16.65.jpg"
+   ],
+   "srt": "1 cues",
+   "studio_bundle_bytes": 158119,
+   "sha256": {
+    "mp4": "95ed3f4d803bebe47be0548b61a0aa3ac3d64661d3324886306b0fe254ba6514",
+    "master": "e0527422e1f83ac027869b0748772c2af192985468fdc6edc538be5adf70e953",
+    "poster": "6d15e24f29d6237018060383a47e328bca535d4d15c737ed828635bc4da86142"
+   }
+  },
+  "ffprobe": {
+   "duration_s": 19.791667,
+   "bit_rate": 3847168,
+   "video": {
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "frames": 475
+   },
+   "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2
+   }
+  },
+  "audio": {
+   "build_seconds": 10.3,
+   "duration_s": 19.8,
+   "sample_rate": 48000,
+   "channels": 2,
+   "premix_peak": 0.832,
+   "final_ebur128": {
+    "I": -16.3,
+    "LRA": 4.2,
+    "TP": -2.5
+   },
+   "mean_dialogue_snr_db": 8.8,
+   "targets": {
+    "integrated_lufs": -16,
+    "true_peak_dbfs": -1.5
+   },
+   "loudnorm_pass2": {
+    "input_i": "-15.38",
+    "input_tp": "-1.60",
+    "input_lra": "3.50",
+    "input_thresh": "-25.38",
+    "output_i": "-16.29",
+    "output_tp": "-2.51",
+    "output_lra": "3.50",
+    "output_thresh": "-26.29",
+    "normalization_type": "linear",
+    "target_offset": "0.29"
+   },
+   "sfx_events": 8,
+   "scenes": [
+    {
+     "id": "rooftop",
+     "start": 0,
+     "end": 5.6
+    },
+    {
+     "id": "rain",
+     "start": 5.6,
+     "end": 12.799999999999999
+    },
+    {
+     "id": "dawn",
+     "start": 12.799999999999999,
+     "end": 19.799999999999997
+    }
+   ]
+  },
+  "voices": {
+   "providers": {
+    "hina": "kokoro",
+    "sora": "piper"
+   },
+   "cues": [
+    {
+     "id": "c01",
+     "speaker": "hina",
+     "text": "You came back.",
+     "start": 3.05,
+     "tts_seconds": 0.9355,
+     "end": 3.986,
+     "margin_to_shot_end_s": 1.614,
+     "provider": "kokoro",
+     "provider_version": "kokoro-onnx-0.6.1/kokoro-v1.0",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "synth_seconds": 2.503,
+     "alignment": "heuristic",
+     "words": 3
+    },
+    {
+     "id": "c02",
+     "speaker": "sora",
+     "text": "I read every word.",
+     "start": 9.85,
+     "tts_seconds": 1.2075,
+     "end": 11.057,
+     "margin_to_shot_end_s": 1.742,
+     "provider": "piper",
+     "provider_version": "piper-tts-1.9",
+     "voice": "en_US-ryan-high",
+     "synth_seconds": 1.475,
+     "alignment": "heuristic",
+     "words": 4
+    },
+    {
+     "id": "c03",
+     "speaker": "hina",
+     "text": "Look. The light.",
+     "start": 13.45,
+     "tts_seconds": 0.9927,
+     "end": 14.443,
+     "margin_to_shot_end_s": 3.157,
+     "provider": "kokoro",
+     "provider_version": "kokoro-onnx-0.6.1/kokoro-v1.0",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "synth_seconds": 2.614,
+     "alignment": "heuristic",
+     "words": 3
+    },
+    {
+     "id": "c04",
+     "speaker": "sora",
+     "text": "It's beautiful.",
+     "start": 15.73,
+     "tts_seconds": 0.8475,
+     "end": 16.577,
+     "margin_to_shot_end_s": 1.023,
+     "provider": "piper",
+     "provider_version": "piper-tts-1.9",
+     "voice": "en_US-ryan-high",
+     "synth_seconds": 1.331,
+     "alignment": "heuristic",
+     "words": 2
+    }
+   ]
+  },
+  "render": {
+   "scheduler": "dynamic-queue",
+   "sink": "file",
+   "workers": 2,
+   "frames": 475,
+   "capture_seconds": 15.46,
+   "effective_fps": 30.71,
+   "workers_stats": [
+    {
+     "frames": 234,
+     "wall_ms": 14278.792631,
+     "avg_ms_per_frame": 60.53897975641027,
+     "p50_ms": 52.77359100000103,
+     "p95_ms": 88.07539699999984
+    },
+    {
+     "frames": 241,
+     "wall_ms": 14279.596962,
+     "avg_ms_per_frame": 58.726329917012436,
+     "p50_ms": 52.30922499999997,
+     "p95_ms": 86.86459599999989
+    }
+   ],
+   "encode": {
+    "codec": "libx264",
+    "crf": 15,
+    "preset": "slow",
+    "audio": {
+     "codec": "aac",
+     "bitrate": "320k"
+    }
+   },
+   "final_capture_seconds": 15.46
+  },
+  "build_manifest": {
+   "version": 1,
+   "stages": {
+    "compile": {
+     "seconds": 0,
+     "fingerprint": "249e12fcd7e21212",
+     "outputs": 1
+    },
+    "voice": {
+     "seconds": 8.56,
+     "fingerprint": "c277b4b874bc8db2",
+     "outputs": 6
+    },
+    "audio": {
+     "seconds": 11.16,
+     "fingerprint": "074f27f5cfbaf33e",
+     "outputs": 5
+    },
+    "studio": {
+     "seconds": 0.04,
+     "fingerprint": "856d3bec9b24cc57",
+     "outputs": 2
+    },
+    "srt": {
+     "seconds": 0,
+     "fingerprint": "5331025f023de620",
+     "outputs": 1
+    },
+    "stills": {
+     "seconds": 2.03,
+     "fingerprint": "bebd59ba8c155974",
+     "outputs": 5
+    },
+    "render": {
+     "seconds": 27.57,
+     "fingerprint": "c148d51cd12ea506",
+     "outputs": 2
+    }
+   }
+  },
+  "strict_check": {
+   "passed": 44,
+   "failed": 0,
+   "skipped": 0
+  },
+  "cached_rebuild": {
+   "engine_reported_seconds": 0.3,
+   "wall_seconds": 0.8,
+   "stages_cached": [
+    "compile",
+    "voice",
+    "audio",
+    "studio",
+    "srt",
+    "stills",
+    "render"
+   ],
+   "strict_check_included": true,
+   "hashes_unchanged": true,
+   "sha256_after": {
+    "mp4": "95ed3f4d803bebe47be0548b61a0aa3ac3d64661d3324886306b0fe254ba6514",
+    "master": "e0527422e1f83ac027869b0748772c2af192985468fdc6edc538be5adf70e953",
+    "poster": "6d15e24f29d6237018060383a47e328bca535d4d15c737ed828635bc4da86142"
+   }
+  }
+ },
+ "core_tests": {
+  "command": "node --test tests/*.test.mjs",
+  "files": [
+   "tests/creative.test.mjs",
+   "tests/kit.test.mjs",
+   "tests/scaffold.test.mjs",
+   "tests/scorepack.test.mjs"
+  ],
+  "exit_code": 0,
+  "tests": 25,
+  "pass": 25,
+  "fail": 0,
+  "wall_seconds": 3.59
+ }
+}
