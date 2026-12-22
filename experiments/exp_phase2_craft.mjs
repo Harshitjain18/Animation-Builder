@@ -447,13 +447,22 @@ result.backdrops = {
   const roofRain = renderScene('rooftop', 'night', 'rain', 0.8);
   const seaStorm = renderScene('seaside', 'night', 'storm', 0.8);
   const seaRain = renderScene('seaside', 'night', 'rain', 0.8);
+  // Scan the full 30 s on a 32 s storm shot: the 3 s helper shot above would clamp
+  // every t after 3 s to the final frame and only sample cycle 0.
+  const stormMan = defineCreativeProject({
+    slug: 'storm_scan', cast: { a: { name: 'A' } },
+    scenes: [{ id: 's', setting: 'rooftop', time: 'night', weather: 'storm', shots: [{ id: 'sh', framing: 'wide', duration: 32, focus: 'a', cast: ['a'] }] }],
+  });
+  const stormTl = compileScreenplay(stormMan.screenplay);
+  const stormReg = createVisualRegistry(stormMan.packs);
+  const renderStorm = (t) => renderFrame(t, stormTl, stormReg, { style: stormMan.style, subtitles: false });
   const boltTimes = [], flashTimes = [];
   let stormDet = true, stormClean = true;
   for (let i = 0; i < 300; i++) {
     const t = +(i * 0.1 + 0.05).toFixed(2);
-    const svg = renderScene('rooftop', 'night', 'storm', t);
+    const svg = renderStorm(t);
     if (i % 40 === 0) {
-      if (svg !== renderScene('rooftop', 'night', 'storm', t)) stormDet = false;
+      if (svg !== renderStorm(t)) stormDet = false;
       if (!isClean(svg)) stormClean = false;
     }
     if (svg.includes('stroke="#9fc4ff"')) boltTimes.push(t);
@@ -481,13 +490,14 @@ result.backdrops = {
     clean: isClean(roofStorm) && isClean(seaStorm) && stormClean,
     deterministic: roofStorm === renderScene('rooftop', 'night', 'storm', 0.8) && stormDet,
     lightning_scan: {
-      window_s: 30, step_s: 0.1, renders: 300,
+      window_s: 30, step_s: 0.1, renders: 300, shot_duration_s: 32,
+      scan_note: 'Scanned on a 32 s rooftop storm shot so t is not clamped to the end of a 3 s shot.',
       bolt_frames: boltTimes.length, flash_frames: flashTimes.length,
       strike_cycles: new Set(boltTimes.map((t) => Math.floor(t / 3.1))).size,
       first_bolt_t: firstBolt ?? null,
       sample_bolt_times: boltTimes.slice(0, 6),
-      first_bolt_frame_deterministic: firstBolt !== undefined ? renderScene('rooftop', 'night', 'storm', firstBolt) === renderScene('rooftop', 'night', 'storm', firstBolt) : null,
-      first_bolt_has_flash: firstBolt !== undefined ? renderScene('rooftop', 'night', 'storm', firstBolt).includes('fill="#dce9ff"') : null,
+      first_bolt_frame_deterministic: firstBolt !== undefined ? renderStorm(firstBolt) === renderStorm(firstBolt) : null,
+      first_bolt_has_flash: firstBolt !== undefined ? renderStorm(firstBolt).includes('fill="#dce9ff"') : null,
     },
   };
 }

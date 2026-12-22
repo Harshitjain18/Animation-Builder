@@ -1,6 +1,6 @@
 {
  "generatedBy": "experiments/exp_phase2_craft.mjs",
- "timestamp": "2026-12-22T21:29:37.636Z",
+ "timestamp": "2026-12-22T21:34:04.415Z",
  "environment": {
   "platform": "Linux 7.0.0-44-generic x64",
   "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
@@ -241,7 +241,7 @@
     "max": 55368,
     "mean": 43146.3
    },
-   "total_ms": 109
+   "total_ms": 106
   },
   "validation_errors": {
    "count": 4,
@@ -695,8 +695,8 @@
     "max": 86325,
     "mean": 42751.5
    },
-   "total_ms": 3108,
-   "ms_per_combo_2_renders": 2.59
+   "total_ms": 2997,
+   "ms_per_combo_2_renders": 2.498
   },
   "settings_sample": {
    "framing": "wide",
@@ -871,13 +871,19 @@
     "window_s": 30,
     "step_s": 0.1,
     "renders": 300,
-    "bolt_frames": 2,
-    "flash_frames": 3,
-    "strike_cycles": 1,
+    "shot_duration_s": 32,
+    "scan_note": "Scanned on a 32 s rooftop storm shot so t is not clamped to the end of a 3 s shot.",
+    "bolt_frames": 18,
+    "flash_frames": 27,
+    "strike_cycles": 9,
     "first_bolt_t": 0.05,
     "sample_bolt_times": [
      0.05,
-     0.15
+     0.15,
+     3.15,
+     3.25,
+     6.25,
+     6.35
     ],
     "first_bolt_frame_deterministic": true,
     "first_bolt_has_flash": true
@@ -1222,7 +1228,7 @@
    "project_mjs_imports_compiler": true,
    "normalized_scenes": 5,
    "refusals": {
-    "existing_dir": "project directory already exists: /tmp/lumen-exp-p2-eQyVVx/paper_lanterns",
+    "existing_dir": "project directory already exists: /tmp/lumen-exp-p2-EJ1b0k/paper_lanterns",
     "invalid_slug": "invalid slug \"Bad Slug\" (lowercase letters/digits/_- only)",
     "null_kit": "scaffoldFromKit: kit object required"
    }
@@ -1231,7 +1237,7 @@
  "animatic": {
   "command": "node bin/lumen animatic afterglow",
   "exit_code": 0,
-  "wall_seconds": 6.8,
+  "wall_seconds": 6.37,
   "settings": {
    "frames": 238,
    "fps": 12,
@@ -1247,22 +1253,22 @@
    "audio_codec": "aac",
    "subtitles_burned_in": true
   },
-  "capture_seconds": 6.21,
-  "effective_fps": 38.34,
+  "capture_seconds": 5.82,
+  "effective_fps": 40.91,
   "workers_stats": [
    {
-    "frames": 120,
-    "wall_ms": 4770.086042,
-    "avg_ms_per_frame": 39.08499762500004,
-    "p50_ms": 33.48893700000008,
-    "p95_ms": 66.5073110000003
+    "frames": 119,
+    "wall_ms": 4313.79101,
+    "avg_ms_per_frame": 35.63651794957979,
+    "p50_ms": 33.04695999999967,
+    "p95_ms": 53.000027000000046
    },
    {
-    "frames": 118,
-    "wall_ms": 4670.105256999999,
-    "avg_ms_per_frame": 38.940517627118645,
-    "p50_ms": 33.32772600000044,
-    "p95_ms": 66.8304270000001
+    "frames": 119,
+    "wall_ms": 4280.066444,
+    "avg_ms_per_frame": 35.360884974789904,
+    "p50_ms": 33.03530099999989,
+    "p95_ms": 49.55479000000014
    }
   ],
   "frames_requested": 238,
@@ -1312,11 +1318,11 @@
    ]
   },
   "comparison": {
-   "capture_ratio_animatic_over_final": 0.429,
-   "speedup_capture": 2.33,
-   "effective_fps_ratio": 1.17,
+   "capture_ratio_animatic_over_final": 0.402,
+   "speedup_capture": 2.49,
+   "effective_fps_ratio": 1.25,
    "size_ratio_animatic_over_final": 0.125,
-   "wall_to_capture_ratio": 1.1
+   "wall_to_capture_ratio": 1.09
   }
  },
  "score_checks": {
@@ -1707,7 +1713,7 @@
   },
   "cached_rebuild": {
    "engine_reported_seconds": 0.3,
-   "wall_seconds": 0.91,
+   "wall_seconds": 0.84,
    "stages_cached": [
     "compile",
     "voice",
@@ -1736,7 +1742,7 @@
   "strict_check": {
    "command": "node bin/lumen check paper_lanterns --strict",
    "exit_code": 0,
-   "wall_seconds": 0.62,
+   "wall_seconds": 0.6,
    "verdict": "PASS",
    "passed": 46,
    "failed": 0,
@@ -2461,7 +2467,7 @@
     "strict_check": {
      "command": "node bin/lumen check paper_lanterns --strict",
      "exit_code": 0,
-     "wall_seconds": 0.62,
+     "wall_seconds": 0.6,
      "verdict": "PASS",
      "passed": 46,
      "failed": 0,
@@ -2559,8 +2565,8 @@
   "fail": 0,
   "cancelled": 0,
   "skipped": 0,
-  "wall_seconds": 5.25,
-  "duration_ms": 5216
+  "wall_seconds": 5.34,
+  "duration_ms": 5311
  },
  "legacy_guard": {
   "published_sha256": {
@@ -2604,7 +2610,7 @@
    "tools_test_strict": {
     "command": "node tools/test.js --strict",
     "exit_code": 0,
-    "wall_seconds": 14.96,
+    "wall_seconds": 14.98,
     "verdict": "PASS",
     "passed": 36,
     "failed": 0,
@@ -2614,7 +2620,7 @@
    "signal_strict": {
     "command": "node bin/lumen check signal --strict",
     "exit_code": 0,
-    "wall_seconds": 0.58,
+    "wall_seconds": 0.6,
     "verdict": "PASS",
     "passed": 46,
     "failed": 0,
@@ -2634,7 +2640,7 @@
    "afterglow_strict": {
     "command": "node bin/lumen check afterglow --strict",
     "exit_code": 0,
-    "wall_seconds": 0.58,
+    "wall_seconds": 0.57,
     "verdict": "PASS",
     "passed": 46,
     "failed": 0,
@@ -2644,7 +2650,7 @@
    "paper_lanterns_strict": {
     "command": "node bin/lumen check paper_lanterns --strict",
     "exit_code": 0,
-    "wall_seconds": 0.62,
+    "wall_seconds": 0.6,
     "verdict": "PASS",
     "passed": 46,
     "failed": 0,
