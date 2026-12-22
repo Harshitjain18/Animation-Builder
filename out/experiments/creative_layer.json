@@ -1,6 +1,6 @@
 {
  "generatedBy": "experiments/exp_creative_layer.mjs",
- "timestamp": "2026-12-22T20:33:59.010Z",
+ "timestamp": "2026-12-22T21:31:06.890Z",
  "environment": {
   "platform": "Linux 7.0.0-44-generic x64",
   "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
@@ -51,7 +51,6 @@
   "score": {
    "pack": "preset:anime",
    "config": {
-    "preset": "anime",
     "tempo": 76,
     "key": "D"
    }
@@ -148,26 +147,26 @@
   },
   "matrix": {
    "dimensions": {
-    "settings": 5,
+    "settings": 10,
     "times": 4,
     "framings": 6,
-    "weathers": 4
+    "weathers": 5
    },
-   "combos": 480,
-   "valid": 480,
-   "deterministic": 480,
-   "asset_free": 480,
-   "no_duplicate_ids": 480,
-   "no_nan_or_inf": 480,
-   "framing_reaches_pack": 480,
-   "non_trivial": 480,
+   "combos": 1200,
+   "valid": 1200,
+   "deterministic": 1200,
+   "asset_free": 1200,
+   "no_duplicate_ids": 1200,
+   "no_nan_or_inf": 1200,
+   "framing_reaches_pack": 1200,
+   "non_trivial": 1200,
    "svg_bytes": {
     "min": 16954,
-    "max": 75691,
-    "mean": 41419
+    "max": 86325,
+    "mean": 42751.5
    },
-   "total_ms": 1199,
-   "ms_per_combo_3_renders": 2.498
+   "total_ms": 3146,
+   "ms_per_combo_3_renders": 2.622
   },
   "looks_matrix": {
    "dimensions": {
@@ -178,7 +177,7 @@
    "combos": 175,
    "deterministic": 175,
    "clean": 175,
-   "total_ms": 425
+   "total_ms": 429
   },
   "empty_cast_render": {
    "valid": true,
@@ -201,7 +200,7 @@
    "rms": 0.1742,
    "finite": true,
    "deterministic": true,
-   "seconds": 3.998
+   "seconds": 4.114
   },
   "standalone_20s": {
    "shape": [
@@ -211,7 +210,7 @@
    "peak": 1.2642,
    "rms": 0.1734,
    "finite": true,
-   "seconds": 3.569
+   "seconds": 3.64
   },
   "errors": {
    "unknown_preset": "ValueError: unknown score preset \"nope\" (built-in: anime)",
@@ -224,7 +223,7 @@
   "files": [
    {
     "name": "creative.mjs",
-    "bytes": 3532,
+    "bytes": 4061,
     "placeholders_left": false
    },
    {
@@ -256,8 +255,8 @@
   "ok": true,
   "required_ok": 5,
   "required_total": 5,
-  "optional_ok": 4,
-  "optional_total": 4,
+  "optional_ok": 6,
+  "optional_total": 6,
   "checks": [
    {
     "name": "node",
@@ -284,10 +283,22 @@
     "detail": "ffprobe version 8.0.1-3ubuntu2+esm5 Copyright (c) 2007-2025 the FFmpeg developers"
    },
    {
+    "name": "ffmpeg rubberband filter (optional)",
+    "ok": true,
+    "required": false,
+    "detail": "pitch/tempo character chains available"
+   },
+   {
     "name": "chrome",
     "ok": true,
     "required": true,
     "detail": "Google Chrome 158.0.8127.107"
+   },
+   {
+    "name": "chrome headless launch (optional)",
+    "ok": true,
+    "required": false,
+    "detail": "headless page probe ok"
    },
    {
     "name": "piper TTS (optional)",
@@ -311,28 +322,29 @@
     "name": "disk",
     "ok": true,
     "required": false,
-    "detail": "7.7 GB free at /home/harshit/Documents/Try"
+    "detail": "7.4 GB free at /home/harshit/Documents/Try"
    }
   ]
  },
  "afterglow_build": {
   "command": "node bin/lumen build afterglow --strict-check",
   "fresh_build_observed": {
-   "engine_reported_total_seconds": 49.7,
-   "wall_seconds": 50.29,
+   "engine_reported_total_seconds": 41.1,
+   "wall_seconds": 41.8,
+   "main_process_peak_rss_kb": 675664,
    "stage_seconds": {
     "compile": 0,
-    "voice": 8.56,
-    "audio": 11.16,
-    "studio": 0.04,
+    "voice": 0.98,
+    "audio": 11.44,
+    "studio": 0.07,
     "srt": 0,
-    "stills": 2.03,
-    "render": 27.57
+    "stills": 2.27,
+    "render": 26.03
    },
-   "note": "Cold-cache run measured immediately before this experiment (time node bin/lumen build afterglow --strict-check). Not re-run here because stochastic neural TTS would change the shipped audio/video byte hashes."
+   "note": "Fresh rebuild after the Phase 2 pack/kit changes measured immediately before this experiment (node bin/lumen build afterglow --strict-check under /usr/bin/time -v on 2026-12-23). Voice took 0.98 s because the Phase 2 changes did not alter the compiled cue WAV cache keys; a truly cold Afterglow voice build was measured in Phase 1 at ~15 s for four neural cues. Not re-run here because stochastic neural TTS would change the shipped audio/video byte hashes."
   },
   "artifacts": {
-   "mp4_bytes": 9517734,
+   "mp4_bytes": 9520285,
    "poster_png_bytes": 273144,
    "poster_jpg_bytes": 44923,
    "master_wav_bytes": 5702502,
@@ -341,17 +353,17 @@
     "still_09.56.jpg",
     "still_16.65.jpg"
    ],
-   "srt": "1 cues",
-   "studio_bundle_bytes": 158119,
+   "srt": "4 cues",
+   "studio_bundle_bytes": 211430,
    "sha256": {
-    "mp4": "95ed3f4d803bebe47be0548b61a0aa3ac3d64661d3324886306b0fe254ba6514",
+    "mp4": "b96cbec23755c273eaf9a32ade0ec5f1d29fe4d8a5f01fb0f8c500845c5e85d7",
     "master": "e0527422e1f83ac027869b0748772c2af192985468fdc6edc538be5adf70e953",
     "poster": "6d15e24f29d6237018060383a47e328bca535d4d15c737ed828635bc4da86142"
    }
   },
   "ffprobe": {
    "duration_s": 19.791667,
-   "bit_rate": 3847168,
+   "bit_rate": 3848199,
    "video": {
     "codec": "h264",
     "width": 1280,
@@ -366,7 +378,7 @@
    }
   },
   "audio": {
-   "build_seconds": 10.3,
+   "build_seconds": 10.7,
    "duration_s": 19.8,
    "sample_rate": 48000,
    "channels": 2,
@@ -485,22 +497,22 @@
    "sink": "file",
    "workers": 2,
    "frames": 475,
-   "capture_seconds": 15.46,
-   "effective_fps": 30.71,
+   "capture_seconds": 14.48,
+   "effective_fps": 32.81,
    "workers_stats": [
     {
-     "frames": 234,
-     "wall_ms": 14278.792631,
-     "avg_ms_per_frame": 60.53897975641027,
-     "p50_ms": 52.77359100000103,
-     "p95_ms": 88.07539699999984
+     "frames": 236,
+     "wall_ms": 13319.220374999999,
+     "avg_ms_per_frame": 55.954513779661,
+     "p50_ms": 51.21833800000013,
+     "p95_ms": 81.34125500000027
     },
     {
-     "frames": 241,
-     "wall_ms": 14279.596962,
-     "avg_ms_per_frame": 58.726329917012436,
-     "p50_ms": 52.30922499999997,
-     "p95_ms": 86.86459599999989
+     "frames": 239,
+     "wall_ms": 13271.158099,
+     "avg_ms_per_frame": 54.98524944351465,
+     "p50_ms": 50.62776099999974,
+     "p95_ms": 80.43283700000029
     }
    ],
    "encode": {
@@ -512,56 +524,56 @@
      "bitrate": "320k"
     }
    },
-   "final_capture_seconds": 15.46
+   "final_capture_seconds": 14.48
   },
   "build_manifest": {
    "version": 1,
    "stages": {
     "compile": {
      "seconds": 0,
-     "fingerprint": "249e12fcd7e21212",
+     "fingerprint": "0812c31aaea88ebb",
      "outputs": 1
     },
     "voice": {
-     "seconds": 8.56,
-     "fingerprint": "c277b4b874bc8db2",
+     "seconds": 0.98,
+     "fingerprint": "5eab14c4e9eba561",
      "outputs": 6
     },
     "audio": {
-     "seconds": 11.16,
-     "fingerprint": "074f27f5cfbaf33e",
+     "seconds": 11.44,
+     "fingerprint": "50206ab6bf4843b8",
      "outputs": 5
     },
     "studio": {
-     "seconds": 0.04,
-     "fingerprint": "856d3bec9b24cc57",
+     "seconds": 0.07,
+     "fingerprint": "576bd13d6f22d79e",
      "outputs": 2
     },
     "srt": {
      "seconds": 0,
-     "fingerprint": "5331025f023de620",
+     "fingerprint": "dabf5d06275aac42",
      "outputs": 1
     },
     "stills": {
-     "seconds": 2.03,
-     "fingerprint": "bebd59ba8c155974",
+     "seconds": 2.27,
+     "fingerprint": "e6fee9c7af5ebe99",
      "outputs": 5
     },
     "render": {
-     "seconds": 27.57,
-     "fingerprint": "c148d51cd12ea506",
+     "seconds": 26.03,
+     "fingerprint": "860b528622ab4ffb",
      "outputs": 2
     }
    }
   },
   "strict_check": {
-   "passed": 44,
+   "passed": 46,
    "failed": 0,
    "skipped": 0
   },
   "cached_rebuild": {
    "engine_reported_seconds": 0.3,
-   "wall_seconds": 0.8,
+   "wall_seconds": 0.82,
    "stages_cached": [
     "compile",
     "voice",
@@ -574,7 +586,7 @@
    "strict_check_included": true,
    "hashes_unchanged": true,
    "sha256_after": {
-    "mp4": "95ed3f4d803bebe47be0548b61a0aa3ac3d64661d3324886306b0fe254ba6514",
+    "mp4": "b96cbec23755c273eaf9a32ade0ec5f1d29fe4d8a5f01fb0f8c500845c5e85d7",
     "master": "e0527422e1f83ac027869b0748772c2af192985468fdc6edc538be5adf70e953",
     "poster": "6d15e24f29d6237018060383a47e328bca535d4d15c737ed828635bc4da86142"
    }
@@ -583,15 +595,20 @@
  "core_tests": {
   "command": "node --test tests/*.test.mjs",
   "files": [
+   "tests/acting.test.mjs",
+   "tests/checks.test.mjs",
    "tests/creative.test.mjs",
+   "tests/fountain.test.mjs",
    "tests/kit.test.mjs",
    "tests/scaffold.test.mjs",
-   "tests/scorepack.test.mjs"
+   "tests/scorepack.test.mjs",
+   "tests/staging.test.mjs",
+   "tests/timing.test.mjs"
   ],
   "exit_code": 0,
-  "tests": 25,
-  "pass": 25,
+  "tests": 47,
+  "pass": 47,
   "fail": 0,
-  "wall_seconds": 3.59
+  "wall_seconds": 5.53
  }
 }

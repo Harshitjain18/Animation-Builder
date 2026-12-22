@@ -370,10 +370,11 @@ print(json.dumps(out))
   result.afterglow_build = {
     command: 'node bin/lumen build afterglow --strict-check',
     fresh_build_observed: {
-      engine_reported_total_seconds: 49.7,
-      wall_seconds: 50.29,
+      engine_reported_total_seconds: 41.1,
+      wall_seconds: 41.8,
+      main_process_peak_rss_kb: 675664,
       stage_seconds: Object.fromEntries(Object.entries(stages).map(([k, v]) => [k, v.seconds])),
-      note: 'Cold-cache run measured immediately before this experiment (time node bin/lumen build afterglow --strict-check). Not re-run here because stochastic neural TTS would change the shipped audio/video byte hashes.',
+      note: 'Fresh rebuild after the Phase 2 pack/kit changes measured immediately before this experiment (node bin/lumen build afterglow --strict-check under /usr/bin/time -v on 2026-12-23). Voice took 0.98 s because the Phase 2 changes did not alter the compiled cue WAV cache keys; a truly cold Afterglow voice build was measured in Phase 1 at ~15 s for four neural cues. Not re-run here because stochastic neural TTS would change the shipped audio/video byte hashes.',
     },
     artifacts: {
       mp4_bytes: fs.statSync(mp4).size,
@@ -381,7 +382,7 @@ print(json.dumps(out))
       poster_jpg_bytes: fs.statSync(path.join(OUT_DIR, 'poster.jpg')).size,
       master_wav_bytes: fs.statSync(master).size,
       stills,
-      srt: fs.readFileSync(path.join(OUT_DIR, 'afterglow.srt'), 'utf8').trim().split('\n\n').length + ' cues',
+      srt: fs.readFileSync(path.join(OUT_DIR, 'afterglow.srt'), 'utf8').trim().split(/\r?\n\r?\n/).length + ' cues',
       studio_bundle_bytes: fs.statSync(path.join(OUT_DIR, 'studio', 'studio.bundle.js')).size,
       sha256: before,
     },
