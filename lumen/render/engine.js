@@ -32,8 +32,21 @@ export function x264Args({ fps, crf = 15, preset = 'slow' }) {
     '-g', String(fps * 2), '-bf', '2'];
 }
 
-export function audioArgs() {
-  return ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-ac', '2', '-shortest'];
+// ffmpeg -shortest drops the final video frame when round(duration*fps)/fps exceeds the
+// audio duration (ADR-024). Pad the audio by the small deficit so the video ends first;
+// returns extra apad seconds (0 when no padding is needed).
+export function muxAudioPadSeconds({ total, fps, from = 0, to, audioDuration }) {
+  if (!(total > 0) || !(fps > 0) || !Number.isFinite(audioDuration) || audioDuration <= 0) return 0;
+  const videoSpan = total / fps;
+  const available = Math.max(0, audioDuration - from);
+  const audioSpan = Number.isFinite(to) ? Math.min(available, to - from) : available;
+  const deficit = videoSpan - audioSpan;
+  return deficit > 1e-6 ? +(deficit + 0.001).toFixed(4) : 0;
+}
+
+export function audioArgs(padSeconds = 0) {
+  return ['-c:a', 'aac', '-b:a', '320k', '-ar', '48000', '-ac', '2',
+    ...(padSeconds > 0 ? ['-af', `apad=pad_dur=${padSeconds}`] : []), '-shortest'];
 }
 
 function cleanFrameDir(dir) {
@@ -67,6 +80,13 @@ export async function renderProject(state, rawOpts = {}) {
   const mux = !!rawOpts.mux;
   const audioPath = rawOpts.audioPath ? path.resolve(rawOpts.audioPath) : state.paths.masterWav;
   const useAudio = mux && fs.existsSync(audioPath);
+  let audioGuard = null;
+  if (useAudio) {
+    const probed = Number(ffprobeInfo(audioPath)?.format?.duration || 0);
+    const padSeconds = muxAudioPadSeconds({ total: Math.round(to * fps) - Math.round(from * fps), fps, from, to, audioDuration: probed });
+    audioGuard = { audio_duration_s: probed, pad_seconds: padSeconds };
+    if (padSeconds > 0) log(`[render] audio is shorter than the video span; padding ${padSeconds}s so -shortest keeps every frame`);
+  }
   const startFrame = Math.round(from * fps);
   const endFrame = Math.round(to * fps);
   const total = endFrame - startFrame;
@@ -149,7 +169,7 @@ export async function renderProject(state, rawOpts = {}) {
       '-framerate', String(fps), '-i', '-'];
     if (useAudio) ffArgs.push('-ss', String(from), '-t', String(to - from), '-i', audioPath);
     ffArgs.push(...x264Args({ fps, crf, preset }));
-    if (useAudio) ffArgs.push(...audioArgs());
+    if (useAudio) ffArgs.push(...audioArgs(audioGuard?.pad_seconds || 0));
     ffArgs.push('-movflags', '+faststart', outPath);
     log('[render] streaming encode:', 'ffmpeg', ffArgs.join(' '));
     enc = spawn('ffmpeg', ffArgs, { stdio: ['pipe', 'inherit', 'inherit'] });
@@ -274,7 +294,7 @@ export async function renderProject(state, rawOpts = {}) {
       '-i', path.join(framesDir, `f_%06d.${ext}`)];
     if (useAudio) ffArgs.push('-ss', String(from), '-t', String(to - from), '-i', audioPath);
     ffArgs.push(...x264Args({ fps, crf, preset }));
-    if (useAudio) ffArgs.push(...audioArgs());
+    if (useAudio) ffArgs.push(...audioArgs(audioGuard?.pad_seconds || 0));
     ffArgs.push('-movflags', '+faststart', outPath);
     log('[render] encoding:', 'ffmpeg', ffArgs.join(' '));
     const e = spawnSync('ffmpeg', ffArgs, { stdio: 'inherit' });
@@ -297,6 +317,7 @@ export async function renderProject(state, rawOpts = {}) {
     workers_stats: workerStats.filter(Boolean),
     output: path.relative(state.root, outPath).split(path.sep).join('/'),
     encode,
+    ...(audioGuard ? { mux_audio_guard: audioGuard } : {}),
     ffprobe: info,
   };
   const statsPath = rawOpts.statsPath ? path.resolve(rawOpts.statsPath) : state.paths.renderReport;
