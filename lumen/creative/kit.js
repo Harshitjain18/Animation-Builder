@@ -8,10 +8,11 @@ import { compileScreenplay } from '../core/timeline.js';
 import { DEFAULT_STYLE } from '../core/compose.js';
 
 export const FRAMINGS = ['wide', 'medium', 'close', 'two', 'insert', 'action'];
-export const SETTINGS = ['rooftop', 'hill', 'room', 'street', 'abstract'];
-export const SETTING_ALIASES = { classroom: 'room', station: 'street', field: 'hill', city: 'street', interior: 'room' };
+export const SETTINGS = ['rooftop', 'hill', 'room', 'street', 'abstract', 'classroom', 'train', 'shrine', 'seaside', 'nightcity'];
+export const SETTING_ALIASES = { station: 'street', field: 'hill', city: 'street', interior: 'room' };
+export const INTERIOR_SETTINGS = ['room', 'classroom', 'train'];
 export const TIMES = ['dawn', 'day', 'dusk', 'night'];
-export const WEATHERS = ['none', 'rain', 'snow', 'petals'];
+export const WEATHERS = ['none', 'rain', 'snow', 'petals', 'storm'];
 export const HAIR_STYLES = ['long', 'bob', 'short', 'ponytail', 'twin'];
 export const OUTFITS = ['sailor', 'coat', 'hoodie', 'dress', 'shirt'];
 export const EXPRESSIONS = ['neutral', 'soft', 'smile', 'resolve', 'sad', 'surprise', 'angry'];
@@ -86,20 +87,37 @@ export function parseVoiceSpec(voice) {
 }
 
 function deriveAmbience(setting, time, weather) {
-  const interior = setting === 'room';
+  const interior = INTERIOR_SETTINGS.includes(setting);
   const amb = {};
   if (interior) amb.roomTone = 0.22 + (time === 'night' ? 0.06 : 0);
-  else { amb.wind = time === 'night' || weather !== 'none' ? 0.26 : 0.16; amb.airy = 0.16; }
-  if (weather === 'rain') { amb.rain = interior ? 0.24 : 0.42; if (interior) amb.muffle = true; else amb.wind = 0.34; }
+  else if (setting === 'seaside') {
+    amb.waves = weather === 'storm' ? 0.5 : 0.3;
+    amb.airy = 0.16;
+    if (time === 'night' || weather !== 'none') amb.wind = weather === 'storm' ? 0.46 : 0.26;
+  } else {
+    amb.wind = time === 'night' || weather !== 'none' ? 0.26 : 0.16;
+    amb.airy = 0.16;
+  }
+  if (weather === 'rain') {
+    amb.rain = interior ? 0.24 : 0.42;
+    if (interior) amb.muffle = true; else amb.wind = 0.34;
+  }
+  if (weather === 'storm') {
+    // Heavier rain than plain rain; seaside adds a storm swell via `seaStorm`.
+    amb.rain = interior ? 0.34 : 0.58;
+    if (interior) amb.muffle = true; else amb.wind = 0.46;
+    if (setting === 'seaside') amb.seaStorm = true;
+  }
   if (time === 'night' && !interior) amb.night = 0.18;
   return amb;
 }
 
 function ambienceTarget(setting, time, weather) {
-  let db = setting === 'room' ? -32.0 : -30.0;
+  let db = INTERIOR_SETTINGS.includes(setting) ? -32.0 : setting === 'seaside' ? -29.5 : -30.0;
   if (weather === 'rain') db += 1.0;
+  if (weather === 'storm') db += 1.6;
   if (time === 'night') db -= 1.0;
-  return db;
+  return +db.toFixed(1);
 }
 
 function deepMerge(base, over) {
@@ -449,7 +467,7 @@ export function normalizeCreativeKit(rawKit) {
     scenes.push({
       id: sid,
       title: typeof scRaw.title === 'string' && scRaw.title.trim() ? scRaw.title.trim() : titleCase(sid),
-      label: typeof scRaw.label === 'string' && scRaw.label.trim() ? scRaw.label.trim() : `${setting === 'room' ? 'INT' : 'EXT'}. ${titleCase(sid).toUpperCase()} — ${time.toUpperCase()}`,
+      label: typeof scRaw.label === 'string' && scRaw.label.trim() ? scRaw.label.trim() : `${INTERIOR_SETTINGS.includes(setting) ? 'INT' : 'EXT'}. ${titleCase(sid).toUpperCase()} — ${time.toUpperCase()}`,
       setting, time, weather, ambience,
       shots,
     });

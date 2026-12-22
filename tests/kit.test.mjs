@@ -108,7 +108,7 @@ test('settings aliases, ambience derivation and ambience targets', () => {
     ],
   }));
   const [classroom, field, city, interior] = kit.scenes;
-  assert.equal(classroom.setting, 'room');
+  assert.equal(classroom.setting, 'classroom');
   assert.deepEqual(classroom.ambience, { roomTone: 0.28, rain: 0.24, muffle: true });
   assert.equal(kit.audio.ambienceTargets.class, -32);
   assert.equal(field.setting, 'hill');
@@ -297,7 +297,36 @@ test('auto-timed dialogue that overruns its shot is rejected with guidance', () 
 
 test('exported enum tables are complete', () => {
   assert.deepEqual(FRAMINGS, ['wide', 'medium', 'close', 'two', 'insert', 'action']);
-  assert.deepEqual(SETTINGS, ['rooftop', 'hill', 'room', 'street', 'abstract']);
+  assert.deepEqual(SETTINGS, ['rooftop', 'hill', 'room', 'street', 'abstract', 'classroom', 'train', 'shrine', 'seaside', 'nightcity']);
   assert.deepEqual(TIMES, ['dawn', 'day', 'dusk', 'night']);
-  assert.deepEqual(WEATHERS, ['none', 'rain', 'snow', 'petals']);
+  assert.deepEqual(WEATHERS, ['none', 'rain', 'snow', 'petals', 'storm']);
+});
+
+test('new settings and storm weather derive interior/exterior ambience from existing beds', () => {
+  const kit = normalizeCreativeKit(minimal({
+    scenes: [
+      { id: 'train', setting: 'train', time: 'day', weather: 'none', shots: [{ id: 't1', duration: 1 }] },
+      { id: 'sea', setting: 'seaside', time: 'day', weather: 'storm', shots: [{ id: 's1', duration: 1 }] },
+      { id: 'shrine', setting: 'shrine', time: 'night', weather: 'storm', shots: [{ id: 'h1', duration: 1 }] },
+      { id: 'roomstorm', setting: 'interior', time: 'dusk', weather: 'storm', shots: [{ id: 'r1', duration: 1 }] },
+    ],
+  }));
+  const [train, sea, shrine, room] = kit.scenes;
+  assert.deepEqual(train.ambience, { roomTone: 0.22 });
+  assert.equal(train.label, 'INT. TRAIN — DAY');
+  assert.deepEqual(sea.ambience, { waves: 0.5, airy: 0.16, wind: 0.46, rain: 0.58, seaStorm: true });
+  assert.equal(sea.label, 'EXT. SEA — DAY');
+  assert.deepEqual(shrine.ambience, { wind: 0.46, airy: 0.16, rain: 0.58, night: 0.18 });
+  assert.deepEqual(room.ambience, { roomTone: 0.22, rain: 0.34, muffle: true });
+  // only the Python bridge's existing bed keys may appear
+  const allowed = new Set(['rain', 'wind', 'waves', 'seaStorm', 'muffle', 'roomTone', 'airy', 'night']);
+  for (const sc of kit.scenes) for (const k of Object.keys(sc.ambience)) assert.ok(allowed.has(k), `bed key ${k}`);
+  assert.equal(kit.audio.ambienceTargets.sea, -27.9);
+  assert.equal(kit.audio.ambienceTargets.shrine, -29.4);
+  assert.equal(kit.audio.ambienceTargets.train, -32);
+  assert.equal(kit.audio.ambienceTargets.roomstorm, -30.4);
+  // classroom is now a real setting, no longer an alias of room
+  assert.throws(() => normalizeCreativeKit(minimal({
+    scenes: [{ id: 's', setting: 'school', shots: [{ id: 'x', duration: 1 }] }],
+  })), /unknown setting "school"/);
 });

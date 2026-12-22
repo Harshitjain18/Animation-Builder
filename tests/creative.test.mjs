@@ -125,7 +125,7 @@ test('every setting × time × framing × weather renders deterministic, clean S
       }
     }
   }
-  assert.equal(combos, 5 * 4 * 6 * 4);
+  assert.equal(combos, SETTINGS.length * TIMES.length * FRAMINGS.length * WEATHERS.length);
   assert.ok(maxBytes < 400_000, `largest frame ${maxBytes} bytes stays sane`);
 });
 

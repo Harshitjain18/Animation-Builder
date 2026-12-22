@@ -196,6 +196,8 @@ function cardLayer(card, t, dur, W, H, p, time) {
   return s;
 }
 
+const INTERIOR_SETTINGS = ['room', 'classroom', 'train'];
+
 function motes(t, p, time, setting) {
   if (time === 'night') return '';
   let s = '';
@@ -203,7 +205,7 @@ function motes(t, p, time, setting) {
     const x = 80 + hash(i * 3.7 + 2) * 1120 + Math.sin(t * 0.4 + i * 1.3) * 16;
     const y = 140 + hash(i * 7.1 + 5) * 480 - ((t * (7 + (i % 4) * 3) + i * 53) % 420);
     const r = 1.2 + hash(i * 2.3) * 2.2;
-    s += circle(x, y, r, { fill: setting === 'room' ? p.beam : p.rim, opacity: f(0.1 + hash(i + 4) * 0.16, 2) });
+    s += circle(x, y, r, { fill: p.rim, opacity: f(0.1 + hash(i + 4) * 0.16, 2) });
   }
   return s;
 }
@@ -246,7 +248,7 @@ export function makeAnimeShot(cast) {
       world += `<g transform="translate(160 560) scale(0.34)">${symbolSvg(sym, symT + 1.7, p, accent)}</g>`;
     } else {
       world += drawBackdrop({ setting, time, weather, framing, t });
-      if (setting !== 'room') world += motes(t, p, time, setting);
+      if (!INTERIOR_SETTINGS.includes(setting)) world += motes(t, p, time, setting);
       // characters (back to front)
       slip = stageCharacters(art, cast, framing);
       primaryId = art.focus || slip[0]?.id || null;
