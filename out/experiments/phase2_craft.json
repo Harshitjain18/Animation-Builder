@@ -1,0 +1,2656 @@
+{
+ "generatedBy": "experiments/exp_phase2_craft.mjs",
+ "timestamp": "2026-12-22T21:29:37.636Z",
+ "environment": {
+  "platform": "Linux 7.0.0-44-generic x64",
+  "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+  "cpu_count": 8,
+  "mem_total_gb": 3.6,
+  "node": "v23.11.0",
+  "python": "Python 3.14.4",
+  "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2+esm5 Copyright (c) 2000-2025 the FFmpeg developers",
+  "chrome": "Google Chrome 158.0.8127.107"
+ },
+ "timing_tokens": {
+  "keys": [
+   "hold",
+   "anticipation",
+   "impact",
+   "smear",
+   "hitAt"
+  ],
+  "default_hit_fraction": 0.42,
+  "smear_true_seconds": 0.12,
+  "resolved": {
+   "active": true,
+   "hold": 0.4,
+   "anticipation": 0.3,
+   "impact": 0.18,
+   "smear": 0.12,
+   "hitAt": 1.5,
+   "a0": 0.7
+  },
+  "samples": [
+   {
+    "t": 0.2,
+    "phase": "hold",
+    "te": 0,
+    "prog": 0,
+    "windup": 0,
+    "drive": 0,
+    "hit": 0,
+    "flash": null,
+    "smearU": 0
+   },
+   {
+    "t": 0.55,
+    "phase": "anticipation",
+    "te": 0,
+    "prog": 0,
+    "windup": 0.5,
+    "drive": 0,
+    "hit": 0,
+    "flash": null,
+    "smearU": 0
+   },
+   {
+    "t": 0.69,
+    "phase": "anticipation",
+    "te": 0,
+    "prog": 0,
+    "windup": 0.997,
+    "drive": 0,
+    "hit": 0,
+    "flash": null,
+    "smearU": 0
+   },
+   {
+    "t": 0.8,
+    "phase": "action",
+    "te": 0.002,
+    "prog": 0.002,
+    "windup": 0.377,
+    "drive": 0.002,
+    "hit": 0,
+    "flash": null,
+    "smearU": 0
+   },
+   {
+    "t": 1.3,
+    "phase": "action",
+    "te": 0.338,
+    "prog": 0.338,
+    "windup": 0,
+    "drive": 0.422,
+    "hit": 0,
+    "flash": null,
+    "smearU": 0
+   },
+   {
+    "t": 1.44,
+    "phase": "action",
+    "te": 0.633,
+    "prog": 0.633,
+    "windup": 0,
+    "drive": 0.791,
+    "hit": 0,
+    "flash": null,
+    "smearU": 0.5
+   },
+   {
+    "t": 1.499,
+    "phase": "action",
+    "te": 0.797,
+    "prog": 0.797,
+    "windup": 0,
+    "drive": 0.996,
+    "hit": 0,
+    "flash": null,
+    "smearU": 0.992
+   },
+   {
+    "t": 1.5,
+    "phase": "impact",
+    "te": 0.8,
+    "prog": 0.8,
+    "windup": 0,
+    "drive": 1,
+    "hit": 0,
+    "flash": {
+     "frame": 0,
+     "color": "white",
+     "decay": 1
+    },
+    "smearU": 0
+   },
+   {
+    "t": 1.5417,
+    "phase": "impact",
+    "te": 0.8,
+    "prog": 0.8,
+    "windup": 0,
+    "drive": 1,
+    "hit": 0.231,
+    "flash": {
+     "frame": 1,
+     "color": "black",
+     "decay": 0.769
+    },
+    "smearU": 0
+   },
+   {
+    "t": 1.5833,
+    "phase": "impact",
+    "te": 0.8,
+    "prog": 0.8,
+    "windup": 0,
+    "drive": 1,
+    "hit": 0.463,
+    "flash": {
+     "frame": 2,
+     "color": "white",
+     "decay": 0.537
+    },
+    "smearU": 0
+   },
+   {
+    "t": 1.68,
+    "phase": "settle",
+    "te": 0.8,
+    "prog": 0.8,
+    "windup": 0,
+    "drive": 1,
+    "hit": 1,
+    "flash": null,
+    "smearU": 0
+   },
+   {
+    "t": 2,
+    "phase": "settle",
+    "te": 1.634,
+    "prog": 0.872,
+    "windup": 0,
+    "drive": 1,
+    "hit": 1,
+    "flash": null,
+    "smearU": 0
+   },
+   {
+    "t": 3.9,
+    "phase": "settle",
+    "te": 3.12,
+    "prog": 1,
+    "windup": 0,
+    "drive": 1,
+    "hit": 1,
+    "flash": null,
+    "smearU": 0
+   }
+  ],
+  "checks": {
+   "phases_seen": [
+    "hold",
+    "anticipation",
+    "action",
+    "impact",
+    "settle"
+   ],
+   "hold_frozen": true,
+   "anticipation_paused_clock": true,
+   "ease_in_spacing_widens": true,
+   "contact_hits_action_clock": true,
+   "impact_clock_frozen": true,
+   "flash_alternates_white_black_white": true,
+   "settle_resumes_and_arrives": true,
+   "smear_window_half_open": true,
+   "inactive_passthrough": true,
+   "defensive_clamp": true
+  },
+  "rendered": {
+   "white_flash_rect": true,
+   "black_has_white_radials": true,
+   "black_not_white_flash": true,
+   "hold_no_flash": true,
+   "after_no_flash": true,
+   "rig_heads": {
+    "hold": 2,
+    "white": 2,
+    "black": 2,
+    "smear": 4,
+    "after": 2
+   },
+   "smear_adds_two_ghosts": true,
+   "deterministic": true,
+   "clean": true,
+   "bytes": {
+    "white": 54735,
+    "black": 54759,
+    "smear": 65269,
+    "hold": 50869,
+    "after": 50809
+   }
+  },
+  "framing_sweep": {
+   "framings": 6,
+   "times_per_framing": 6,
+   "combos": 36,
+   "clean": 36,
+   "deterministic": 36,
+   "bytes": {
+    "min": 15924,
+    "max": 55368,
+    "mean": 43146.3
+   },
+   "total_ms": 109
+  },
+  "validation_errors": {
+   "count": 4,
+   "examples": [
+    "scenes[0].shots[0].timing.hold: must be a non-negative number of seconds",
+    "scenes[0].shots[0].timing.anticipation: must be a non-negative number of seconds",
+    "scenes[0].shots[0].timing.smear: must be a boolean or a non-negative number of seconds",
+    "scenes[0].shots[0].timing.hitAt: must be a positive number of seconds"
+   ]
+  }
+ },
+ "acting": {
+  "enums": {
+   "POSES": [
+    "stand",
+    "lookUp",
+    "turn",
+    "reach",
+    "run",
+    "walk",
+    "point",
+    "bow"
+   ],
+   "GESTURES": [
+    "none",
+    "wave",
+    "point",
+    "handOnHip",
+    "bothArms",
+    "handToHeart"
+   ],
+   "GAZES": [
+    "camera",
+    "partner",
+    "left",
+    "right",
+    "up",
+    "down"
+   ],
+   "EYES": [
+    "auto",
+    "half",
+    "narrow",
+    "wide",
+    "closed"
+   ]
+  },
+  "counts": {
+   "poses": 8,
+   "gestures": 6,
+   "gazes": 6,
+   "eyes": 5
+  },
+  "sheets": {
+   "pose": {
+    "count": 8,
+    "clean": 8,
+    "deterministic": 8,
+    "unique_outputs": 8,
+    "bytes": {
+     "min": 41736,
+     "max": 42242,
+     "mean": 41907.9
+    },
+    "items": [
+     {
+      "name": "stand",
+      "bytes": 41738,
+      "hash": "0dd0a0b4735a",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": true,
+      "duplicate_of": null
+     },
+     {
+      "name": "lookUp",
+      "bytes": 41743,
+      "hash": "4af77fba89be",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "turn",
+      "bytes": 41746,
+      "hash": "a51274841ae5",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "reach",
+      "bytes": 42242,
+      "hash": "a1562826dadb",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "run",
+      "bytes": 42104,
+      "hash": "109a0bae67e1",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "walk",
+      "bytes": 41749,
+      "hash": "c722d9f8c1a0",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "point",
+      "bytes": 42205,
+      "hash": "3b768274b38c",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "bow",
+      "bytes": 41736,
+      "hash": "8c9884235e2c",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     }
+    ]
+   },
+   "gesture": {
+    "count": 6,
+    "clean": 6,
+    "deterministic": 6,
+    "unique_outputs": 6,
+    "bytes": {
+     "min": 41738,
+     "max": 42775,
+     "mean": 42290.7
+    },
+    "items": [
+     {
+      "name": "none",
+      "bytes": 41738,
+      "hash": "0dd0a0b4735a",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": true,
+      "duplicate_of": null
+     },
+     {
+      "name": "wave",
+      "bytes": 42440,
+      "hash": "1a06061d6152",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "point",
+      "bytes": 42205,
+      "hash": "3b768274b38c",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "handOnHip",
+      "bytes": 42255,
+      "hash": "7308495721e2",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "bothArms",
+      "bytes": 42775,
+      "hash": "d747a0117530",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "handToHeart",
+      "bytes": 42331,
+      "hash": "d3e79887d7d1",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     }
+    ]
+   },
+   "gaze": {
+    "count": 6,
+    "clean": 6,
+    "deterministic": 6,
+    "unique_outputs": 5,
+    "bytes": {
+     "min": 41738,
+     "max": 41747,
+     "mean": 41742
+    },
+    "items": [
+     {
+      "name": "camera",
+      "bytes": 41738,
+      "hash": "0dd0a0b4735a",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": true,
+      "duplicate_of": null
+     },
+     {
+      "name": "partner",
+      "bytes": 41738,
+      "hash": "0dd0a0b4735a",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": true,
+      "duplicate_of": "camera"
+     },
+     {
+      "name": "left",
+      "bytes": 41747,
+      "hash": "1f3044170838",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "right",
+      "bytes": 41746,
+      "hash": "039d97b87d78",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "up",
+      "bytes": 41743,
+      "hash": "63ca67ff7917",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "down",
+      "bytes": 41740,
+      "hash": "67b933d6fb79",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     }
+    ]
+   },
+   "eyes": {
+    "count": 5,
+    "clean": 5,
+    "deterministic": 5,
+    "unique_outputs": 5,
+    "bytes": {
+     "min": 40338,
+     "max": 41998,
+     "mean": 41519.2
+    },
+    "items": [
+     {
+      "name": "auto",
+      "bytes": 41738,
+      "hash": "0dd0a0b4735a",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": true,
+      "duplicate_of": null
+     },
+     {
+      "name": "half",
+      "bytes": 41744,
+      "hash": "9a5db9f67f69",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "narrow",
+      "bytes": 41998,
+      "hash": "0a66c93c6614",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "wide",
+      "bytes": 41778,
+      "hash": "7c41e6f6fd1a",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     },
+     {
+      "name": "closed",
+      "bytes": 40338,
+      "hash": "94dc84f6e8f4",
+      "clean": true,
+      "deterministic": true,
+      "equals_baseline": false,
+      "duplicate_of": null
+     }
+    ]
+   }
+  },
+  "pose_gesture_matrix": {
+   "combos": 48,
+   "clean": 48,
+   "deterministic": 48,
+   "unique_outputs": 46,
+   "collisions": [
+    "point+none == stand+point",
+    "point+point == stand+point"
+   ],
+   "bytes": {
+    "min": 41736,
+    "max": 43279,
+    "mean": 42450.9
+   }
+  },
+  "cross_framing": {
+   "combinations": 9,
+   "times_per_combo": 3,
+   "renders": 27,
+   "clean": 27,
+   "deterministic": 27
+  },
+  "partner_gaze": {
+   "pair_swapped": false,
+   "left_id": "a",
+   "right_id": "b",
+   "matches_explicit_screen_directions": true,
+   "differs_from_camera": true,
+   "solo_partner_falls_back_to_camera": true,
+   "clean": true
+  },
+  "visemes": {
+   "rhubarb_from_legacy": {
+    "A": "D",
+    "E": "B",
+    "O": "E",
+    "U": "F",
+    "F": "G",
+    "M": "A"
+   },
+   "legacy_mapping_ok": true,
+   "rhubarb_passthrough_ok": true,
+   "unknown_shape_fallback": "C",
+   "no_words_fallback_shape": "C",
+   "off_speech": {
+    "talking": false,
+    "shape": null
+   },
+   "rendered_mouths": 9,
+   "clean": 9,
+   "deterministic": 9,
+   "unique_rigs": 9,
+   "bytes": {
+    "min": 7158,
+    "max": 7393,
+    "mean": 7258.4
+   },
+   "flip_compensation": {
+    "plain_world_right_iris_cx": "5",
+    "flipped_world_right_iris_cx": "-5",
+    "differs": true
+   }
+  }
+ },
+ "backdrops": {
+  "settings": [
+   "rooftop",
+   "hill",
+   "room",
+   "street",
+   "abstract",
+   "classroom",
+   "train",
+   "shrine",
+   "seaside",
+   "nightcity"
+  ],
+  "setting_aliases": {
+   "station": "street",
+   "field": "hill",
+   "city": "street",
+   "interior": "room"
+  },
+  "interior_settings": [
+   "room",
+   "classroom",
+   "train"
+  ],
+  "times": [
+   "dawn",
+   "day",
+   "dusk",
+   "night"
+  ],
+  "weathers": [
+   "none",
+   "rain",
+   "snow",
+   "petals",
+   "storm"
+  ],
+  "matrix": {
+   "dimensions": {
+    "settings": 10,
+    "times": 4,
+    "framings": 6,
+    "weathers": 5
+   },
+   "combos": 1200,
+   "valid": 1200,
+   "deterministic": 1200,
+   "asset_free": 1200,
+   "no_duplicate_ids": 1200,
+   "no_nan_or_inf": 1200,
+   "framing_reaches_pack": 1200,
+   "non_trivial": 1200,
+   "svg_bytes": {
+    "min": 16954,
+    "max": 86325,
+    "mean": 42751.5
+   },
+   "total_ms": 3108,
+   "ms_per_combo_2_renders": 2.59
+  },
+  "settings_sample": {
+   "framing": "wide",
+   "time": "dusk",
+   "weather": "none",
+   "samples": {
+    "rooftop": {
+     "bytes": 41734,
+     "hash12": "5f675ba010b6",
+     "clean": true
+    },
+    "hill": {
+     "bytes": 34171,
+     "hash12": "079602296ead",
+     "clean": true
+    },
+    "room": {
+     "bytes": 29646,
+     "hash12": "74b2d10d408b",
+     "clean": true
+    },
+    "street": {
+     "bytes": 45616,
+     "hash12": "cdf9f744da0d",
+     "clean": true
+    },
+    "abstract": {
+     "bytes": 21434,
+     "hash12": "579ef08d40c4",
+     "clean": true
+    },
+    "classroom": {
+     "bytes": 24190,
+     "hash12": "e931736afc06",
+     "clean": true
+    },
+    "train": {
+     "bytes": 19328,
+     "hash12": "063e1c6809aa",
+     "clean": true
+    },
+    "shrine": {
+     "bytes": 26144,
+     "hash12": "1838018b22fa",
+     "clean": true
+    },
+    "seaside": {
+     "bytes": 35790,
+     "hash12": "b062c52056f7",
+     "clean": true
+    },
+    "nightcity": {
+     "bytes": 48423,
+     "hash12": "fd590b339d2f",
+     "clean": true
+    }
+   },
+   "distinct_outputs": 10,
+   "all_clean": true
+  },
+  "ambience": [
+   {
+    "setting": "room",
+    "time": "day",
+    "weather": "none",
+    "ambience": {
+     "roomTone": 0.22
+    },
+    "target_db": -32
+   },
+   {
+    "setting": "classroom",
+    "time": "night",
+    "weather": "rain",
+    "ambience": {
+     "roomTone": 0.28,
+     "rain": 0.24,
+     "muffle": true
+    },
+    "target_db": -32
+   },
+   {
+    "setting": "train",
+    "time": "night",
+    "weather": "storm",
+    "ambience": {
+     "roomTone": 0.28,
+     "rain": 0.34,
+     "muffle": true
+    },
+    "target_db": -31.4
+   },
+   {
+    "setting": "seaside",
+    "time": "day",
+    "weather": "none",
+    "ambience": {
+     "waves": 0.3,
+     "airy": 0.16
+    },
+    "target_db": -29.5
+   },
+   {
+    "setting": "seaside",
+    "time": "day",
+    "weather": "storm",
+    "ambience": {
+     "waves": 0.5,
+     "airy": 0.16,
+     "wind": 0.46,
+     "rain": 0.58,
+     "seaStorm": true
+    },
+    "target_db": -27.9
+   },
+   {
+    "setting": "rooftop",
+    "time": "day",
+    "weather": "none",
+    "ambience": {
+     "wind": 0.16,
+     "airy": 0.16
+    },
+    "target_db": -30
+   },
+   {
+    "setting": "street",
+    "time": "night",
+    "weather": "none",
+    "ambience": {
+     "wind": 0.26,
+     "airy": 0.16,
+     "night": 0.18
+    },
+    "target_db": -31
+   },
+   {
+    "setting": "hill",
+    "time": "day",
+    "weather": "rain",
+    "ambience": {
+     "wind": 0.34,
+     "airy": 0.16,
+     "rain": 0.42
+    },
+    "target_db": -29
+   },
+   {
+    "setting": "nightcity",
+    "time": "night",
+    "weather": "storm",
+    "ambience": {
+     "wind": 0.46,
+     "airy": 0.16,
+     "rain": 0.58,
+     "night": 0.18
+    },
+    "target_db": -29.4
+   }
+  ],
+  "storm": {
+   "cycle_seconds": 3.1,
+   "rooftop_storm_bytes": 69820,
+   "rooftop_rain_bytes": 63614,
+   "rooftop_storm_differs_from_rain": true,
+   "seaside_storm_bytes": 61860,
+   "seaside_rain_bytes": 55654,
+   "seaside_storm_differs_from_rain": true,
+   "clean": true,
+   "deterministic": true,
+   "lightning_scan": {
+    "window_s": 30,
+    "step_s": 0.1,
+    "renders": 300,
+    "bolt_frames": 2,
+    "flash_frames": 3,
+    "strike_cycles": 1,
+    "first_bolt_t": 0.05,
+    "sample_bolt_times": [
+     0.05,
+     0.15
+    ],
+    "first_bolt_frame_deterministic": true,
+    "first_bolt_has_flash": true
+   }
+  }
+ },
+ "staging_continuity": {
+  "staging": [
+   "split",
+   "faceOff",
+   "overShoulder",
+   "apart"
+  ],
+  "roles": [
+   "lead",
+   "support",
+   "narrator"
+  ],
+  "hair_styles": [
+   "long",
+   "bob",
+   "short",
+   "ponytail",
+   "twin"
+  ],
+  "outfits": {
+   "snapshots": [
+    {
+     "shot": "x1",
+     "outfits": {
+      "a": "hoodie",
+      "b": "coat"
+     }
+    },
+    {
+     "shot": "x2",
+     "outfits": {
+      "a": "dress",
+      "b": "coat"
+     }
+    },
+    {
+     "shot": "x3",
+     "outfits": {
+      "a": "hoodie",
+      "b": "coat"
+     }
+    },
+    {
+     "shot": "x4",
+     "outfits": {
+      "a": "hoodie",
+      "b": "shirt"
+     }
+    }
+   ],
+   "scene_outfit_carries_forward": true,
+   "shot_outfit_overrides_one_shot": true,
+   "later_scene_outfit_persists": true,
+   "carried_renders_like_baseline": true,
+   "carried_differs_from_original_cast_outfit": true
+  },
+  "two_shots": {
+   "count": 4,
+   "clean": 4,
+   "deterministic": 4,
+   "unique_outputs": 4,
+   "bytes": {
+    "min": 44092,
+    "max": 48661,
+    "mean": 47518.3
+   },
+   "rows": [
+    {
+     "staging": "split",
+     "bytes": 48660,
+     "hash": "6808ad08b79e",
+     "clean": true,
+     "deterministic": true,
+     "duplicate_of": null
+    },
+    {
+     "staging": "faceOff",
+     "bytes": 48660,
+     "hash": "580918b011fe",
+     "clean": true,
+     "deterministic": true,
+     "duplicate_of": null
+    },
+    {
+     "staging": "overShoulder",
+     "bytes": 44092,
+     "hash": "1d593a625479",
+     "clean": true,
+     "deterministic": true,
+     "duplicate_of": null
+    },
+    {
+     "staging": "apart",
+     "bytes": 48661,
+     "hash": "34e1f43d5e3a",
+     "clean": true,
+     "deterministic": true,
+     "duplicate_of": null
+    }
+   ],
+   "default_staging_equals_split": true
+  },
+  "back_view": {
+   "combos": 25,
+   "clean": 25,
+   "distinct": 25,
+   "face_free": 25,
+   "bytes": {
+    "min": 2081,
+    "max": 3183,
+    "mean": 2460
+   },
+   "front_differs_from_back": true
+  },
+  "validation": {
+   "problems": [
+    "cast.c.role: unknown role \"hero\" (use lead | support | narrator)",
+    "cast.c.outfit: unknown outfit \"cape\" (use sailor | coat | hoodie | dress | shirt)",
+    "scenes[0].outfits: unknown character \"ghost\"",
+    "scenes[0].shots[0].staging: only valid when framing is \"two\"",
+    "scenes[0].shots[1].staging: unknown staging \"sideways\" (use split | faceOff | overShoulder | apart)",
+    "scenes[0].shots[1].outfits.a: unknown outfit \"cape\" (use sailor | coat | hoodie | dress | shirt)",
+    "scenes[0].shots[2].outfits: expected { characterId: outfit }"
+   ]
+  },
+  "doctor": {
+   "ok": true,
+   "required_ok": 5,
+   "required_total": 5,
+   "optional_ok": 6,
+   "optional_total": 6,
+   "checks": [
+    {
+     "name": "node",
+     "ok": true,
+     "required": true,
+     "detail": "v23.11.0"
+    },
+    {
+     "name": "python (numpy + scipy)",
+     "ok": true,
+     "required": true,
+     "detail": "python3: python 3.14.4, numpy 2.3.5, scipy 1.16.3"
+    },
+    {
+     "name": "ffmpeg",
+     "ok": true,
+     "required": true,
+     "detail": "ffmpeg version 8.0.1-3ubuntu2+esm5 Copyright (c) 2000-2025 the FFmpeg developers"
+    },
+    {
+     "name": "ffprobe",
+     "ok": true,
+     "required": true,
+     "detail": "ffprobe version 8.0.1-3ubuntu2+esm5 Copyright (c) 2007-2025 the FFmpeg developers"
+    },
+    {
+     "name": "ffmpeg rubberband filter (optional)",
+     "ok": true,
+     "required": false,
+     "detail": "pitch/tempo character chains available"
+    },
+    {
+     "name": "chrome",
+     "ok": true,
+     "required": true,
+     "detail": "Google Chrome 158.0.8127.107"
+    },
+    {
+     "name": "chrome headless launch (optional)",
+     "ok": true,
+     "required": false,
+     "detail": "headless page probe ok"
+    },
+    {
+     "name": "piper TTS (optional)",
+     "ok": true,
+     "required": false,
+     "detail": "piper-tts installed; 3 voice(s): en_US-lessac-high, en_US-libritts_r-medium, en_US-ryan-high"
+    },
+    {
+     "name": "kokoro + ASR QA (optional)",
+     "ok": true,
+     "required": false,
+     "detail": "kokoro-onnx + faster-whisper ready; kokoro model files present"
+    },
+    {
+     "name": "fonts Lato + C059 (optional)",
+     "ok": true,
+     "required": false,
+     "detail": "Lato ok, C059 ok (C059 only needed for legacy the_last_light parity)"
+    },
+    {
+     "name": "disk",
+     "ok": true,
+     "required": false,
+     "detail": "7.4 GB free at /home/harshit/Documents/Try"
+    }
+   ],
+   "has_optional_probes": true
+  }
+ },
+ "fountain": {
+  "source_lines": 48,
+  "title": "Paper Lanterns",
+  "logline": "Two friends meet on the roof before the last train.",
+  "slug": "paper_lanterns",
+  "cast": {
+   "hina": {
+    "name": "Hina",
+    "role": "lead"
+   },
+   "sora": {
+    "name": "Sora",
+    "role": "support"
+   }
+  },
+  "warnings": [
+   "line 3: title page field \"director\" ignored"
+  ],
+  "scenes": [
+   {
+    "id": "rooftop",
+    "setting": "rooftop",
+    "time": "dusk",
+    "weather": "petals",
+    "shots": 3
+   },
+   {
+    "id": "classroom",
+    "setting": "classroom",
+    "time": "night",
+    "weather": "rain",
+    "shots": 3
+   },
+   {
+    "id": "classroom2",
+    "setting": "classroom",
+    "time": "night",
+    "weather": "none",
+    "shots": 2
+   },
+   {
+    "id": "street",
+    "setting": "street",
+    "time": "night",
+    "weather": "storm",
+    "shots": 1
+   },
+   {
+    "id": "seaside",
+    "setting": "seaside",
+    "time": "night",
+    "weather": "storm",
+    "shots": 1
+   }
+  ],
+  "shots": 10,
+  "cues": 5,
+  "dialogue_lines": 5,
+  "compiled": {
+   "duration_s": 31.71,
+   "frameCount": 761,
+   "scenes": 5,
+   "shots": 10,
+   "cues": 5
+  },
+  "deterministic_parse": true,
+  "rendered_shots": {
+   "shots": 10,
+   "clean": 10,
+   "deterministic": 10
+  },
+  "parse_compile_ms_per_iteration": 0.25,
+  "errors": {
+   "aggregate": {
+    "threw": true,
+    "name": "FountainError",
+    "is_fountain_error": true,
+    "problems": [
+     "line 1: invalid slug \"Bad Slug!\" (lowercase letters/digits/_/- only)",
+     "line 5: character cue \"ghost\" has no dialogue text",
+     "line 8: unknown location \"MOON BASE\" (use rooftop, hill, room, street, abstract, classroom, train, shrine, seaside, nightcity, station, field, city, interior)"
+    ],
+    "message": "Fountain import has 3 problem(s):"
+   },
+   "missing_title": {
+    "threw": true,
+    "name": "FountainError",
+    "is_fountain_error": true,
+    "problems": [
+     "title page: missing \"Title:\" (or \"Slug:\")"
+    ],
+    "message": "Fountain import has 1 problem(s):"
+   },
+   "no_scene_headings": {
+    "threw": true,
+    "name": "FountainError",
+    "is_fountain_error": true,
+    "problems": [
+     "no scene headings found (expected e.g. \"INT. CLASSROOM - NIGHT\")"
+    ],
+    "message": "Fountain import has 1 problem(s):"
+   },
+   "non_string": {
+    "threw": true,
+    "name": "FountainError",
+    "is_fountain_error": true,
+    "problems": [
+     "expected Fountain text as a string"
+    ],
+    "message": "Fountain import has 1 problem(s):"
+   }
+  },
+  "scaffold": {
+   "slug": "paper_lanterns",
+   "title": "Paper Lanterns",
+   "files": [
+    {
+     "name": "creative.mjs",
+     "bytes": 3450
+    },
+    {
+     "name": "project.mjs",
+     "bytes": 345
+    },
+    {
+     "name": "README.md",
+     "bytes": 738
+    }
+   ],
+   "warnings_stripped": true,
+   "header_mentions_animatic": true,
+   "module_slug": "paper_lanterns",
+   "module_scenes": 5,
+   "project_mjs_imports_compiler": true,
+   "normalized_scenes": 5,
+   "refusals": {
+    "existing_dir": "project directory already exists: /tmp/lumen-exp-p2-eQyVVx/paper_lanterns",
+    "invalid_slug": "invalid slug \"Bad Slug\" (lowercase letters/digits/_- only)",
+    "null_kit": "scaffoldFromKit: kit object required"
+   }
+  }
+ },
+ "animatic": {
+  "command": "node bin/lumen animatic afterglow",
+  "exit_code": 0,
+  "wall_seconds": 6.8,
+  "settings": {
+   "frames": 238,
+   "fps": 12,
+   "from": 0,
+   "to": 19.8,
+   "scale": 0.5,
+   "format": "jpeg",
+   "quality": 80,
+   "sink": "stream",
+   "workers": 2,
+   "crf": 30,
+   "preset": "veryfast",
+   "audio_codec": "aac",
+   "subtitles_burned_in": true
+  },
+  "capture_seconds": 6.21,
+  "effective_fps": 38.34,
+  "workers_stats": [
+   {
+    "frames": 120,
+    "wall_ms": 4770.086042,
+    "avg_ms_per_frame": 39.08499762500004,
+    "p50_ms": 33.48893700000008,
+    "p95_ms": 66.5073110000003
+   },
+   {
+    "frames": 118,
+    "wall_ms": 4670.105256999999,
+    "avg_ms_per_frame": 38.940517627118645,
+    "p50_ms": 33.32772600000044,
+    "p95_ms": 66.8304270000001
+   }
+  ],
+  "frames_requested": 238,
+  "frames_muxed_ffprobe": 237,
+  "shortest_trimmed_last_frame": true,
+  "frame_trim_note": "ffmpeg -shortest drops the final video frame when round(duration*fps)/fps > audio duration; 238 requested at 12 fps spans 19.8333 s > 19.8 s, so 237 are muxed (animatic preview only).",
+  "output": {
+   "bytes": 1191235,
+   "sha256": "473be7f7f1de6be0e968c19581228394882a288d063944f67a664cb742f97969",
+   "ffprobe": {
+    "duration_s": 19.8,
+    "video": {
+     "codec": "h264",
+     "width": 640,
+     "height": 360,
+     "fps": "12/1",
+     "frames": 237
+    },
+    "audio": {
+     "codec": "aac",
+     "sample_rate": 48000,
+     "channels": 2
+    }
+   }
+  },
+  "final_render": {
+   "frames": 475,
+   "capture_seconds": 14.48,
+   "effective_fps": 32.81,
+   "sink": "file",
+   "workers": 2,
+   "workers_stats": [
+    {
+     "frames": 236,
+     "wall_ms": 13319.220374999999,
+     "avg_ms_per_frame": 55.954513779661,
+     "p50_ms": 51.21833800000013,
+     "p95_ms": 81.34125500000027
+    },
+    {
+     "frames": 239,
+     "wall_ms": 13271.158099,
+     "avg_ms_per_frame": 54.98524944351465,
+     "p50_ms": 50.62776099999974,
+     "p95_ms": 80.43283700000029
+    }
+   ]
+  },
+  "comparison": {
+   "capture_ratio_animatic_over_final": 0.429,
+   "speedup_capture": 2.33,
+   "effective_fps_ratio": 1.17,
+   "size_ratio_animatic_over_final": 0.125,
+   "wall_to_capture_ratio": 1.1
+  }
+ },
+ "score_checks": {
+  "afterglow": {
+   "audio_report": "out/afterglow/audio/audio_report.json",
+   "duration_s": 19.8,
+   "timeline_scenes": 3,
+   "report_scenes": 3,
+   "scene_ids": [
+    "rooftop",
+    "rain",
+    "dawn"
+   ],
+   "aligned": true,
+   "aligned_within_s": 0.05,
+   "max_boundary_delta_s": 0,
+   "music_db": [
+    -24.43,
+    -20.71,
+    -17.8
+   ],
+   "numeric_levels": 3,
+   "finite": true,
+   "quiet_db": -24.43,
+   "loud_db": -17.8,
+   "spread_db": 6.63,
+   "peak_above_minus50": true,
+   "spread_min_0_5": true,
+   "check_branch": "varied_pass",
+   "dynamics_check": true,
+   "final_ebur128": {
+    "I": -16.3,
+    "LRA": 4.2,
+    "TP": -2.5
+   },
+   "mean_dialogue_snr_db": 8.8
+  },
+  "signal": {
+   "audio_report": "out/signal/audio/audio_report.json",
+   "duration_s": 30.5,
+   "timeline_scenes": 4,
+   "report_scenes": 4,
+   "scene_ids": [
+    "station",
+    "carrier",
+    "field",
+    "dawn"
+   ],
+   "aligned": true,
+   "aligned_within_s": 0.05,
+   "max_boundary_delta_s": 0,
+   "music_db": [
+    -26.35,
+    -22.47,
+    -20.36,
+    -21.09
+   ],
+   "numeric_levels": 4,
+   "finite": true,
+   "quiet_db": -26.35,
+   "loud_db": -20.36,
+   "spread_db": 5.99,
+   "peak_above_minus50": true,
+   "spread_min_0_5": true,
+   "check_branch": "varied_pass",
+   "dynamics_check": true,
+   "final_ebur128": {
+    "I": -16,
+    "LRA": 5.7,
+    "TP": -1.8
+   },
+   "mean_dialogue_snr_db": 8.6
+  },
+  "the_last_light": {
+   "audio_report": "out/audio/audio_report.json",
+   "duration_s": 78.5,
+   "timeline_scenes": 5,
+   "report_scenes": 5,
+   "scene_ids": [
+    "storm",
+    "lamp_room",
+    "gallery",
+    "sky",
+    "dawn"
+   ],
+   "aligned": true,
+   "aligned_within_s": 0.05,
+   "max_boundary_delta_s": 0,
+   "music_db": [
+    -22.79,
+    -26.24,
+    -19.23,
+    -18.94,
+    -18.47
+   ],
+   "numeric_levels": 5,
+   "finite": true,
+   "quiet_db": -26.24,
+   "loud_db": -18.47,
+   "spread_db": 7.77,
+   "peak_above_minus50": true,
+   "spread_min_0_5": true,
+   "check_branch": "varied_pass",
+   "dynamics_check": true,
+   "final_ebur128": {
+    "I": -15.9,
+    "LRA": 6.3,
+    "TP": -1.5
+   },
+   "mean_dialogue_snr_db": 9.2
+  },
+  "paper_lanterns": {
+   "audio_report": "out/paper_lanterns/audio/audio_report.json",
+   "duration_s": 47.3,
+   "timeline_scenes": 6,
+   "report_scenes": 6,
+   "scene_ids": [
+    "classroom",
+    "street",
+    "train",
+    "shrine",
+    "seaside",
+    "nightcity"
+   ],
+   "aligned": true,
+   "aligned_within_s": 0.05,
+   "max_boundary_delta_s": 0,
+   "music_db": [
+    -23.51,
+    -19.54,
+    -18.91,
+    -20.02,
+    -18.71,
+    -15.79
+   ],
+   "numeric_levels": 6,
+   "finite": true,
+   "quiet_db": -23.51,
+   "loud_db": -15.79,
+   "spread_db": 7.72,
+   "peak_above_minus50": true,
+   "spread_min_0_5": true,
+   "check_branch": "varied_pass",
+   "dynamics_check": true,
+   "final_ebur128": {
+    "I": -16.1,
+    "LRA": 4.4,
+    "TP": -3.1
+   },
+   "mean_dialogue_snr_db": 9.9
+  }
+ },
+ "afterglow_build": {
+  "command": "node bin/lumen build afterglow --strict-check",
+  "fresh_rebuild_observed": {
+   "note": "Fresh rebuild after the Phase 2 pack/kit/rig changes, measured immediately before this experiment (node bin/lumen build afterglow --strict-check under /usr/bin/time -v on 2026-12-23). Not re-run inside this script because stochastic neural TTS would change the shipped demo audio/video hashes.",
+   "wall_seconds": 41.8,
+   "engine_reported_seconds": 41.1,
+   "stage_seconds": {
+    "compile": 0,
+    "voice": 0.98,
+    "audio": 11.44,
+    "studio": 0.07,
+    "srt": 0,
+    "stills": 2.27,
+    "render": 26.03
+   },
+   "main_process_peak_rss_kb": 675664,
+   "strict_check": {
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0
+   },
+   "note_voice_cached": "Voice took 0.98 s because the Phase 2 changes did not alter the compiled cue WAV cache keys; a truly cold Afterglow voice build was measured in Phase 1 at ~15 s for four neural cues."
+  },
+  "artifacts": {
+   "mp4_bytes": 9520285,
+   "master_wav_bytes": 5702502,
+   "poster_png_bytes": 273144,
+   "poster_jpg_bytes": 44923,
+   "stills": [
+    "still_03.08.jpg",
+    "still_09.56.jpg",
+    "still_16.65.jpg"
+   ],
+   "srt_cues": 4,
+   "studio_bundle_bytes": 211430,
+   "sha256": {
+    "mp4": "b96cbec23755c273eaf9a32ade0ec5f1d29fe4d8a5f01fb0f8c500845c5e85d7",
+    "master": "e0527422e1f83ac027869b0748772c2af192985468fdc6edc538be5adf70e953",
+    "poster": "6d15e24f29d6237018060383a47e328bca535d4d15c737ed828635bc4da86142"
+   }
+  },
+  "ffprobe": {
+   "duration_s": 19.792,
+   "bit_rate": 3848199,
+   "video": {
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "frames": 475
+   },
+   "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2
+   }
+  },
+  "audio": {
+   "build_seconds": 10.7,
+   "duration_s": 19.8,
+   "sample_rate": 48000,
+   "channels": 2,
+   "premix_peak": 0.832,
+   "final_ebur128": {
+    "I": -16.3,
+    "LRA": 4.2,
+    "TP": -2.5
+   },
+   "mean_dialogue_snr_db": 8.8,
+   "targets": {
+    "integrated_lufs": -16,
+    "true_peak_dbfs": -1.5
+   },
+   "sfx_events": 8,
+   "scenes": [
+    {
+     "id": "rooftop",
+     "start": 0,
+     "end": 5.6,
+     "music_db": -24.43,
+     "ambience_db": -30.47,
+     "duck_mean_music_db": -0.73
+    },
+    {
+     "id": "rain",
+     "start": 5.6,
+     "end": 12.8,
+     "music_db": -20.71,
+     "ambience_db": -29.98,
+     "duck_mean_music_db": -1.31
+    },
+    {
+     "id": "dawn",
+     "start": 12.8,
+     "end": 19.8,
+     "music_db": -17.8,
+     "ambience_db": -31.18,
+     "duck_mean_music_db": -2.91
+    }
+   ]
+  },
+  "voices": {
+   "providers": {
+    "hina": "kokoro",
+    "sora": "piper"
+   },
+   "cues": [
+    {
+     "id": "c01",
+     "speaker": "hina",
+     "text": "You came back.",
+     "start": 3.05,
+     "end": 3.986,
+     "duration": 0.935,
+     "margin_to_shot_end_s": 1.614,
+     "provider": "kokoro",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "synth_seconds": 2.503
+    },
+    {
+     "id": "c02",
+     "speaker": "sora",
+     "text": "I read every word.",
+     "start": 9.85,
+     "end": 11.057,
+     "duration": 1.208,
+     "margin_to_shot_end_s": 1.742,
+     "provider": "piper",
+     "voice": "en_US-ryan-high",
+     "synth_seconds": 1.475
+    },
+    {
+     "id": "c03",
+     "speaker": "hina",
+     "text": "Look. The light.",
+     "start": 13.45,
+     "end": 14.443,
+     "duration": 0.993,
+     "margin_to_shot_end_s": 3.157,
+     "provider": "kokoro",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "synth_seconds": 2.614
+    },
+    {
+     "id": "c04",
+     "speaker": "sora",
+     "text": "It's beautiful.",
+     "start": 15.73,
+     "end": 16.577,
+     "duration": 0.848,
+     "margin_to_shot_end_s": 1.023,
+     "provider": "piper",
+     "voice": "en_US-ryan-high",
+     "synth_seconds": 1.331
+    }
+   ]
+  },
+  "render": {
+   "scheduler": "dynamic-queue",
+   "sink": "file",
+   "workers": 2,
+   "frames": 475,
+   "capture_seconds": 14.48,
+   "effective_fps": 32.81,
+   "workers_stats": [
+    {
+     "frames": 236,
+     "wall_ms": 13319.220374999999,
+     "avg_ms_per_frame": 55.954513779661,
+     "p50_ms": 51.21833800000013,
+     "p95_ms": 81.34125500000027
+    },
+    {
+     "frames": 239,
+     "wall_ms": 13271.158099,
+     "avg_ms_per_frame": 54.98524944351465,
+     "p50_ms": 50.62776099999974,
+     "p95_ms": 80.43283700000029
+    }
+   ],
+   "encode": {
+    "codec": "libx264",
+    "crf": 15,
+    "preset": "slow",
+    "audio": {
+     "codec": "aac",
+     "bitrate": "320k"
+    }
+   }
+  },
+  "build_manifest": {
+   "version": 1,
+   "stages": {
+    "compile": {
+     "seconds": 0,
+     "fingerprint": "0812c31aaea88ebb",
+     "outputs": 1
+    },
+    "voice": {
+     "seconds": 0.98,
+     "fingerprint": "5eab14c4e9eba561",
+     "outputs": 6
+    },
+    "audio": {
+     "seconds": 11.44,
+     "fingerprint": "50206ab6bf4843b8",
+     "outputs": 5
+    },
+    "studio": {
+     "seconds": 0.07,
+     "fingerprint": "576bd13d6f22d79e",
+     "outputs": 2
+    },
+    "srt": {
+     "seconds": 0,
+     "fingerprint": "dabf5d06275aac42",
+     "outputs": 1
+    },
+    "stills": {
+     "seconds": 2.27,
+     "fingerprint": "e6fee9c7af5ebe99",
+     "outputs": 5
+    },
+    "render": {
+     "seconds": 26.03,
+     "fingerprint": "860b528622ab4ffb",
+     "outputs": 2
+    }
+   }
+  },
+  "strict_check": {
+   "verdict": "PASS",
+   "passed": 46,
+   "failed": 0,
+   "skipped": 0
+  },
+  "cached_rebuild": {
+   "engine_reported_seconds": 0.3,
+   "wall_seconds": 0.91,
+   "stages_cached": [
+    "compile",
+    "voice",
+    "audio",
+    "studio",
+    "srt",
+    "stills",
+    "render"
+   ],
+   "strict_check_included": true,
+   "hashes_unchanged": true,
+   "sha256_after": {
+    "mp4": "b96cbec23755c273eaf9a32ade0ec5f1d29fe4d8a5f01fb0f8c500845c5e85d7",
+    "master": "e0527422e1f83ac027869b0748772c2af192985468fdc6edc538be5adf70e953",
+    "poster": "6d15e24f29d6237018060383a47e328bca535d4d15c737ed828635bc4da86142"
+   }
+  }
+ },
+ "pilot": {
+  "project": {
+   "slug": "paper_lanterns",
+   "title": "Paper Lanterns",
+   "logline": "On the last stormy night of summer, two friends race for the last train and keep a promise under paper lanterns.",
+   "file": "projects/paper_lanterns/creative.mjs"
+  },
+  "strict_check": {
+   "command": "node bin/lumen check paper_lanterns --strict",
+   "exit_code": 0,
+   "wall_seconds": 0.62,
+   "verdict": "PASS",
+   "passed": 46,
+   "failed": 0,
+   "skipped": 0
+  },
+  "composition": {
+   "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24
+   },
+   "duration_s": 47.3,
+   "frames": 1135,
+   "scenes": 6,
+   "shots": 14,
+   "framings": {
+    "wide": 5,
+    "close": 1,
+    "two": 3,
+    "action": 1,
+    "insert": 2,
+    "medium": 2
+   },
+   "framings_covered": 6,
+   "cues": 8,
+   "sfx_events": 8,
+   "sfx_types": [
+    "soft_chime",
+    "sparkle",
+    "thunder"
+   ],
+   "score": {
+    "pack": "preset:anime",
+    "config": {
+     "tempo": 84,
+     "key": "A"
+    }
+   },
+   "scenes_detail": [
+    {
+     "id": "classroom",
+     "title": "After the Bell",
+     "setting": "classroom",
+     "time": "dusk",
+     "weather": "none",
+     "shots": 3,
+     "outfits": null
+    },
+    {
+     "id": "street",
+     "title": "The Run",
+     "setting": "street",
+     "time": "night",
+     "weather": "storm",
+     "shots": 2,
+     "outfits": null
+    },
+    {
+     "id": "train",
+     "title": "Last Train",
+     "setting": "train",
+     "time": "night",
+     "weather": "none",
+     "shots": 2,
+     "outfits": {
+      "sora": "hoodie"
+     }
+    },
+    {
+     "id": "shrine",
+     "title": "The Shrine",
+     "setting": "shrine",
+     "time": "night",
+     "weather": "storm",
+     "shots": 3,
+     "outfits": null
+    },
+    {
+     "id": "seaside",
+     "title": "Dawn",
+     "setting": "seaside",
+     "time": "dawn",
+     "weather": "none",
+     "shots": 2,
+     "outfits": {
+      "hina": "dress"
+     }
+    },
+    {
+     "id": "nightcity",
+     "title": "Paper Lanterns",
+     "setting": "nightcity",
+     "time": "night",
+     "weather": "petals",
+     "shots": 2,
+     "outfits": null
+    }
+   ],
+   "voices": {
+    "hina": {
+     "name": "Hina",
+     "role": "lead",
+     "voice": {
+      "provider": "kokoro",
+      "voice": "af_heart:0.78,bf_emma:0.22",
+      "speed": 1
+     }
+    },
+    "sora": {
+     "name": "Sora",
+     "role": "support",
+     "voice": {
+      "provider": "piper",
+      "voice": "en_US-ryan-high",
+      "lengthScale": 1,
+      "noiseScale": 0.5,
+      "noiseWScale": 0.6
+     }
+    }
+   },
+   "voice_cues": [
+    {
+     "id": "c01",
+     "provider": "kokoro",
+     "providerVersion": "kokoro-onnx-0.6.1/kokoro-v1.0",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "speed": 1,
+     "alignment": "heuristic",
+     "synth_seconds": 2.523,
+     "key8": "8e3356b3",
+     "duration": 0.666
+    },
+    {
+     "id": "c02",
+     "provider": "kokoro",
+     "providerVersion": "kokoro-onnx-0.6.1/kokoro-v1.0",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "speed": 1,
+     "alignment": "heuristic",
+     "synth_seconds": 2.627,
+     "key8": "72477bd8",
+     "duration": 1.212
+    },
+    {
+     "id": "c03",
+     "provider": "piper",
+     "providerVersion": "piper-tts-1.9",
+     "voice": "en_US-ryan-high",
+     "alignment": "heuristic",
+     "synth_seconds": 1.255,
+     "key8": "599c50fd",
+     "duration": 0.615
+    },
+    {
+     "id": "c04",
+     "provider": "kokoro",
+     "providerVersion": "kokoro-onnx-0.6.1/kokoro-v1.0",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "speed": 1,
+     "alignment": "heuristic",
+     "synth_seconds": 2.592,
+     "key8": "fd365fae",
+     "duration": 0.819
+    },
+    {
+     "id": "c05",
+     "provider": "piper",
+     "providerVersion": "piper-tts-1.9",
+     "voice": "en_US-ryan-high",
+     "alignment": "heuristic",
+     "synth_seconds": 1.119,
+     "key8": "7960edac",
+     "duration": 0.662
+    },
+    {
+     "id": "c06",
+     "provider": "piper",
+     "providerVersion": "piper-tts-1.9",
+     "voice": "en_US-ryan-high",
+     "alignment": "heuristic",
+     "synth_seconds": 1.319,
+     "key8": "5421806b",
+     "duration": 1.231
+    },
+    {
+     "id": "c07",
+     "provider": "kokoro",
+     "providerVersion": "kokoro-onnx-0.6.1/kokoro-v1.0",
+     "voice": "af_heart:0.78,bf_emma:0.22",
+     "speed": 1,
+     "alignment": "heuristic",
+     "synth_seconds": 2.359,
+     "key8": "a7f9259b",
+     "duration": 0.789
+    },
+    {
+     "id": "c08",
+     "provider": "piper",
+     "providerVersion": "piper-tts-1.9",
+     "voice": "en_US-ryan-high",
+     "alignment": "heuristic",
+     "synth_seconds": 1.093,
+     "key8": "36fac270",
+     "duration": 0.522
+    }
+   ],
+   "voice_provider_cue_counts": {
+    "kokoro": 4,
+    "piper": 4
+   },
+   "explicit_craft": {
+    "poses": [
+     "bow",
+     "lookUp",
+     "point",
+     "run",
+     "stand",
+     "walk"
+    ],
+    "gestures": [
+     "handOnHip",
+     "handToHeart",
+     "none",
+     "wave"
+    ],
+    "gazes": [
+     "partner",
+     "right",
+     "up"
+    ],
+    "eyes": [
+     "closed",
+     "wide"
+    ],
+    "stagings": [
+     "apart",
+     "faceOff",
+     "overShoulder"
+    ],
+    "symbols": [
+     "lantern"
+    ],
+    "timing_shots": [
+     {
+      "shot": "s_run",
+      "timing": {
+       "hold": 0.15,
+       "anticipation": 0.18,
+       "impact": 0.12,
+       "smear": true,
+       "hitAt": 1
+      }
+     }
+    ],
+    "scene_outfits": [
+     {
+      "scene": "train",
+      "outfits": {
+       "sora": "hoodie"
+      }
+     },
+     {
+      "scene": "seaside",
+      "outfits": {
+       "hina": "dress"
+      }
+     }
+    ],
+    "shot_outfits": []
+   },
+   "outfit_snapshots": [
+    {
+     "scene": "classroom",
+     "shot": "c_open",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "coat"
+     }
+    },
+    {
+     "scene": "classroom",
+     "shot": "c_close",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "coat"
+     }
+    },
+    {
+     "scene": "classroom",
+     "shot": "c_two",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "coat"
+     }
+    },
+    {
+     "scene": "street",
+     "shot": "s_run",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "coat"
+     }
+    },
+    {
+     "scene": "street",
+     "shot": "s_insert",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "coat"
+     }
+    },
+    {
+     "scene": "train",
+     "shot": "t_wide",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "train",
+     "shot": "t_over",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "shrine",
+     "shot": "sh_wide",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "shrine",
+     "shot": "sh_bow",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "shrine",
+     "shot": "sh_point",
+     "outfits": {
+      "hina": "sailor",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "seaside",
+     "shot": "sea_wide",
+     "outfits": {
+      "hina": "dress",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "seaside",
+     "shot": "sea_two",
+     "outfits": {
+      "hina": "dress",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "nightcity",
+     "shot": "city_wide",
+     "outfits": {
+      "hina": "dress",
+      "sora": "hoodie"
+     }
+    },
+    {
+     "scene": "nightcity",
+     "shot": "end_card",
+     "outfits": {
+      "hina": "dress",
+      "sora": "hoodie"
+     }
+    }
+   ]
+  },
+  "artifacts": {
+   "mp4": {
+    "bytes": 34218301,
+    "sha256": "74bd808108d9c3886dbd9edbcef93b1c746cfb3c62e20babb8a68b61c3c3fe7b"
+   },
+   "master_wav": {
+    "bytes": 13622502,
+    "sha256": "bc7702b12e646e0f6e07e4be632bae3da3d23d9810c01752d0fa09f132a9bdd8"
+   },
+   "poster_png": {
+    "bytes": 489883,
+    "sha256": "933cd216f126b739e269e61c1f677f383cec65c504e6a3760eca9450af862833"
+   },
+   "poster_jpg": {
+    "bytes": 86999,
+    "sha256": "9fd1b2fdc76c4e3a5aeaf4651afbc661ead01aad02a12f395d5cb2c205ae6f2c"
+   },
+   "srt": {
+    "bytes": 399,
+    "sha256": "bde82423a8985c2c1abb9b590216ea3274482e759c62b5b6dfaa97e46cef4d0a"
+   },
+   "srt_cues": 8,
+   "studio_bundle": {
+    "bytes": 216777,
+    "sha256": "b9bd217dc40a5e848708f977a2c9725f605e295efcf8637f9fda161cb4b05acb"
+   },
+   "stills": [
+    "still_06.38.jpg",
+    "still_14.02.jpg",
+    "still_20.40.jpg",
+    "still_28.95.jpg",
+    "still_37.51.jpg",
+    "still_44.50.jpg",
+    "still_44.55.jpg"
+   ],
+   "frames_dir_files": 0
+  },
+  "ffprobe": {
+   "duration_s": 47.292,
+   "size_bytes": 34218301,
+   "bit_rate": 5788470,
+   "video": {
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "fps": "24/1",
+    "frames": 1135
+   },
+   "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2
+   }
+  },
+  "render": {
+   "frames": 1135,
+   "fps": 24,
+   "from": 0,
+   "to": 47.3,
+   "scale": 1,
+   "format": "jpeg",
+   "quality": 95,
+   "sink": "file",
+   "workers": 2,
+   "capture_seconds": 48.72,
+   "effective_fps": 23.3,
+   "workers_stats": [
+    {
+     "frames": 568,
+     "wall_ms": 47441.244417999995,
+     "avg_ms_per_frame": 83.07017626760566,
+     "p50_ms": 82.97970299999724,
+     "p95_ms": 103.63553500000125
+    },
+    {
+     "frames": 567,
+     "wall_ms": 47508.936304,
+     "avg_ms_per_frame": 83.31714734038802,
+     "p50_ms": 83.08460999999807,
+     "p95_ms": 102.00922800000262
+    }
+   ],
+   "encode": {
+    "codec": "libx264",
+    "crf": 15,
+    "preset": "slow",
+    "audio": {
+     "codec": "aac",
+     "bitrate": "320k"
+    }
+   }
+  },
+  "audio": {
+   "build_seconds": 23.2,
+   "duration_s": 47.3,
+   "sample_rate": 48000,
+   "channels": 2,
+   "premix_peak": 0.724,
+   "targets": {
+    "integrated_lufs": -16,
+    "true_peak_dbfs": -1.5
+   },
+   "final_ebur128": {
+    "I": -16.1,
+    "LRA": 4.4,
+    "TP": -3.1
+   },
+   "mean_dialogue_snr_db": 9.9,
+   "dialogue_cues": 8,
+   "snr_min_db": 8.2,
+   "snr_max_db": 10.9,
+   "music_db": [
+    -23.51,
+    -19.54,
+    -18.91,
+    -20.02,
+    -18.71,
+    -15.79
+   ],
+   "music_spread_db": 7.72,
+   "sfx_events": 8,
+   "scenes": [
+    {
+     "id": "classroom",
+     "start": 0,
+     "end": 11.6,
+     "voice_db": -24.19,
+     "music_db": -23.51,
+     "ambience_db": -32.31,
+     "sfx_db": -32.08,
+     "duck_mean_music_db": -1.56,
+     "dialogue": [
+      {
+       "id": "c01",
+       "speaker": "hina",
+       "snr_db": 8.2
+      },
+      {
+       "id": "c02",
+       "speaker": "hina",
+       "snr_db": 10.1
+      },
+      {
+       "id": "c03",
+       "speaker": "sora",
+       "snr_db": 10.9
+      }
+     ]
+    },
+    {
+     "id": "street",
+     "start": 11.6,
+     "end": 16,
+     "voice_db": -180,
+     "music_db": -19.54,
+     "ambience_db": -28.68,
+     "sfx_db": -28.79,
+     "duck_mean_music_db": 0,
+     "dialogue": []
+    },
+    {
+     "id": "train",
+     "start": 16,
+     "end": 24,
+     "voice_db": -25,
+     "music_db": -18.91,
+     "ambience_db": -32.88,
+     "sfx_db": -43.9,
+     "duck_mean_music_db": -1.94,
+     "dialogue": [
+      {
+       "id": "c04",
+       "speaker": "hina",
+       "snr_db": 10.1
+      },
+      {
+       "id": "c05",
+       "speaker": "sora",
+       "snr_db": 9.4
+      }
+     ]
+    },
+    {
+     "id": "shrine",
+     "start": 24,
+     "end": 33,
+     "voice_db": -25.59,
+     "music_db": -20.02,
+     "ambience_db": -29.39,
+     "sfx_db": -31.03,
+     "duck_mean_music_db": -1.05,
+     "dialogue": [
+      {
+       "id": "c06",
+       "speaker": "sora",
+       "snr_db": 10.7
+      }
+     ]
+    },
+    {
+     "id": "seaside",
+     "start": 33,
+     "end": 41.2,
+     "voice_db": -25.82,
+     "music_db": -18.71,
+     "ambience_db": -29.77,
+     "sfx_db": -42.68,
+     "duck_mean_music_db": -1.73,
+     "dialogue": [
+      {
+       "id": "c07",
+       "speaker": "hina",
+       "snr_db": 10.1
+      },
+      {
+       "id": "c08",
+       "speaker": "sora",
+       "snr_db": 10
+      }
+     ]
+    },
+    {
+     "id": "nightcity",
+     "start": 41.2,
+     "end": 47.3,
+     "voice_db": -180,
+     "music_db": -15.79,
+     "ambience_db": -30.46,
+     "sfx_db": -32.57,
+     "duck_mean_music_db": 0,
+     "dialogue": []
+    }
+   ]
+  },
+  "build_manifest": {
+   "version": 1,
+   "stages": {
+    "compile": {
+     "seconds": 0,
+     "fingerprint": "9b93acd52d636faa",
+     "outputs": 1
+    },
+    "voice": {
+     "seconds": 0.85,
+     "fingerprint": "81195b24e3c9190a",
+     "outputs": 10
+    },
+    "audio": {
+     "seconds": 23.93,
+     "fingerprint": "ea1a3eaa23580b72",
+     "outputs": 5
+    },
+    "studio": {
+     "seconds": 0.05,
+     "fingerprint": "bd7cd6a695da3893",
+     "outputs": 2
+    },
+    "srt": {
+     "seconds": 0,
+     "fingerprint": "b56429e51de6a559",
+     "outputs": 1
+    },
+    "stills": {
+     "seconds": 3.49,
+     "fingerprint": "e8416f1fe25e69d2",
+     "outputs": 8
+    },
+    "render": {
+     "seconds": 111.34,
+     "fingerprint": "18d1001434e54e68",
+     "outputs": 2
+    }
+   }
+  },
+  "throughput": {
+   "frames": 1135,
+   "capture_seconds": 48.72,
+   "capture_fps": 23.3,
+   "render_stage_seconds": 111.34,
+   "render_stage_fps_incl_encode": 10.19,
+   "end_to_end_fps_run2": 8.07,
+   "full_hd_pixels_vs_720p": 2.25,
+   "per_worker_avg_ms": [
+    83.07,
+    83.32
+   ],
+   "per_worker_p50_ms": [
+    82.98,
+    83.08
+   ],
+   "per_worker_p95_ms": [
+    103.64,
+    102.01
+   ]
+  },
+  "build_runs_observed": {
+   "note": "Console and /usr/bin/time -v observations from the session that built this pilot. Run 1 used duration 47.2 s and failed strict 45/1; run 2 changed city_wide 3.2 -> 3.3 s (duration 47.3 s) and passed 46/46. The second run overwrote reports/render.json, so run 1 render numbers are transcribed (approximate) from the session log; run 2 numbers come from the artifacts above.",
+   "run_1": {
+    "duration_s": 47.2,
+    "strict_check": {
+     "verdict": "FAIL",
+     "passed": 45,
+     "failed": 1,
+     "skipped": 0,
+     "failed_check": "final MP4: 1920×1080 H.264, 24 fps, 1133 frames, 47.2 s — h264 1920x1080 24/1 1132 frames, 47.200 s"
+    },
+    "wall_seconds": 157.88,
+    "engine_total_seconds": 157.2,
+    "stage_seconds": {
+     "compile": 0,
+     "voice": 15.78,
+     "audio": 24.2,
+     "studio": 0.07,
+     "srt": 0,
+     "stills": 3.48,
+     "render": 113.2
+    },
+    "voice": "fresh synthesis (before the cue WAV cache warmed)",
+    "main_process_peak_rss_kb": 1528168,
+    "render": {
+     "frames_requested": 1133,
+     "frames_muxed_ffprobe": 1132,
+     "capture_seconds": 49.58,
+     "effective_fps": 22.85,
+     "sink": "file",
+     "workers": 2,
+     "p50_ms_approx": 83.8,
+     "p95_ms_approx_range": [
+      108,
+      109
+     ],
+     "mp4_bytes_approx_mb": 34.1
+    }
+   },
+   "run_2": {
+    "duration_s": 47.3,
+    "strict_check": {
+     "command": "node bin/lumen check paper_lanterns --strict",
+     "exit_code": 0,
+     "wall_seconds": 0.62,
+     "verdict": "PASS",
+     "passed": 46,
+     "failed": 0,
+     "skipped": 0
+    },
+    "wall_seconds": 140.73,
+    "engine_total_seconds": 140,
+    "stage_seconds": {
+     "compile": 0,
+     "voice": 0.85,
+     "audio": 23.93,
+     "studio": 0.05,
+     "srt": 0,
+     "stills": 3.49,
+     "render": 111.34
+    },
+    "voice": "cached cue WAVs (0.85 s)",
+    "main_process_peak_rss_kb": 1561344,
+    "render": {
+     "capture_seconds": 48.72,
+     "effective_fps": 23.3,
+     "sink": "file",
+     "workers": 2,
+     "workers_stats": [
+      {
+       "frames": 568,
+       "wall_ms": 47441.244417999995,
+       "avg_ms_per_frame": 83.07017626760566,
+       "p50_ms": 82.97970299999724,
+       "p95_ms": 103.63553500000125
+      },
+      {
+       "frames": 567,
+       "wall_ms": 47508.936304,
+       "avg_ms_per_frame": 83.31714734038802,
+       "p50_ms": 83.08460999999807,
+       "p95_ms": 102.00922800000262
+      }
+     ]
+    }
+   },
+   "rss_caveat": "Peak RSS is /usr/bin/time -v \"Maximum resident set size\" for the main node process only. Chrome render workers and ffmpeg children are separate processes and are NOT included; total system memory would be higher."
+  },
+  "frame_trim_edge": {
+   "latent_engine_issue": true,
+   "fixed_in_core": false,
+   "observation": "ffmpeg -shortest drops the last video frame when round(duration*fps)/fps exceeds the audio duration",
+   "failing_case": {
+    "duration_s": 47.2,
+    "fps": 24,
+    "frames_requested": 1133,
+    "frames_span_s": 47.2083,
+    "audio_duration_s": 47.2,
+    "frames_muxed_ffprobe": 1132,
+    "exceeds_by_s": 0.0083
+   },
+   "workaround": {
+    "change": "city_wide 3.2 -> 3.3 s (total duration 47.3 s)",
+    "duration_s": 47.3,
+    "fps": 24,
+    "frames_requested": 1135,
+    "frames_span_s": 47.2917,
+    "frames_muxed_ffprobe": 1135,
+    "exceeds_by_s": -0.0083,
+    "works_when_frames_span_le_audio": true
+   },
+   "also_observed_on": {
+    "project": "afterglow animatic (node bin/lumen animatic afterglow)",
+    "duration_s": 19.8,
+    "fps": 12,
+    "frames_requested": 238,
+    "frames_span_s": 19.8333,
+    "frames_muxed_ffprobe": 237,
+    "exceeds_by_s": 0.0333,
+    "note": "Animatic preview only. The published Afterglow final requests 475 frames at 24 fps = 19.7917 s <= 19.8 s audio and keeps all 475."
+   }
+  }
+ },
+ "core_tests": {
+  "command": "node --test tests/*.test.mjs",
+  "files": [
+   "tests/acting.test.mjs",
+   "tests/checks.test.mjs",
+   "tests/creative.test.mjs",
+   "tests/fountain.test.mjs",
+   "tests/kit.test.mjs",
+   "tests/scaffold.test.mjs",
+   "tests/scorepack.test.mjs",
+   "tests/staging.test.mjs",
+   "tests/timing.test.mjs"
+  ],
+  "exit_code": 0,
+  "tests": 47,
+  "pass": 47,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "wall_seconds": 5.25,
+  "duration_ms": 5216
+ },
+ "legacy_guard": {
+  "published_sha256": {
+   "out/the_last_light.mp4": {
+    "exists": true,
+    "expected": "85c67aa3e98e947442a5facb4016e5d66f9087a6b8d901a0d38225b6c2f4e819",
+    "actual": "85c67aa3e98e947442a5facb4016e5d66f9087a6b8d901a0d38225b6c2f4e819",
+    "match": true,
+    "bytes": 85144265
+   },
+   "out/audio/the_last_light_master.wav": {
+    "exists": true,
+    "expected": "4f936e285d50117df37eee2d6f3ae916c7fbe9eaccfa01caab55b8627acbdf0f",
+    "actual": "4f936e285d50117df37eee2d6f3ae916c7fbe9eaccfa01caab55b8627acbdf0f",
+    "match": true,
+    "bytes": 22608102
+   },
+   "out/audio/premaster.wav": {
+    "exists": true,
+    "expected": "ea379971f4977a87e1bb75f0b6030c45cbe902cbe7b5fa76f6e832379561966b",
+    "actual": "ea379971f4977a87e1bb75f0b6030c45cbe902cbe7b5fa76f6e832379561966b",
+    "match": true,
+    "bytes": 22608044
+   },
+   "out/signal/signal.mp4": {
+    "exists": true,
+    "expected": "0c3e22172d248eb65a7314e01a98a93236e1e9adcc61e23e705f6ab0ab231ab9",
+    "actual": "0c3e22172d248eb65a7314e01a98a93236e1e9adcc61e23e705f6ab0ab231ab9",
+    "match": true,
+    "bytes": 15232282
+   },
+   "out/signal/audio/signal_master.wav": {
+    "exists": true,
+    "expected": "7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5",
+    "actual": "7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5",
+    "match": true,
+    "bytes": 8784102
+   }
+  },
+  "commands": {
+   "tools_test_strict": {
+    "command": "node tools/test.js --strict",
+    "exit_code": 0,
+    "wall_seconds": 14.96,
+    "verdict": "PASS",
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "last_line": "PASS — 36 passed, 0 failed, 0 skipped"
+   },
+   "signal_strict": {
+    "command": "node bin/lumen check signal --strict",
+    "exit_code": 0,
+    "wall_seconds": 0.58,
+    "verdict": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "last_line": "PASS — 46 passed, 0 failed, 0 skipped"
+   },
+   "the_last_light": {
+    "command": "node bin/lumen check the_last_light",
+    "exit_code": 0,
+    "wall_seconds": 0.67,
+    "verdict": "PASS",
+    "passed": 41,
+    "failed": 0,
+    "skipped": 3,
+    "last_line": "PASS — 41 passed, 0 failed, 3 skipped"
+   },
+   "afterglow_strict": {
+    "command": "node bin/lumen check afterglow --strict",
+    "exit_code": 0,
+    "wall_seconds": 0.58,
+    "verdict": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "last_line": "PASS — 46 passed, 0 failed, 0 skipped"
+   },
+   "paper_lanterns_strict": {
+    "command": "node bin/lumen check paper_lanterns --strict",
+    "exit_code": 0,
+    "wall_seconds": 0.62,
+    "verdict": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "note": "same dynamic run recorded in pilot.strict_check"
+   }
+  }
+ }
+}
