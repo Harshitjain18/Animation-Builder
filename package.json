@@ -1,7 +1,7 @@
 {
   "name": "lumen-film",
   "version": "2.0.0",
-  "description": "Lumen \u2014 a general code-only SVG animated film system (engine, audio pipeline, studio, CLI) with reference projects",
+  "description": "Lumen — a general code-only SVG animated film system (engine, audio pipeline, studio, CLI) with reference projects",
   "type": "module",
   "private": true,
   "scripts": {
@@ -21,6 +21,7 @@
     "test": "node tools/test.js",
     "test:core": "node --test tests/*.test.mjs",
     "test:all": "node --test tests/*.test.mjs && node tools/test.js --strict",
+    "graph": "node tools/graph.js",
     "build:afterglow": "node bin/lumen build afterglow",
     "check:afterglow": "node bin/lumen check afterglow",
     "new": "node bin/lumen new"
