@@ -10,13 +10,23 @@ video assets**.
 Lumen v1 built one film, *The Last Light*. **Lumen v2** is the general system behind it:
 a film-agnostic framework (`lumen/`) plus self-contained project kits (`projects/<slug>/`)
 that can differ in resolution, length, visual style, voice engines, sound effects, music
-and delivery settings. Two films prove the abstraction:
+and delivery settings. Two films prove the abstraction, and a third is built entirely from
+creator-facing decisions (Creative Kit — no visual/score code):
 
 | Project | Output | Format | Voices | Status |
 |---|---|---|---|---|
 | **Signal** (v2 proof project) | [`out/signal/signal.mp4`](out/signal/signal.mp4) — 30.5 s, 15,232,282 B | 1280×720 @ 24 fps, 732 frames, H.264 High + AAC 320 kbps | Kokoro-82M + Piper (own visual pack, own score, 9 custom SFX) | built, 44/44 strict checks |
 | **The Last Light** (legacy reference) | [`out/the_last_light.mp4`](out/the_last_light.mp4) — 78.5 s, 85,144,265 B | 1920×1080 @ 24 fps, 1,884 frames, H.264 High + AAC 320 kbps | Flite + legacy DSP chains | published v1 deliverable, untouched; 36/36 legacy checks |
+| **Afterglow** (Creative Kit demo) | `out/afterglow/afterglow.mp4` — 19.8 s, 9,517,734 B (local build, gitignored) | 1280×720 @ 24 fps, 475 frames, H.264 High + AAC 320 kbps | Kokoro blend + Piper (built-in anime pack, `preset:anime` score) | 145-line `creative.mjs`, 44/44 strict checks |
 
+**Project docs**
+
+- [`design_philosophy.md`](design_philosophy.md) — how anime-grade production maps to the system, architecture and quality model (north star)
+- [`contract.md`](contract.md) — versioned interface contracts (Creative Kit v1, visual/score packs, CLI, checks)
+- [`pipeline.md`](pipeline.md) — production flow from creative decisions to verified film/episode
+- [`plan.md`](plan.md) — current slice, measured results, debt and next actions
+- [`roadmap.md`](roadmap.md) — phases 0–6 toward episode-grade production
+- [`report.md`](report.md) — append-only ADR log with evidence links
 - **System engineering plan:** [`docs/SYSTEM_PLAN.md`](docs/SYSTEM_PLAN.md) — architecture, extension contracts, measured behaviour and honest limits
 - **v1 research report:** [`docs/RESEARCH.md`](docs/RESEARCH.md) — measurements, failures, proven limits L1–L17 and a feature-length projection
 - **Evidence:** every quantitative claim below is backed by JSON in [`out/experiments/`](out/experiments/)
@@ -25,6 +35,7 @@ and delivery settings. Two films prove the abstraction:
 
 ```bash
 ./bin/lumen projects                             # list the discovered projects
+./bin/lumen doctor                               # required/optional toolchain report
 ./bin/lumen check signal --strict                # 44 verification checks → PASS
 ./bin/lumen build signal --workers 2             # compile → voice → audio → studio → srt → stills → render
 ./bin/lumen serve signal --no-build              # Studio at http://127.0.0.1:4321/studio/
@@ -32,6 +43,11 @@ and delivery settings. Two films prove the abstraction:
     --out .scratch/slice.mp4 --no-mux --workers 2 # quick 2 s slice (48 frames)
 node tools/test.js --strict                      # legacy suite → 36/36 on published out/
 npm run studio                                   # legacy Studio for The Last Light
+
+# Creative Kit: create a film from creative decisions only
+./bin/lumen new my_short --title "My Short"       # scaffold projects/my_short/creative.mjs
+npm run test:core                                # 25 node:test unit/integration tests (~4 s)
+./bin/lumen build afterglow --strict-check       # build the bundled demo → out/afterglow/
 ```
 
 `lumen build the_last_light` writes to `out/` by default — always pass `--out <dir>` when
@@ -44,7 +60,7 @@ tree. Other useful commands:
 ./bin/lumen voices list --provider piper --installed
 ./bin/lumen audio signal                         # rebuild soundtrack only
 ./bin/lumen voices pull piper en_US-amy-medium   # fetch another open-weight voice
-bash experiments/run_all.sh                      # all 13 experiments (≈16–21 min)
+bash experiments/run_all.sh                      # all 14 experiments (≈16–22 min)
 ```
 
 **Requirements:** Node 23, Python 3.14 with numpy/scipy, ffmpeg 8 with `flite`,
@@ -64,20 +80,26 @@ lumen/                      film-agnostic framework
   core/                     SVG helpers, screenplay→timeline compiler, visual-pack registry,
                             composer, project loader, SRT, content-fingerprint cache
   audio/                    TTS provider registry (flite, piper, kokoro), voice pipeline,
-                            score/SFX pack loaders, ambience, mixer/ducking, loudnorm master,
-                            soundtrack builder, synthesis canon in audio/dsp/
+                            score/SFX pack loaders, presets/ (adaptive score), ambience,
+                            mixer/ducking, loudnorm master, soundtrack builder, dsp/
+  creative/                 creator-facing layer: Creative Kit (kit.js), project compiler
+                            (project.js), scaffold + doctor (Node-only)
+  packs/anime/              built-in anime visual pack v1.0.0 (palette/defs, rig, backdrops,
+                            symbols, shots)
   render/                   v2 engine (dynamic queue, file/stream sinks), Chrome worker,
                             esbuild runtime bundles, poster/still renderer
   studio/                   per-project Studio bundle + static server with Range
 projects/<slug>/            project kit (manifest, screenplay.js, visual pack + art/,
-                            score.py, sfx.py)
+                            score.py, sfx.py) or creative.mjs for Creative Kit projects
   signal/                   second proof project (720p, neural voices, custom pack/score/SFX)
   the_last_light/           legacy film expressed as a v2 project (1080p, Flite, built-ins)
+  afterglow/                Creative Kit demo (145-line creative.mjs; 720p, 19.8 s)
+tests/                      node:test core suite (kit, creative layer, score preset, scaffold)
 bin/lumen                   CLI entry point
 studio/, src/, film/, tools/  legacy film + compatibility shims; `node tools/test.js` still works
-experiments/                13 experiment scripts + run_all.sh
+experiments/                14 experiment scripts + run_all.sh
 out/                        published deliverables + `out/experiments/` evidence + `out/signal/`
-docs/                       SYSTEM_PLAN.md (v2) and RESEARCH.md (v1)
+docs/                       SYSTEM_PLAN.md (v2), RESEARCH.md (v1) and top-level living docs
 ```
 
 `lumen build <slug>` runs seven stages — `compile → voice → audio → studio → srt → stills
@@ -135,6 +157,19 @@ compatibility shims. Published deliverables (`out/the_last_light.mp4` SHA-256
 `85c67aa3…`, `out/audio/`, stills, posters, SRT) were **not** rebuilt in place; the
 legacy suite `node tools/test.js --strict` passes 36/36. Full v1 research is in
 [`docs/RESEARCH.md`](docs/RESEARCH.md).
+
+### Afterglow — Creative Kit demo
+
+*Afterglow* is defined purely as creative decisions in `projects/afterglow/creative.mjs`
+(145 lines): cast Hina (Kokoro blend `af_heart:0.78,bf_emma:0.22`) and Sora (Piper
+`en_US-ryan-high`), 3 scenes (rooftop dusk petals → street night rain → hill dawn), 7 shots
+covering all six framings, 4 dialogue cues, 8 SFX events, 1280×720 @ 24 fps, 19.8 s.
+`defineCreativeProject(creative)` compiles it into a normal manifest backed by the
+built-in anime pack and `preset:anime` score; a cold build takes 49.7 s engine / 50.29 s wall
+and `node bin/lumen build afterglow --strict-check` passes **44/44**. Measured audio: −16.3
+LUFS, TP −2.5 dBFS, mean dialogue SNR +8.8 dB; MP4 9,517,734 B (SHA-256 `95ed3f4d…`).
+Evidence: `out/experiments/creative_layer.json` (480/480 pack matrix, 175/175 looks, score
+preset, scaffold/doctor, 25/25 core tests). `out/afterglow/` is a gitignored local build.
 
 ## Voices: providers, bake-off and caching
 
@@ -282,18 +317,23 @@ Adding things never means editing `lumen/`:
 
 | Extension | Where | Contract |
 |---|---|---|
+| Creative film | `projects/<slug>/creative.mjs` | plain object: `{slug, title?, logline?, format?, cast, scenes[], audio?, style?, delivery?, checks?}` → `normalizeCreativeKit` / `defineCreativeProject` (see `contract.md` C1) |
 | Project | `projects/<slug>/project.mjs` | `{slug, title, logline, outDir?, screenplay, packs, style?, audio?, delivery?, checks?, tts?}` |
-| Visual pack | `projects/<slug>/pack.js` + `art/` | `{id, version?, defs(): string, shots: {kind: (ctx) => svg}, overlays?}` |
+| Visual pack | `lumen/packs/anime/` (built-in) or `projects/<slug>/pack.js` + `art/` | `{id, version?, defs(): string, shots: {kind: (ctx) => svg}, overlays?}` |
+| Score preset | `lumen/audio/presets/<name>.py` + `PRESETS` registry (built-in `preset:anime`) or `projects/<slug>/score.py` | `build_score(tl, cfg) → Track | ndarray(2, n)` |
 | TTS provider | `lumen/audio/tts/<engine>.py` + `PROVIDERS` registry | `synthesize(...)`, `voices(ctx)`, `pull(ctx, voice)`, `word_alignment` |
 | Chain / mix preset | `audio.voice.chains` / `mixPresets` in project | `{pitch, tempo, filters[], dsp[]}`; `{highpass, shelfHi, shelfLo, gain, reverb{…}}` |
-| Score pack | `projects/<slug>/score.py` | `build_score(tl, cfg) → Track | ndarray(2, n)` |
 | SFX pack | `projects/<slug>/sfx.py` | `register(registry)`; `registry.add(type, fn, gain, impact)` |
 | Delivery / checks | `project.delivery`, `project.checks` | poster time, stills, SRT on/off, expected counts, minimum dialogue SNR |
+
+New projects can start from `./bin/lumen new <slug>`; `./bin/lumen doctor` reports which
+required/optional local tools are present.
 
 ## Evidence index
 
 | Evidence file | Backs |
 |---|---|
+| `out/experiments/creative_layer.json` | Creative Kit demo: 480/480 anime-pack matrix + 175 looks clean/deterministic/asset-free, score preset, scaffold/doctor, Afterglow artifacts (ffprobe/hashes/loudness/SNR/voice/render), cached rebuild stability, 25/25 core tests |
 | `out/experiments/voice_bakeoff.json` | Provider WER/RTF/RSS/F0/centroid/determinism, pinned Piper determinism, processed-stem WER for both films, model hashes/catalogue |
 | `out/experiments/render_v2_bench.json` | Legacy vs v2 scheduler, file vs streaming sink, 1–3 workers, 12-run MP4/decoded/frame equivalence |
 | `out/experiments/audio_determinism_v2.json` | v2 float64 stem cache: fresh = cached WAV bytes, 0 differing samples, timing-only JSON diffs |
@@ -325,6 +365,13 @@ Adding things never means editing `lumen/`:
 - **Authoring is still the scaling cost.** Art, screenplays and scores are hand-written
   code (the legacy film's seven shots alone are ~1,135 lines; Signal's art ~1,860 lines).
   Subtitles/word alignment, real-time preview and distributed rendering are out of scope.
-- **Licences:** Kokoro-82M is Apache-2.0 and faster-whisper/Whisper MIT; Piper code is MIT
-  but individual voice datasets carry their own MODEL_CARD terms — check before
+- **Creative layer is level-1 craft today.** The built-in anime pack is a deterministic
+  procedural pack (5 backdrops, stylized bust rigs, 6 framings) — not frame-by-frame sakuga;
+  neural word/viseme timing is heuristic; the `preset:anime` score is an adaptive underscore
+  without leitmotifs. The Afterglow demo is 19.8 s rather than the originally planned 12–16 s
+  (ADR-010); episode-scale throughput is still a Phase 2–4 target.
+- **Licences:** Kokoro-82M is Apache-2.0 and faster-whisper/Whisper MIT; **Piper
+  (`piper-tts 1.9.2`, `piper1-gpl`) is GPL-3.0-or-later** and is used only as an optional
+  local subprocess in `.tools/py314` (never linked/imported into Lumen core or bundled
+  into Studio); individual voice datasets carry their own MODEL_CARD terms — check before
   redistributing voices.

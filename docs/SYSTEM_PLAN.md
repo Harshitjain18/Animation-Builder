@@ -11,6 +11,12 @@ This document is the engineering plan for that system: architecture, extension c
 measured behaviour, and honest limits. Every quantitative claim below points to a JSON
 file under `out/experiments/` or to a build report under `out/`.
 
+> **Update 2026-12-23:** a Creative Production Layer (Creative Kit, built-in anime visual
+> pack, adaptive score preset, `lumen new`/`lumen doctor`, demo *Afterglow*) was added
+> after this plan was written. See §15 for the addendum; the full living documentation is
+> `design_philosophy.md`, `contract.md`, `pipeline.md`, `plan.md`, `roadmap.md` and
+> `report.md`.
+
 ---
 
 ## 1. What changed from v1
@@ -259,7 +265,7 @@ imports an engine directly: `voice.py` calls `get_provider(spec).synthesize(...)
 | Provider | Engine / runtime | Installed voices | Resolved sample rate | Licence | Alignment |
 |---|---|---|---|---|---|
 | **flite** | ffmpeg built-in `flite` lavfi source (no extra package) | 5 (awb, rms, slt, kal, kal16), en-GB/en-US | 16 kHz | Flite (BSD-like, CMU) | per-word synthesis (true word boundaries) |
-| **piper** | `piper-tts 1.9.2` in `.tools/py314` (Python 3.14 venv), ONNX VITS; catalogue 189 voices / 63 languages | 3 installed: `en_US-ryan-high` (115.2 MB, SHA-256 `b3990d76…`), `en_US-lessac-high` (108.6 MB, `4cabf7c3…`), `en_US-libritts_r-medium` (74.9 MB, 904 speakers, `10bb85e0…`) | 22.05 kHz | piper-tts MIT; per-voice datasets vary (MODEL_CARD) | syllable heuristic |
+| **piper** | `piper-tts 1.9.2` in `.tools/py314` (Python 3.14 venv), ONNX VITS; catalogue 189 voices / 63 languages | 3 installed: `en_US-ryan-high` (115.2 MB, SHA-256 `b3990d76…`), `en_US-lessac-high` (108.6 MB, `4cabf7c3…`), `en_US-libritts_r-medium` (74.9 MB, 904 speakers, `10bb85e0…`) | 22.05 kHz | **GPL-3.0-or-later** (`piper1-gpl`; optional local subprocess only — ADR-011); per-voice datasets vary (MODEL_CARD) | syllable heuristic |
 | **kokoro** | `kokoro-onnx 0.6.1` in `.tools/py310` (Python 3.10 venv), 82M parameters | 54 voices / 8 languages bundled in `voices-v1.0.bin`; any linear blend `a:0.78,b:0.22` supported | 24 kHz | Apache-2.0 (model, voices, package) | syllable heuristic |
 
 Kokoro model files: `kokoro-v1.0.onnx` 310.4 MB (SHA-256 `beb0d184…`) and
@@ -363,8 +369,10 @@ not a listening test.
 - The per-cue cache key covers text, spec, chain and tempo but not model bytes; a swapped
   voice model must be re-synthesised with `--force-voice` (the stage fingerprint does
   cover model files and will trigger the voice stage).
-- Model licences: Kokoro Apache-2.0; Whisper/faster-whisper MIT; Piper code MIT but
-  individual voice datasets carry their own terms (MODEL_CARD per voice).
+- Model licences: Kokoro Apache-2.0; Whisper/faster-whisper MIT; **Piper code is
+  GPL-3.0-or-later** (corrected 2026-12-23 from installed package metadata; kept as an
+  optional local subprocess in `.tools/py314`, never linked into core — see `report.md`
+  ADR-011) but individual voice datasets carry their own terms (MODEL_CARD per voice).
 
 ### 6.5 Adding a TTS provider
 
@@ -766,7 +774,7 @@ python3 experiments/exp_voice_bakeoff.py           # → out/experiments/voice_b
 node experiments/exp_render_v2_bench.mjs           # → out/experiments/render_v2_bench.json (~4 min)
 python3 experiments/exp_audio_determinism_v2.py    # → out/experiments/audio_determinism_v2.json (~2 min)
 python3 experiments/exp_legacy_parity.py           # → out/experiments/legacy_parity.json (~2 min)
-bash experiments/run_all.sh                        # all 13 experiments
+bash experiments/run_all.sh                        # all 14 experiments
 ```
 
 Environment: Node 23, system Python 3.14 with numpy/scipy (audio DSP), `.tools/py314`
@@ -780,6 +788,7 @@ Google Chrome, system fonts Lato/C059 for legacy text parity.
 
 | File | Backs |
 |---|---|
+| `out/experiments/creative_layer.json` | Creative layer: kit compile + error aggregation, 480/480 anime-pack matrix and 175 looks, score preset, scaffold/doctor, Afterglow artifacts/audio/voices/render/strict checks/cached rebuild, core tests (§15) |
 | `out/experiments/voice_bakeoff.json` | Provider WER/RTF/RSS/F0/determinism, Piper pinned determinism, processed-stem WER, model hashes/catalogue (§6.3) |
 | `out/experiments/render_v2_bench.json` | Legacy vs v2 scheduler, file vs streaming sinks, worker scaling, 12-run frame/decoded/MP4 equivalence (§8.2) |
 | `out/experiments/audio_determinism_v2.json` | v2 fresh vs float64-cached stems (Signal): 14/14 WAVs + 5/5 `.npy` byte-identical, 0 differing samples, timing-only JSON diffs, wall times (§7) |
@@ -793,3 +802,58 @@ Google Chrome, system fonts Lato/C059 for legacy text parity.
 | `out/signal/audio/audio_report.json`, `voice_meta.json`, `sfx_schedule.json` | Signal loudness, per-cue SNR, ducking, SFX schedule, TTS metadata (§5.2, §7) |
 | `out/signal/build_manifest.json` | Signal per-stage fingerprints and outputs (§10.1) |
 | `docs/RESEARCH.md` | v1 research: proven limits L1–L17, per-shot/per-cue tables, failure notes |
+
+---
+
+## 15. Addendum (2026-12-23) — Creative Production Layer
+
+This section is appended after the v2 engineering record above; it does not rewrite it.
+The full design rationale, contracts, flow and ADR history live in the top-level living
+docs: `design_philosophy.md`, `contract.md`, `pipeline.md`, `plan.md`, `roadmap.md`,
+`report.md`. Measurements: `out/experiments/creative_layer.json`
+(`experiments/exp_creative_layer.mjs`, experiment 14 in `experiments/run_all.sh`).
+
+**What was added**
+
+- **Creative Kit v1** (`lumen/creative/kit.js`): creators write `projects/<slug>/creative.mjs`
+  (cast, scenes, shots, dialogue, look/sound direction) as plain data;
+  `normalizeCreativeKit` validates every field, aggregates all problems in one
+  `CreativeError`, fills deterministic defaults and auto-schedules dialogue/subtitles.
+- **Project compiler** (`lumen/creative/project.js`): `defineCreativeProject(rawKit)`
+  returns an ordinary project manifest (`creative` descriptor added); the engine treats it
+  like any project.
+- **Built-in anime visual pack v1.0.0** (`lumen/packs/anime/`): time-of-day palettes +
+  SVG defs, procedural bust rig (5 hair × 5 outfits × 7 expressions × 5 poses, ahoge,
+  blink, envelope-driven mouth), 5 backdrops × 4 times × 4 weathers, 6 insert symbols,
+  6 framings (wide/medium/close/two/insert/action), captions and title/end cards.
+- **Adaptive score preset** (`lumen/audio/presets/anime.py`, `preset:anime` resolved by
+  `lumen/audio/scorepack.py`): scene-aware deterministic underscore (gentle → lift/drive →
+  final); config `tempo/key/intensity/seed`. Custom project score packs are unchanged.
+- **Scaffold & doctor**: `lumen new <slug> [--title T]` scaffolds a working 13.6 s project
+  template; `lumen doctor [--json]` reports required (Node, python3+numpy/scipy, ffmpeg,
+  ffprobe, Chrome) and optional (Piper, Kokoro+ASR, fonts, disk) tools.
+- **Checks/fingerprints/tests**: no-dialogue SNR guard in `lumen/checks.js`; build
+  fingerprints include `lumen/packs` and `lumen/creative`; 25 `node:test` tests in
+  `tests/` (`npm run test:core`).
+- **Demo `projects/afterglow/`** (145-line `creative.mjs`): 3 scenes / 7 shots / 4 cues /
+  8 SFX, 1280×720 @ 24 fps, 19.8 s, cast Hina (Kokoro blend) + Sora (Piper).
+- **License correction**: `piper-tts 1.9.2` is **GPL-3.0-or-later** (not MIT); it remains an
+  optional local subprocess in `.tools/py314` and is never linked into core. See
+  `report.md` ADR-011.
+
+**Measured (reference machine)**
+
+- Pack matrix 480/480 (5 settings × 4 times × 6 framings × 4 weathers) valid, deterministic,
+  asset-free, no duplicate ids, no NaN/Infinity; SVG 16,954–75,691 B (mean 41,419 B);
+  2.58 ms/combo (3 renders). Looks 175/175 clean; 6/6 symbols; empty cast valid.
+- Score preset: Afterglow timeline `(2, 950400)` float64 finite deterministic in 4.02 s;
+  pre-master peak 1.2642, rms 0.1742.
+- Afterglow cold build: engine 49.7 s / wall 50.29 s (compile 0, voice 8.56, audio 11.16,
+  studio 0.04, srt 0, stills 2.03, render 27.57 s). Render 475 frames, capture 15.46 s =
+  30.71 fps effective (2 workers). Audio −16.3 LUFS I, LRA 4.2, TP −2.5 dBFS, mean
+  dialogue SNR +8.8 dB. MP4 9,517,734 B, 19.79 s container, 1280×720@24 H.264 + AAC 48 kHz
+  stereo, SHA-256 `95ed3f4d…`; master WAV SHA-256 `e0527422…`.
+- Cached rebuild: engine 0.3 s / wall 0.81 s, 7/7 stages cached, artifact hashes unchanged.
+- Strict checks 44/44; core tests 25/25 (~3.7 s).
+- Legacy unchanged: `node tools/test.js --strict` 36/36; `lumen check signal --strict`
+  44/44; `lumen check the_last_light` 39 pass / 3 skip; published SHA-256 hashes unchanged.

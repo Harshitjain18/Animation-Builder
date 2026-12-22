@@ -1,0 +1,293 @@
+# Lumen — Interface Contracts
+
+**Status:** living, append-only · **Created:** 2026-12-23 · **Policy:** promises in this file
+are versioned. Add new sections and dated amendments at the end; never silently change an
+existing promise. Breaking changes bump the contract version and get an ADR in `report.md`.
+
+**Related:** `design_philosophy.md` §5 (architecture), `pipeline.md` (how contracts are used),
+`report.md` (decisions behind them).
+
+---
+
+## C0. Global rules (all contracts)
+
+- **Pure frame path:** visual code runs identically in Node and the browser; no filesystem,
+  clock, network, `Math.random`, or external assets/URLs/fonts. Frame output is a deterministic
+  SVG fragment for a given `(time, timeline, registry, style)`.
+- **Engine knows no film:** `lumen/core`, `lumen/render`, `lumen/audio` (pipeline) and
+  `lumen/studio` never import a project or pack by name. Projects and packs are data/modules
+  passed in or resolved by path.
+- **Asset-free renders:** no `<image>`, `data:image`, `<foreignObject>`, external `href`/`url()`,
+  `@import`, or web fonts in generated frames. Text uses system fonts with declared fallbacks.
+- **Two layers of API:** creator-facing (Creative Kit, scaffold, doctor) and author-facing
+  (project manifest, visual pack, shot ctx, score/SFX packs, CLI/checks). Author-facing APIs are
+  unchanged by the creative layer unless stated below.
+- **Hygiene requirements for any pack output:** valid `<svg>…</svg>` wrapper from `renderFrame`,
+  no `NaN`/`Infinity`/`undefined` tokens, no duplicate `id="…"` in one frame, repeat calls equal.
+- **Evidence:** every performance/quality claim about a contract points to JSON under
+  `out/experiments/`.
+
+---
+
+## C1. Creative Kit v1 (`lumen/creative/kit.js`)
+
+**Entry point:** `normalizeCreativeKit(rawKit) -> normalizedKit`. Throws `CreativeError`
+(`err.problems: string[]`, one message per problem, paths like `cast.hina.colors.hair`) after
+collecting **all** problems. Pure ESM, browser-safe, never mutates input, deterministic
+(deep-equal on repeat calls).
+
+**Exports:** `normalizeCreativeKit`, `CreativeError`, `estimateSpeech(text, wps=2.35)`,
+`wrapSubtitle(text, maxChars=40)`, `parseVoiceSpec(voice)`, enum arrays `FRAMINGS`, `SETTINGS`,
+`SETTING_ALIASES`, `TIMES`, `WEATHERS`, `HAIR_STYLES`, `OUTFITS`, `EXPRESSIONS`, `POSES`,
+`SYMBOLS`, `ROLES`.
+
+### C1.1 Top-level kit fields
+
+| Field | Required | Default | Rules |
+|---|---|---|---|
+| `slug` | yes | — | `/^[a-z0-9][a-z0-9_-]*$/` |
+| `title` | no | title-cased slug | non-empty trimmed string |
+| `logline` | no | `''` | string |
+| `format` | no | `{width:1280,height:720,fps:24,sampleRate:48000,aspect:'16:9'}` | positive finite; width/height even (H.264); `1 ≤ fps ≤ 60` |
+| `cast` | yes | — | object, ≥ 1 character (see C1.2) |
+| `scenes` | yes | — | array, ≥ 1 scene (see C1.3) |
+| `audio` | no | derived | see C1.5 |
+| `style` | no | see C1.6 | deep-merged over kit style defaults |
+| `delivery` | no | see C1.7 | stills/poster/srt flags |
+| `checks` | no | see C1.8 | expectations + `minDialogueSnr` |
+| `studio` | no | `{}` | passed through |
+| `outDir` | no | `out/<slug>` | string path |
+
+### C1.2 Cast entry (`cast.<id>`)
+
+- `id` must match `/^[A-Za-z_][A-Za-z0-9_-]*$/`.
+- `voice` (unless `silent: true`): `"provider:voice"` string or object
+  `{provider='piper', voice (required), ...opts}`. Default when omitted:
+  `{provider:'piper', voice:'en_US-lessac-high', lengthScale:1.02}`. Provider names are not
+  restricted to a fixed list here (runtime TTS registry validates providers).
+- `silent: true` omits `voice`; such characters can appear but do not need TTS cues.
+- `colors`: `skin, hair, eye, outfit, accent, line`, each `#rrggbb`; defaults
+  `{skin:'#f6d7c3',hair:'#2a2740',eye:'#5b7bd5',outfit:'#e9e4f2',accent:'#e2607a',line:'#221a2d'}`.
+- `hair`: `long|bob|short|ponytail|twin` (default `long`);
+  `outfit`: `sailor|coat|hoodie|dress|shirt` (default `sailor`);
+  `expression`: `neutral|soft|smile|resolve|sad|surprise|angry` (default `neutral`).
+- `ahoge`: boolean; default `true` for `short|ponytail|twin`, else `false`.
+- `name`: default title-cased id. `role`: `lead|support|narrator` (unknown values fall back to
+  `lead` without an error today — see debt in `plan.md`).
+- `chain`: built-in name (`narrator|mira|pip`), an object, or a key defined under
+  `audio.voice.chains`; anything else is a validation problem. `reverb`: optional passthrough.
+
+### C1.3 Scene (`scenes[i]`)
+
+- `id` default `scene<N>`; valid id pattern; unique.
+- `setting`: `rooftop|hill|room|street|abstract` (default `rooftop`); aliases
+  `classroom→room`, `station→street`, `field→hill`, `city→street`, `interior→room`. If omitted
+  and `label` starts with `INT`, default is `room`.
+- `time`: `dawn|day|dusk|night` (default `dusk`); `weather`: `none|rain|snow|petals`
+  (default `none`).
+- `title` default title-cased id; `label` default `EXT./INT. <ID> — <TIME>`.
+- `ambience`: optional explicit bed object; otherwise derived (see C1.5).
+- `ambienceTarget`: optional dB; otherwise derived: `-32` room / `-30` exterior, `+1` rain,
+  `-1` night.
+- `shots`: non-empty array (see C1.4).
+
+### C1.4 Shot (`scenes[i].shots[j]`)
+
+- `id` default `<sceneId>_s<k>`; unique across the kit. `duration` required, finite `> 0`.
+- `framing`: `wide|medium|close|two|insert|action` (default `medium`). **Always passed to the
+  visual pack as `art.framing`.**
+- `time`, `weather`: inherit the scene unless overridden (same enums).
+- `cast`: array of character ids; `pair`: two character ids for `two` framing (if omitted for
+  `two`, defaults to the first two cast ids / first two cast keys; fewer than two is an error).
+- `focus`: character id; auto-selected for `medium|close|action` as the first non-silent
+  dialogue speaker → `pair[0]` → first listed cast → first cast key. `focus` (when valid) is
+  added to `art.cast`.
+- `expression`: expression applied to `pair` for `two`, else to `focus`, else to listed
+  `cast`. `expressions`: `{characterId: expression}` per-character override.
+- `pose`: `stand|lookUp|turn|reach|run` (default `run` for `action`, else `stand`).
+- `symbol`: `snow|petal|letter|star|bird|lantern` (used by `insert`).
+- `caption`: uppercase overlay text (top-left) for the shot duration.
+- `card`: string or `{text, sub?}` title/end card overlay, or forbidden other types.
+- `dialogue`: array of `{speaker, text, at?, subtitle?, id?}` (not yet compiled ids):
+  - `speaker` must be a defined cast id; `text` non-empty trimmed string.
+  - **Auto timing:** if `at` omitted, cursor starts at `dialogueStart` (default `0.65 s`); line
+    placed at `at`, then `cursor = at + estimateSpeech(text) + dialogueGap` (default gap
+    `0.45 s`) where `estimateSpeech = round(words/2.35 + 0.55, 2)`. Auto lines must satisfy
+    `at + estimateSpeech ≤ duration − 0.35`, otherwise a CreativeError explains how to fix it.
+  - **Explicit `at`:** must be `≥ 0` and `< duration − 0.1`; skips the fit check.
+  - **Subtitle:** `subtitle` override if non-empty, else `wrapSubtitle(text, max(24, round(width/32)))`.
+    `wrapSubtitle` preserves explicit `\n` (trimmed); collapses whitespace otherwise; lines
+    `> maxChars` are split into two balanced lines at a word boundary.
+  - `id`: assigned by `compileScreenplay` (`c01`, `c02`, …) if omitted.
+- `sfx`: array of `{type (non-empty string), at? (default 0, ≥ 0 and ≤ shot duration), ...params}`.
+- `dialogueStart` / `dialogueGap`: optional per-shot override numbers.
+
+### C1.5 Derived audio contract
+
+- `audio.score`:
+  - omitted or object without `pack`: `{pack:'preset:anime', config:{preset:'anime', tempo:76, key:'D', ...audio.score}}`;
+  - `{pack, config}`: passed through (`pack` may be `preset:<name>` or a project-relative path);
+  - `false`: score omitted.
+- `audio.sfx`: optional custom SFX registration object, passed through.
+- `audio.voice`: `{alignment:'auto', ...audio.voice}` (may carry `chains`, `mixPresets`, etc.).
+- `audio.ambienceTargets`: `{sceneId: dB}` (see C1.3).
+- `audio.mix`: deep merge of `{targets:{lufs:-16.0, tp:-1.5, lra:9}}` with kit overrides.
+- `audio.impacts`: passed through when present.
+- Derived ambience bed per scene:
+  - room: `{roomTone: 0.22 + (night ? 0.06 : 0)}`; exterior: `{wind: (night || weather≠none ? 0.26 : 0.16), airy: 0.16}`;
+  - rain adds `{rain: room ? 0.24 : 0.42}` plus `muffle: true` indoors or `wind: 0.34` outdoors;
+  - night outdoors adds `night: 0.18`.
+- Derived subtitle style scales `DEFAULT_STYLE.subtitles` by `height/1080` and centers at
+  `width/2`; explicit `style.subtitles` deep-merges over the scaled values.
+
+### C1.6 Other derived fields
+
+- `delivery.srt` default `true`; `delivery.poster` default `{at: max(0, duration-1), nosubs:true}`
+  (or `false`/object override); `delivery.stills` default one per scene at
+  `round(scene.start + 0.55·scene.duration, 2)`; `delivery.stillsSubtitles` default `false`.
+- `checks`: kit `checks` passed through, `checks.expect` merged over computed
+  `{width, height, fps, duration, scenes, shots, cues, sfxEvents}`, `minDialogueSnr` default `7`.
+- `style` default `{background:'#04060f', vignette:0.42, finish:true, subtitles:<scaled>}`.
+- Returned normalized kit also contains `screenplay` (compiled-compatible screenplay object)
+  and `baseDuration` (compiled duration in seconds).
+
+### C1.7 `defineCreativeProject(rawKit)` (`lumen/creative/project.js`)
+
+- Pure ESM, browser-safe. Normalizes via C1 and returns an ordinary project manifest with:
+  `slug, title, logline, outDir, screenplay, packs:[createAnimePack(kit.cast)], style, audio,
+  delivery, checks, studio, creative:{source:'creative-kit', kitVersion:1, pack:'anime',
+  packVersion:ANIME_PACK_VERSION}`.
+- The engine (`lumen/core/project.js`, render, audio, checks, Studio) treats the result as
+  any other manifest; `creative` is descriptive metadata only.
+
+**Kit version:** `kitVersion = 1`. Additive fields are non-breaking. Renaming/removing a field
+or changing a default's meaning bumps `kitVersion` and requires an ADR.
+
+---
+
+## C2. Visual pack contract & built-in anime pack `anime@1.0.0`
+
+**Existing pack contract (unchanged):** a pack is
+`{id, version?, defs?(): string, shots: {[kind]: (ctx) => svgFragment}, overlays?: [fn]}`.
+`createVisualRegistry(packs)` rejects duplicate ids and missing shot functions. Shot ctx:
+
+```
+ctx = { t, lt, dur, shot, scene, tl, tg, W, H, quality, style }
+```
+
+- `t` = time clamped inside shot, `lt` = same local time, `tg` = global shot start + t,
+  `dur` = shot duration, `W,H` = frame size.
+- Pack must be a pure function of ctx and return an SVG fragment string (no `<svg>` wrapper).
+
+**Built-in anime pack (`lumen/packs/anime/index.js`):**
+
+- `createAnimePack(castOrKit)` → `{id:'anime', version:'1.0.0', defs: animeDefs,
+  shots:{anime: makeAnimeShot(cast)}}`. Accepts a normalized cast map or anything with `.cast`.
+- `ANIME_PACK_VERSION = '1.0.0'`; `SYMBOL_NAMES = ['snow','petal','letter','star','bird','lantern']`;
+  `animeDefs()` returns deterministic SVG `<defs>` markup (measured 5,793 bytes, no external refs).
+- **Input `shot.art` fields read:** `framing, setting, time, weather, focus, pair, cast, moods,
+  pose, symbol, card, caption`. Missing fields fall back to
+  `framing='medium', setting='rooftop', time='dusk', weather='none'`; `moods[id]` overrides the
+  cast member's `expression`; empty/missing cast renders backdrops/symbols/cards without error.
+- **Supported grammars:**
+  - framings `wide | medium | close | two | insert | action` (staging, camera motion, speed
+    lines for action, prop/symbol framing for insert);
+  - settings `rooftop | hill | room | street | abstract`;
+  - times `dawn | day | dusk | night`; weather `none | rain | snow | petals`;
+  - cast rig: hair `long|bob|short|ponytail|twin`, outfit `sailor|coat|hoodie|dress|shirt`,
+    expressions `neutral|soft|smile|resolve|sad|surprise|angry`, poses
+    `stand|lookUp|turn|reach|run`, `ahoge` boolean;
+  - symbols `snow|petal|letter|star|bird|lantern`; captions; cards `{text, sub?}`.
+- **Rig speech:** uses `ctx.tl` cue envelope for the speaking character (30 Hz amplitude → mouth
+  shapes, plus viseme hint when `words` exist); blinks are deterministic from global time and
+  character id.
+- **Guarantees (measured on the 480-combination matrix and 175-combination look matrix):**
+  deterministic, asset-free, unique ids, finite numbers, valid wrapper for every supported
+  combination (`out/experiments/creative_layer.json` → `visual_pack`).
+
+**Extending:** a new visual pack is a new module + entry in a project's `packs` array (or a
+future pack registry); no core file changes. A new language of kits can call the same pack.
+
+---
+
+## C3. Score pack contract & `preset:` resolution
+
+**Existing contract (unchanged):**
+
+- `audio.score` may be `null/false` (no score), a callable, a path string, `{pack, config}`, or
+  (via `resolve_score_pack`) `{pack: 'preset:<name>', config}`.
+- A score pack is a Python module defining `build_score(tl, cfg)` returning a stereo `Track`
+  or `(2, n)` ndarray; single-argument forms `build_score(dur)` / `build_score(tl)` remain
+  supported by `call_score_pack`'s signature inspection.
+- `tl` is the compiled timeline dict (`duration, scenes[{start,end,duration,...}], cues, sfx,
+  cast, ...`); `cfg` is the project's `audio.score.config` dict.
+
+**New resolution rule:**
+
+- `lumen/audio/scorepack.py` exposes `PRESETS_DIR = lumen/audio/presets/` and
+  `PRESETS = ('anime',)`. `pack = 'preset:<name>'` resolves to
+  `<PRESETS_DIR>/<name>.py` only if `name` is in `PRESETS`; unknown names raise
+  `ValueError: unknown score preset "<name>" (built-in: <list>)` before any filesystem access.
+  Relative/absolute paths and missing-file errors are unchanged.
+- Adding a preset = drop `lumen/audio/presets/<name>.py` and register `<name>` in `PRESETS`
+  (registry line, not core logic). Presets must be deterministic and finite.
+
+**Built-in `preset:anime` (`lumen/audio/presets/anime.py`):**
+
+- `build_score(tl, cfg)` follows timeline scenes: first scene gentle (pad, celesta, sparse
+  pluck, bass), middle scenes lift/drive (strings/horn melody, plucked ostinato, timpani,
+  shaker, choir), final scene final (choir, strings, horn, celesta/glock, harp roll, tonic
+  cadence). Missing/scene-less timeline synthesises 3 acts; numeric `tl` is treated as duration;
+  zero/negative duration returns a 0.01 s silent track.
+- Config keys: `tempo` (bpm, 48–140, default 76), `key` (major root `C, C#/Db, D, … B`, default
+  `D`), `intensity` (0.35–1.25, softly clamped, default 0.85), `seed` (int, default 7).
+  Unknown keys are ignored (including the kit's inert `preset:'anime'`).
+- Errors (`ValueError`, actionable message): bad tempo (out of range or non-numeric), unknown
+  key, non-numeric intensity.
+- Output: float64 stereo `Track` of `round(duration·48000)` samples, finite, deterministic.
+  Peak may exceed 1.0 before the mixer master (measured 1.2642); loudness/true-peak targets
+  are enforced downstream by the mix/master stage and verified by `lumen check`.
+
+---
+
+## C4. CLI contracts (`lumen/cli.js`)
+
+Existing commands (`projects`, `build`, `render`, `voice`, `audio`, `stills`, `serve`, `check`,
+`voices`) keep their flags and defaults. New commands:
+
+| Command | Contract |
+|---|---|
+| `lumen new <slug> [--title T]` | Validates slug (`/^[a-z0-9][a-z0-9_-]*$/`); title defaults to title-cased slug; creates `projects/<slug>/{creative.mjs,project.mjs,README.md}` from `lumen/creative/scaffold/` with placeholders filled (JS-string-escaped in `creative.mjs`); refuses existing directory with non-zero exit; prints created files and next commands. |
+| `lumen doctor [--json]` | Reports required checks (Node ≥ 20, `python3` + numpy + scipy, ffmpeg, ffprobe, Chrome binary) and optional checks (Piper venv + installed `.onnx` voices, Kokoro + faster-whisper venv + model files, Lato/C059 fonts, free disk at repo root). Exit `0` iff all required checks pass. `--json` prints `{ok, checks:[{name, ok, required, detail}]}`. No network access. Env overrides: `LUMEN_PYTHON`, `LUMEN_TOOLS_DIR`, `LUMEN_CHROME`. |
+
+**Build fingerprints:** the compile fingerprint hashes `{fpVersion:2, trees:[projectDir,
+lumen/core, lumen/packs, lumen/creative, src/art, src/film, ...extra]}` plus stage inputs;
+editing the built-in pack, kit, scaffold-related creative code or project invalidates affected
+stages. Render engine/ffmpeg version hashing is unchanged.
+
+**npm scripts:** `test:core` = `node --test tests/*.test.mjs`; `test:all` = core tests + legacy
+`node tools/test.js --strict`; `doctor`, `new`, `build:afterglow`, `check:afterglow` map to the
+CLI. Existing scripts unchanged.
+
+---
+
+## C5. Checks contract (`lumen/checks.js`)
+
+- Sections and CLI unchanged: `timeline, svg, voice, audio, delivery, build`; `--strict` turns
+  optional skips into failures; `--only` selects sections.
+- **Amendment (no-dialogue audio guard):** the dialogue-SNR assertion runs only if at least one
+  compiled cue is non-silent. Otherwise the check is reported as passed with
+  `no spoken dialogue — dialogue SNR check not applicable` / `silent / instrumental film`
+  instead of comparing an undefined SNR. Dialogue films (Signal, The Last Light, Afterglow) are
+  unaffected (Afterglow: mean SNR +8.8 dB ≥ 7 dB).
+
+---
+
+## C6. Compatibility & amendment log (append-only)
+
+- **2026-12-23 — C1–C6 added** with the creative layer: Creative Kit v1, project compiler,
+  built-in anime pack 1.0.0, score pack `preset:` resolution, `lumen new`/`doctor` + fingerprint
+  trees, no-dialogue SNR guard, core test suite. Legacy project/visual/score/SFX/studio/checks
+  contracts unchanged. Legacy published artifacts and validations unchanged (see `plan.md`).
+- **Contract versions:** kit `1`, anime pack `1.0.0`, Lumen engine `2.0.0` (package version
+  unchanged).
