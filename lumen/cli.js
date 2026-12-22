@@ -3,6 +3,8 @@
 //
 //   lumen projects [--json]
 //   lumen new <slug> [--title T]      scaffold projects/<slug> from the creative kit template
+//   lumen import <file.fountain>      import a Fountain screenplay subset -> projects/<slug>
+//   lumen animatic <slug> [--out FILE] [--fps N] [--scale S] low-res timing preview (12fps)
 //   lumen doctor [--json]             inspect local toolchain (node/python/ffmpeg/chrome/TTS/fonts)
 //   lumen build <slug> [--out DIR] [--workers N] [--streaming] [--force|--no-cache]
 //                      [--force-voice] [--skip-render|--skip-stills|--skip-studio|--skip-srt|--skip-audio|--skip-voice]
@@ -26,7 +28,8 @@ import { renderProject } from './render/engine.js';
 import { buildStudio } from './studio/build.js';
 import { attachShutdown } from './studio/server.js';
 import { runChecks } from './checks.js';
-import { scaffoldProject, doctorReport } from './creative/scaffold.js';
+import { scaffoldProject, scaffoldFromKit, doctorReport } from './creative/scaffold.js';
+import { parseFountain } from './creative/fountain.js';
 
 const PYTHON = process.env.LUMEN_PYTHON || 'python3';
 const ALL_STAGES = ['compile', 'voice', 'audio', 'studio', 'srt', 'stills', 'render'];
@@ -43,6 +46,10 @@ Usage:  lumen <command> [project] [options]
 Commands:
   projects                         list available projects
   new <slug> [--title T]           scaffold projects/<slug> from the creative kit template
+  import <file.fountain>           import a Fountain screenplay subset -> projects/<slug>
+  animatic <slug>                  fast low-res timing preview (12 fps, half scale, audio muxed)
+      --out FILE --fps N --scale S --crf N --preset NAME --quality N --workers N
+      --no-mux --no-subs
   doctor [--json]                  check local toolchain (node/python/ffmpeg/chrome/TTS/fonts)
   build <slug> [stages...]         compile -> voice -> audio -> studio -> srt -> stills -> render
       --out DIR                    output directory (defaults to the project's outDir)
@@ -296,6 +303,53 @@ async function cmdNew(args) {
   console.log(`  edit ${path.relative(REPO_ROOT, path.join(res.dir, 'creative.mjs'))}, then:`);
   console.log(`    lumen stills ${res.slug} --nosubs   # quick look frames`);
   console.log(`    lumen build ${res.slug} --strict-check`);
+  return 0;
+}
+
+async function cmdImport(args) {
+  const file = args._[0];
+  if (!file) throw new Error('usage: lumen import <file.fountain>');
+  const src = path.resolve(process.cwd(), String(file));
+  if (!fs.existsSync(src)) throw new Error(`screenplay not found: ${src}`);
+  const kit = parseFountain(fs.readFileSync(src, 'utf8'));
+  const dest = path.join(REPO_ROOT, 'projects', kit.slug);
+  const res = scaffoldFromKit(dest, kit);
+  console.log(`[import] ${res.slug} — ${res.title} (${kit.scenes.length} scene(s), ${Object.keys(kit.cast).length} character(s))`);
+  console.log(`  created ${path.relative(REPO_ROOT, res.dir) || '.'}/ (${res.files.join(', ')})`);
+  for (const w of kit.warnings || []) console.log(`  warning: ${w}`);
+  if (kit.logline) console.log(`  logline: ${kit.logline}`);
+  console.log(`  next:`);
+  console.log(`    lumen animatic ${res.slug}`);
+  console.log(`    lumen stills ${res.slug} --nosubs`);
+  console.log(`    lumen build ${res.slug} --strict-check`);
+  return 0;
+}
+
+async function cmdAnimatic(args) {
+  const slug = args._[0];
+  if (!slug) throw new Error('usage: lumen animatic <slug> [--out FILE] [--fps N] [--scale S]');
+  const state = await loadProject(slug);
+  const dir = path.join(state.outDir, 'animatic');
+  const out = args.out ? path.resolve(process.cwd(), String(args.out)) : path.join(dir, `${slug}_animatic.mp4`);
+  const animaticDir = path.dirname(out);
+  fs.mkdirSync(animaticDir, { recursive: true });
+  const opts = {
+    fps: args.fps !== undefined ? parseInt(args.fps, 10) || 12 : 12,
+    scale: args.scale !== undefined ? Number(args.scale) : 0.5,
+    quality: args.quality !== undefined ? parseInt(args.quality, 10) : 80,
+    crf: args.crf !== undefined ? parseInt(args.crf, 10) : 30,
+    preset: args.preset || 'veryfast',
+    format: 'jpeg',
+    streaming: true,
+    workers: parseInt(args.workers || '2', 10) || 2,
+    mux: !args['no-mux'],
+    subtitles: !args['no-subs'],
+    audioPath: state.paths.masterWav,
+    framesDir: path.join(animaticDir, 'frames'),
+    out,
+    statsPath: path.join(animaticDir, 'animatic_report.json'),
+  };
+  await renderProject(state, opts);
   return 0;
 }
 
@@ -634,6 +688,8 @@ async function main(argv = process.argv.slice(2)) {
     switch (cmd) {
       case 'projects': return await cmdProjects(args);
       case 'new': return await cmdNew(args);
+      case 'import': return await cmdImport(args);
+      case 'animatic': return await cmdAnimatic(args);
       case 'doctor': return await cmdDoctor(args);
       case 'build': return await cmdBuild(args);
       case 'render': return await cmdRender(args);

@@ -46,6 +46,43 @@ export function scaffoldProject(destDir, opts = {}) {
   return { dir: destDir, slug, title, files: files.map((f) => f.name) };
 }
 
+/**
+ * Create projects/<slug> from an already-built Creative Kit object (e.g. parsed from
+ * Fountain). Writes the kit verbatim to creative.mjs plus the standard project.mjs and
+ * README.md templates. Refuses invalid slugs and existing directories.
+ * Returns { dir, slug, title, files }.
+ */
+export function scaffoldFromKit(destDir, kit) {
+  if (!kit || typeof kit !== 'object') throw new Error('scaffoldFromKit: kit object required');
+  const slug = String(kit.slug || '').trim();
+  if (!SLUG_RE.test(slug)) throw new Error(`invalid slug "${slug}" (lowercase letters/digits/_- only)`);
+  const title = String(kit.title || '').trim() || titleCase(slug);
+  if (fs.existsSync(destDir)) throw new Error(`project directory already exists: ${destDir}`);
+
+  const clean = { ...kit, slug, title };
+  delete clean.warnings;
+  const header = `// Creative Kit imported by Lumen (slug: ${slug}).\n` +
+    `// Generated from Fountain; edit freely — everything is plain Creative Kit data.\n` +
+    `//   lumen animatic ${slug}              low-res timing preview\n` +
+    `//   lumen stills ${slug} --nosubs       quick look frames\n` +
+    `//   lumen build ${slug} --strict-check  full build -> out/${slug}\n` +
+    `// See contract.md for every field.\n\n`;
+
+  const files = [
+    { name: 'creative.mjs', content: `${header}export default ${JSON.stringify(clean, null, 2)};\n` },
+  ];
+  const vars = { SLUG: slug, TITLE: escapeSingle(title) };
+  for (const [name, src, fvars] of [
+    ['project.mjs', 'project.mjs', vars],
+    ['README.md', 'README.md', { SLUG: slug, TITLE: title }],
+  ]) {
+    files.push({ name, content: fillTemplate(fs.readFileSync(path.join(TEMPLATE_DIR, src), 'utf8'), fvars) });
+  }
+  fs.mkdirSync(destDir, { recursive: true });
+  for (const f of files) fs.writeFileSync(path.join(destDir, f.name), f.content);
+  return { dir: destDir, slug, title, files: files.map((f) => f.name) };
+}
+
 // ---------------------------------------------------------------- doctor
 function firstLine(cmd, args, timeout = 10000) {
   try {

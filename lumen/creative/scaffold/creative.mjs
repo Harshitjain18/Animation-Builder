@@ -39,11 +39,15 @@ export default {
     },
   },
 
-  // Settings: rooftop | hill | room | street | abstract
-  // Times: dawn | day | dusk | night · Weather: none | rain | snow | petals
+  // Settings: rooftop | hill | room | street | abstract | classroom | train | shrine | seaside | nightcity
+  // Times: dawn | day | dusk | night · Weather: none | rain | snow | petals | storm
   // Framings: wide | medium | close | two | insert | action
-  // Expressions: neutral | soft | smile | resolve | sad | surprise | angry
-  // Poses: stand | lookUp | turn | reach | run · Symbols: snow | petal | letter | star | bird | lantern
+  // Expressions: neutral | soft | smile | resolve | sad | surprise | angry | eyes: auto | half | narrow | wide | closed
+  // Poses: stand | lookUp | turn | reach | run | walk | point | bow
+  // Gestures: wave | handOnHip | handOnChest | fist | headDrop | reachOut · Gaze: camera | left | right | up | down | partner
+  // Staging (framing 'two'): split | faceOff | overShoulder | apart · Outfits: sailor | coat | hoodie | dress | shirt
+  // Symbols: snow | petal | letter | star | bird | lantern
+  // Optional continuity: scene/shot `outfits: { hina: 'hoodie' }` (scene persists, shot overrides one shot).
   scenes: [
     {
       id: 'rooftop',
