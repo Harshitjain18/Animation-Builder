@@ -18,6 +18,7 @@ export const EXPRESSIONS = ['neutral', 'soft', 'smile', 'resolve', 'sad', 'surpr
 export const POSES = ['stand', 'lookUp', 'turn', 'reach', 'run'];
 export const SYMBOLS = ['snow', 'petal', 'letter', 'star', 'bird', 'lantern'];
 export const ROLES = ['lead', 'support', 'narrator'];
+export const TIMING_KEYS = ['hold', 'anticipation', 'impact', 'smear', 'hitAt'];
 
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/;
 const ID_RE = /^[A-Za-z_][A-Za-z0-9_-]*$/;
@@ -139,6 +140,59 @@ function normalizeEnum(value, allowed, fallback, label, path, problems) {
   if (value === undefined || value === null) return fallback;
   if (!allowed.includes(value)) { problems.push(`${path}: unknown ${label} "${value}" (use ${allowed.join(' | ')})`); return fallback; }
   return value;
+}
+
+const round3 = (v) => Math.round(v * 1000) / 1000;
+
+// Timing tokens are seconds relative to the shot start. `smear: true` means 0.12 s.
+// Returns undefined when omitted; otherwise a normalized {hold, anticipation, impact,
+// smear, hitAt} object (default hitAt = 42% of the shot).
+function normalizeTiming(raw, duration, path, problems) {
+  if (raw === undefined || raw === null) return undefined;
+  if (!isObj(raw)) {
+    problems.push(`${path}: expected an object { hold, anticipation, impact, smear, hitAt } in seconds`);
+    return undefined;
+  }
+  const out = { hold: 0, anticipation: 0, impact: 0, smear: 0, hitAt: 0 };
+  let ok = true;
+  for (const k of ['hold', 'anticipation', 'impact']) {
+    const v = raw[k];
+    if (v === undefined) continue;
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) {
+      problems.push(`${path}.${k}: must be a non-negative number of seconds`);
+      ok = false;
+    } else out[k] = round3(v);
+  }
+  if (raw.smear === true) out.smear = 0.12;
+  else if (raw.smear === false || raw.smear === undefined || raw.smear === null) out.smear = 0;
+  else if (typeof raw.smear === 'number' && Number.isFinite(raw.smear) && raw.smear >= 0) out.smear = round3(raw.smear);
+  else {
+    problems.push(`${path}.smear: must be a boolean or a non-negative number of seconds`);
+    ok = false;
+  }
+  if (raw.hitAt === undefined || raw.hitAt === null) {
+    if (Number.isFinite(duration) && duration > 0) out.hitAt = round3(duration * 0.42);
+  } else if (typeof raw.hitAt !== 'number' || !Number.isFinite(raw.hitAt) || raw.hitAt <= 0) {
+    problems.push(`${path}.hitAt: must be a positive number of seconds`);
+    ok = false;
+  } else out.hitAt = round3(raw.hitAt);
+  if (Number.isFinite(duration) && duration > 0) {
+    const a0 = out.hold + out.anticipation;
+    if (a0 >= duration) {
+      problems.push(`${path}: hold + anticipation (${round3(a0)}s) must be less than the shot duration (${duration}s)`);
+    } else if (ok) {
+      if (out.hitAt + 1e-9 < a0) {
+        problems.push(`${path}.hitAt: ${out.hitAt}s must be at or after hold + anticipation (${round3(a0)}s)`);
+      }
+      if (out.hitAt + out.impact > duration + 1e-9) {
+        problems.push(`${path}: hitAt + impact (${round3(out.hitAt + out.impact)}s) exceeds the shot duration (${duration}s)`);
+      }
+      if (out.smear > out.hitAt + 1e-9) {
+        problems.push(`${path}.smear: ${out.smear}s cannot be longer than hitAt (${out.hitAt}s)`);
+      }
+    }
+  }
+  return out;
 }
 
 function normalizeCast(rawCast, rawChains, problems) {
@@ -288,6 +342,7 @@ export function normalizeCreativeKit(rawKit) {
       }
       const pose = normalizeEnum(shRaw.pose, POSES, framing === 'action' ? 'run' : 'stand', 'pose', `${shp}.pose`, problems);
       const symbol = shRaw.symbol === undefined ? undefined : normalizeEnum(shRaw.symbol, SYMBOLS, undefined, 'insert symbol', `${shp}.symbol`, problems);
+      const timing = normalizeTiming(shRaw.timing, duration, `${shp}.timing`, problems);
 
       let dialogue = [];
       let cursor = typeof shRaw.dialogueStart === 'number' ? shRaw.dialogueStart : 0.65;
@@ -346,6 +401,7 @@ export function normalizeCreativeKit(rawKit) {
           framing, setting, time: shTime, weather: shWeather,
           focus: focus || null, pair, cast: castList, moods, pose,
           symbol, card, caption: typeof shRaw.caption === 'string' ? shRaw.caption : undefined,
+          ...(timing ? { timing } : {}),
         },
       });
     });

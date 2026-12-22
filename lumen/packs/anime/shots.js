@@ -8,6 +8,7 @@ import { getPalette } from './palette.js';
 import { drawBackdrop, weatherLayer } from './backdrops.js';
 import { characterRig, speechAt, blinkAt } from './rig.js';
 import { symbolSvg } from './symbols.js';
+import { mapTiming } from './timing.js';
 
 function seedOf(str) {
   let h = 0;
@@ -16,9 +17,10 @@ function seedOf(str) {
   return (h % 10000) / 10000;
 }
 
-function cameraFor(framing, t, dur, seed, W, H) {
-  const p = clamp(t / Math.max(0.001, dur));
-  const e = ease('inOutSine', p);
+function cameraFor(framing, t, dur, seed, W, H, tm) {
+  const active = !!(tm && tm.active);
+  const p = active ? tm.prog : clamp(t / Math.max(0.001, dur));
+  const e = active ? tm.prog : ease('inOutSine', p);
   let zoom = 1, dx = 0, dy = 0, rot = 0, shake = 0;
   if (framing === 'wide') { zoom = 1.02 + 0.05 * e; dx = (seed - 0.5) * 18 * e; }
   else if (framing === 'medium') { zoom = 1.03 + 0.06 * e; dx = (seed - 0.5) * 10 * e; }
@@ -30,6 +32,17 @@ function cameraFor(framing, t, dur, seed, W, H) {
     rot = (seed > 0.5 ? 1 : -1) * (3.4 + 1.2 * e);
     shake = 2.4 + 2.0 * Math.abs(Math.sin(t * 5.2 + seed * 3));
     dx = 12 * (e - 0.5);
+  }
+  if (active) {
+    if (tm.windup > 0) {
+      zoom *= 1 - 0.035 * tm.windup;
+      dx -= (seed > 0.5 ? 1 : -1) * 16 * tm.windup;
+      dy += 6 * tm.windup;
+    }
+    if (tm.phase === 'impact') {
+      zoom *= 1 + 0.022 * (1 - tm.hit);
+      shake += 4.2 * (1 - tm.hit);
+    }
   }
   const camX = 640 + dx;
   const camY = 360 + dy;
@@ -83,6 +96,33 @@ function speedLines(t, seed) {
       opacity: f(0.12 + hash(i + 3) * 0.18, 2), 'stroke-linecap': 'round',
     });
   }
+  return s;
+}
+
+function impactLayer(tm, W, H, p, time, seed, focusX, focusY) {
+  if (!tm.active || tm.phase !== 'impact' || !tm.flash) return '';
+  const white = tm.flash.color === 'white';
+  const decay = tm.flash.decay;
+  const bg = white ? '#f8f9ff' : (time === 'day' ? '#0a0d18' : p.ink);
+  const lineCol = white ? '#0b0c14' : '#ffffff';
+  const op = (white ? 0.82 : 0.92) * (0.5 + 0.5 * decay);
+  let s = rect(0, 0, W, H, { fill: bg, opacity: f(op, 3) });
+  const cx = focusX ?? W * 0.5 + (seed - 0.5) * W * 0.12;
+  const cy = focusY ?? H * 0.46;
+  const R = Math.hypot(W, H);
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * TAU + (hash(i * 3.7 + seed * 11) - 0.5) * 0.12;
+    const r0 = (0.14 + hash(i * 5.3 + 1) * 0.16) * Math.min(W, H);
+    const r1 = r0 + (0.4 + hash(i * 2.9 + 4) * 0.55) * R * 0.6;
+    const w = 2 + hash(i * 7.1 + 2) * 6;
+    s += line(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, {
+      stroke: lineCol, 'stroke-width': f(w * (0.7 + 0.6 * decay), 2),
+      opacity: f(0.4 + 0.45 * decay, 2), 'stroke-linecap': 'round',
+    });
+  }
+  s += circle(cx, cy, Math.min(W, H) * (0.12 + 0.1 * (1 - tm.hit)), {
+    fill: 'none', stroke: lineCol, 'stroke-width': f(4 * (0.6 + decay), 2), opacity: f(0.35 + 0.35 * decay, 2),
+  });
   return s;
 }
 
@@ -171,9 +211,15 @@ export function makeAnimeShot(cast) {
     const H = ctx.H;
     const p = getPalette(time);
     const seed = seedOf(ctx.shot.id || 'shot');
-    const cam = cameraFor(framing, t, dur, seed, W, H);
+    const fps = ctx.tl?.meta?.fps || 24;
+    const tm = mapTiming(art.timing, t, dur, fps);
+    const animT = tm.active ? tm.te : tg;
+    const cam = cameraFor(framing, t, dur, seed, W, H, tm);
 
     let world = '';
+    let slip = [];
+    let primaryId = null;
+    let focusX = null, focusY = null;
     if (framing === 'insert') {
       world += drawBackdrop({ setting: 'abstract', time, weather: 'none', framing, t });
       world += rect(-420, -420, 2120, 1560, { fill: p.ink, opacity: 0.3 });
@@ -187,24 +233,39 @@ export function makeAnimeShot(cast) {
       world += drawBackdrop({ setting, time, weather, framing, t });
       if (setting !== 'room') world += motes(t, p, time, setting);
       // characters (back to front)
-      const slip = stageCharacters(art, cast, framing);
+      slip = stageCharacters(art, cast, framing);
+      primaryId = art.focus || slip[0]?.id || null;
+      const fp = slip.find((s) => s.id === primaryId) || slip[0];
+      if (fp) { focusX = (fp.x / 1280) * W; focusY = ((fp.y - 80) / 720) * H; }
       const pose = art.pose || (framing === 'action' ? 'run' : 'stand');
       for (const pl of slip) {
         const prof = cast[pl.id];
         if (!prof) continue;
         const expr = art.moods?.[pl.id] || prof.expression || 'neutral';
         const speech = speechAt(ctx, pl.id);
-        world += characterRig({
-          id: pl.id, char: prof, palette: p, time, t, tg, x: pl.x, y: pl.y, scale: pl.scale,
+        const rigOpt = {
+          id: pl.id, char: prof, palette: p, time, t, tg: animT, x: pl.x, y: pl.y, scale: pl.scale,
           flip: pl.flip, expression: expr, pose, speech,
-        });
+          windup: tm.active ? tm.windup : 0, drive: tm.active ? tm.drive : 0,
+        };
+        if (tm.smearU > 0 && pl.id === primaryId) {
+          const dirx = pose === 'run' ? 1 : pose === 'reach' ? -1 : (seed > 0.5 ? 1 : -1);
+          const diry = pose === 'run' ? -0.22 : 0;
+          const span = 52 * tm.smearU;
+          for (const [k, op] of [[0.55, 0.26], [1, 0.14]]) {
+            world += `<g opacity="${op}" transform="translate(${f(-dirx * span * k)} ${f(-diry * span * k)})">` +
+              characterRig({ ...rigOpt, noDefs: true }) + '</g>';
+          }
+        }
+        world += characterRig(rigOpt);
       }
       if (framing === 'action') world += speedLines(t, seed);
       world += weatherLayer({ weather, time, setting, t, framing });
     }
 
-    // screen-space overlays: caption + card + soft cut fades
-    let screen = captionLayer(art.caption, t, dur, W, H, p, time);
+    // screen-space overlays: impact flash + caption + card + soft cut fades
+    let screen = impactLayer(tm, W, H, p, time, seed, focusX, focusY);
+    screen += captionLayer(art.caption, t, dur, W, H, p, time);
     screen += cardLayer(art.card, t, dur, W, H, p, time);
     const fadeIn = (1 - smoothstep(0, 0.32, t)) * 0.5;
     const fadeOut = smoothstep(dur - 0.3, dur - 0.01, t) * 0.5;

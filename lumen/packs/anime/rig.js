@@ -295,11 +295,25 @@ export function characterRig(opt) {
   if (pose === 'turn') sway += 2.4;
   const bob = Math.sin(tg * 1.45 + seed * 4.1) * 2.2;
 
+  const windup = clamp(Number(opt.windup) || 0, 0, 1);
+  const drive = clamp(Number(opt.drive) || 0, 0, 1);
+  sway += 4.0 * drive - 3.4 * windup;
   let rot = 0, dx = 0, dy = 0;
   if (pose === 'lookUp') { rot = -3.5; dy = -8; }
   else if (pose === 'turn') { rot = 3.2; dx = -6; }
   else if (pose === 'run') { rot = 7; dx = 10; dy = -4; }
   else if (pose === 'reach') { rot = -2; dx = -4; }
+  if (drive !== 0 || windup !== 0) {
+    // Anticipation pulls opposite the action; the drive follows through into contact.
+    const vec = pose === 'run' ? { x: 20, y: -4, r: 3 }
+      : pose === 'reach' ? { x: -8, y: -2, r: -2 }
+      : pose === 'turn' ? { x: -10, y: 0, r: 2 }
+      : { x: 0, y: -2, r: 1 };
+    const k = drive - windup;
+    dx += vec.x * k;
+    dy += vec.y * k + 4 * windup;
+    rot += vec.r * k + 2 * windup;
+  }
   const look = pose === 'lookUp' ? { x: 0, y: -1 } : pose === 'turn' ? { x: 1, y: 0 } : { x: 0, y: 0 };
   const hairStyle = char.hair || 'long';
   const outfit = char.outfit || 'sailor';
@@ -396,7 +410,7 @@ export function characterRig(opt) {
   s += path('M 86 18 C 93 38 89 62 76 82 C 84 58 86 38 82 22 Z', { fill: p.rim, opacity: rimOp * 0.8 });
   s += path('M 150 182 C 178 198 194 230 202 282 C 190 240 170 212 142 192 Z', { fill: p.rim, opacity: rimOp * 0.75 });
 
-  return `<g transform="translate(${f(x + dx)} ${f(y + dy + bob)}) rotate(${f(rot, 2)}) scale(${f(flip ? -scale : scale, 4)} ${f(scale, 4)})"><defs>${defs}</defs>${s}</g>`;
+  return `<g transform="translate(${f(x + dx)} ${f(y + dy + bob)}) rotate(${f(rot, 2)}) scale(${f(flip ? -scale : scale, 4)} ${f(scale, 4)})">${opt.noDefs ? '' : `<defs>${defs}</defs>`}${s}</g>`;
 }
 
 export { MOODS };
