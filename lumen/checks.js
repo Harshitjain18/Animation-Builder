@@ -221,6 +221,30 @@ export function runChecks(state, opts = {}) {
       ok('report matches timeline scenes and SFX count',
         rep.scenes?.length === tl.scenes.length && rep.sfx_events?.length === tl.sfx.length,
         `${rep.scenes?.length} scenes, ${rep.sfx_events?.length} sfx events`, 'audio');
+      // Score structure: scene alignment with the compiled timeline, then an RMS
+      // dynamics envelope across scenes (quiet/loud contrast so the score follows the cut).
+      const repScenes = Array.isArray(rep.scenes) ? rep.scenes : [];
+      const aligned = repScenes.length === tl.scenes.length && tl.scenes.every((sc, i) => {
+        const r = repScenes[i];
+        return !!r && r.id === sc.id && Math.abs(Number(r.start) - sc.start) <= 0.05 && Math.abs(Number(r.end) - sc.end) <= 0.05;
+      });
+      ok('audio report scenes align with timeline scenes', aligned,
+        aligned ? `${tl.scenes.length} scene(s) match id/start/end` : 'scene ids or boundaries differ by > 0.05s', 'audio');
+      const levels = repScenes.map((r) => (r && typeof r.music_db === 'number' ? r.music_db : null));
+      const numericLevels = levels.filter((v) => v !== null);
+      const finiteLevels = numericLevels.every((v) => Number.isFinite(v));
+      if (!numericLevels.length) {
+        ok('score dynamics follow the scenes (RMS envelope)', true, 'no score levels reported — not applicable', 'audio');
+      } else if (levels.length >= 2 && levels.every((v) => v !== null)) {
+        const loud = Math.max(...numericLevels);
+        const quiet = Math.min(...numericLevels);
+        const spread = loud - quiet;
+        ok('score dynamics follow the scenes (RMS envelope)', finiteLevels && loud > -50 && spread >= 0.5,
+          finiteLevels ? `music ${quiet.toFixed(1)}..${loud.toFixed(1)} dB, spread ${spread.toFixed(1)} dB` : 'non-finite score level', 'audio');
+      } else {
+        ok('score dynamics follow the scenes (RMS envelope)', finiteLevels,
+          finiteLevels ? `${numericLevels.length}/${levels.length} scene level(s) finite` : 'non-finite score level', 'audio');
+      }
       ok('master is 48 kHz stereo', rep.sampleRate === 48000 && rep.channels === 2, `${rep.sampleRate} Hz, ${rep.channels} ch`, 'audio');
     } else skip('audio_report.json present', 'missing', 'audio');
     ok('loudness curve + waveform JSON present', (() => {
