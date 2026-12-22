@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeCreativeKit, CreativeError, estimateSpeech, wrapSubtitle, parseVoiceSpec,
-  FRAMINGS, SETTINGS, TIMES, WEATHERS,
+  FRAMINGS, SETTINGS, TIMES, WEATHERS, STAGING,
 } from '../lumen/creative/kit.js';
 
 function minimal(overrides = {}) {
@@ -229,7 +229,7 @@ test('audio score branches: preset config merge, custom pack, disabled score', (
     scenes: [{ id: 's', shots: [{ id: 'x', duration: 1 }] }],
   }));
   assert.equal(custom.audio.score.pack, 'preset:anime');
-  assert.deepEqual(custom.audio.score.config, { preset: 'anime', tempo: 90, key: 'G' });
+  assert.deepEqual(custom.audio.score.config, { tempo: 90, key: 'G' });
 
   const explicit = normalizeCreativeKit(minimal({
     audio: { score: { pack: 'my_score.py', config: { tempo: 60 } } },
@@ -300,6 +300,7 @@ test('exported enum tables are complete', () => {
   assert.deepEqual(SETTINGS, ['rooftop', 'hill', 'room', 'street', 'abstract', 'classroom', 'train', 'shrine', 'seaside', 'nightcity']);
   assert.deepEqual(TIMES, ['dawn', 'day', 'dusk', 'night']);
   assert.deepEqual(WEATHERS, ['none', 'rain', 'snow', 'petals', 'storm']);
+  assert.deepEqual(STAGING, ['split', 'faceOff', 'overShoulder', 'apart']);
 });
 
 test('new settings and storm weather derive interior/exterior ambience from existing beds', () => {

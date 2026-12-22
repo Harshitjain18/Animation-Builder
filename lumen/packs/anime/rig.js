@@ -344,9 +344,69 @@ function gestureLayer(gesture, cols, tg, seed, pose, sway) {
   return '';
 }
 
+// Back-of-head view for over-the-shoulder staging: hair, shoulders and outfit from
+// behind (no face). Uses the same sway/tail motion so it sits naturally in the rig.
+function backView(hairStyle, char, cols, outfit, sway, seed, tg, p, time) {
+  let s = '';
+  const body = 'M -46 148 C -94 154 -150 176 -178 214 C -196 240 -206 320 -214 430 L 214 430 C 206 320 196 240 178 214 C 150 176 94 154 46 148 Z';
+  s += path(body, { fill: cols.outfit });
+  s += path('M 46 148 C 94 154 150 176 178 214 C 196 240 206 320 214 430 L 128 430 C 136 320 124 230 92 186 C 74 162 60 152 46 148 Z', { fill: cols.outfitDark, opacity: 0.55 });
+  if (outfit === 'sailor' || outfit === 'coat') {
+    s += path('M -82 164 C -48 150 -22 152 0 166 C 22 152 48 150 82 164 L 100 232 C 54 250 -54 250 -100 232 Z', { fill: cols.outfitDark });
+    if (outfit === 'sailor') s += path('M -96 220 C -54 238 54 238 96 220', { fill: 'none', stroke: cols.outfitLight, 'stroke-width': 5, opacity: 0.7 });
+  } else if (outfit === 'hoodie') {
+    s += path('M -74 160 C -92 108 -44 88 0 96 C 44 88 92 108 74 160 C 40 178 -40 178 -74 160 Z', { fill: cols.outfitDark });
+  } else if (outfit === 'dress') {
+    s += path('M -60 160 C -30 196 30 196 60 160 L 44 144 L -44 144 Z', { fill: cols.skinShade, opacity: 0.9 });
+  } else {
+    s += path('M -58 158 C -30 148 30 148 58 158 L 70 214 C 30 230 -30 230 -70 214 Z', { fill: cols.outfitLight, opacity: 0.75 });
+  }
+  s += path(body, { fill: 'none', stroke: cols.line, 'stroke-width': 3, opacity: 0.28 });
+  s += path('M -27 96 L -34 172 C -14 184 14 184 34 172 L 27 96 Z', { fill: cols.skin });
+  s += path('M -27 100 Q 0 128 27 100 L 27 94 L -27 94 Z', { fill: cols.skinDeep, opacity: 0.5 });
+  // hair falling over the back
+  s += `<g transform="rotate(${f(sway * 0.5, 2)} 0 -70)">`;
+  s += hairBack(hairStyle, cols);
+  if (hairStyle === 'ponytail') {
+    s += `<g transform="rotate(${f(2.6 * Math.sin(tg * 1.9 + seed * 5), 2)} 82 -70)">` +
+      path('M 74 -84 C 142 -112 196 -70 204 -8 C 214 70 196 170 164 258 C 158 200 166 132 158 76 C 150 22 120 -8 76 -30 Z', { fill: cols.hair }) +
+      path('M 188 20 C 198 78 190 148 170 210 C 190 164 204 92 200 28 Z', { fill: cols.hairHi, opacity: 0.35 }) +
+      '</g>';
+  } else if (hairStyle === 'twin') {
+    const tail = path('M -88 -80 C -150 -110 -190 -50 -192 24 C -194 96 -176 168 -150 240 C -150 176 -158 106 -150 50 C -142 2 -118 -26 -82 -34 Z', { fill: cols.hair }) +
+      path('M -176 60 C -180 110 -172 160 -158 200', { fill: 'none', stroke: cols.hairHi, 'stroke-width': 5, opacity: 0.35, 'stroke-linecap': 'round' });
+    s += `<g transform="rotate(${f(2.8 * Math.sin(tg * 1.9 + seed * 5), 2)} -86 -64)">${tail}</g>`;
+    s += `<g transform="scale(-1 1)"><g transform="rotate(${f(2.8 * Math.sin(tg * 1.9 + seed * 5 + 0.7), 2)} -86 -64)">${tail}</g></g>`;
+  }
+  // crown of the head seen from behind
+  s += path('M -116 -6 C -124 -88 -76 -148 0 -150 C 76 -148 124 -88 116 -6 C 112 56 72 98 0 102 C -72 98 -112 56 -116 -6 Z', { fill: cols.hair });
+  s += path('M -78 -84 C -42 -122 42 -124 82 -88 C 44 -108 -40 -106 -78 -84 Z', { fill: cols.hairHi, opacity: 0.5 });
+  for (const [x0, x1] of [[-58, -46], [-20, -16], [20, 16], [58, 46]]) {
+    s += path(`M ${x0} -50 C ${x0 + 6} 2 ${x1 - 4} 46 ${x1} 88`, { fill: 'none', stroke: cols.hairSh, 'stroke-width': 4, opacity: 0.4, 'stroke-linecap': 'round' });
+  }
+  if (hairStyle === 'ponytail') {
+    s += ellipse(86, -66, 15, 23, { fill: cols.accent, stroke: cols.accentDark, 'stroke-width': 2, transform: 'rotate(30 86 -66)' });
+  } else if (hairStyle === 'twin') {
+    s += ellipse(-92, -64, 15, 21, { fill: cols.accent, stroke: cols.accentDark, 'stroke-width': 2, transform: 'rotate(-28 -92 -64)' });
+    s += ellipse(92, -64, 15, 21, { fill: cols.accent, stroke: cols.accentDark, 'stroke-width': 2, transform: 'rotate(28 92 -64)' });
+  }
+  s += '</g>';
+  if (char.ahoge) {
+    s += `<g transform="rotate(${f(sway * 2.2, 2)} 0 -138)">` +
+      path('M -2 -142 C -14 -178 10 -196 30 -172 C 14 -178 2 -166 8 -140 Z', { fill: cols.hair }) +
+      path('M 4 -146 C 0 -166 10 -180 22 -176', { fill: 'none', stroke: cols.hairHi, 'stroke-width': 3.5, opacity: 0.5, 'stroke-linecap': 'round' }) +
+      '</g>';
+  }
+  const rimOp = time === 'night' ? 0.62 : time === 'day' ? 0.34 : 0.52;
+  s += path('M 70 -136 C 106 -114 124 -76 126 -30 C 120 -76 100 -110 64 -132 Z', { fill: p.rim, opacity: rimOp });
+  s += path('M 150 182 C 178 198 194 230 202 282 C 190 240 170 212 142 192 Z', { fill: p.rim, opacity: rimOp * 0.75 });
+  return s;
+}
+
 /**
  * Draw one character bust. Returns an SVG <g> positioned at (x, y) with head centre there.
- * opt: { id, char, palette, time, t, tg, x, y, scale, flip, expression, pose, speech, rimSide }
+ * opt: { id, char, palette, time, t, tg, x, y, scale, flip, back, expression, pose, gesture,
+ *        gaze, eyes, speech, windup, drive, rimSide }
  */
 export function characterRig(opt) {
   const { id, char, palette: p, time = 'dusk', tg = 0, x = 640, y = 360, scale = 1, flip = false } = opt;
@@ -434,6 +494,11 @@ export function characterRig(opt) {
   const browWide = eyeMode === 'wide' ? -3 : 0;
   const hairStyle = char.hair || 'long';
   const outfit = char.outfit || 'sailor';
+
+  if (opt.back) {
+    const s = backView(hairStyle, char, cols, outfit, sway, seed, tg, p, time);
+    return `<g transform="translate(${f(x + dx)} ${f(y + dy + bob)}) rotate(${f(rot, 2)}) scale(${f(flip ? -scale : scale, 4)} ${f(scale, 4)})">${s}</g>`;
+  }
 
   // clip paths for eye irises + face shading
   let defs = `<clipPath id="an-eye-${uid}-r"><ellipse cx="0" cy="0" rx="25.5" ry="29"/></clipPath>` +

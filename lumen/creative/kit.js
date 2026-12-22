@@ -20,6 +20,7 @@ export const POSES = ['stand', 'lookUp', 'turn', 'reach', 'run', 'walk', 'point'
 export const GESTURES = ['none', 'wave', 'point', 'handOnHip', 'bothArms', 'handToHeart'];
 export const GAZES = ['camera', 'partner', 'left', 'right', 'up', 'down'];
 export const EYES = ['auto', 'half', 'narrow', 'wide', 'closed'];
+export const STAGING = ['split', 'faceOff', 'overShoulder', 'apart'];
 export const SYMBOLS = ['snow', 'petal', 'letter', 'star', 'bird', 'lantern'];
 export const ROLES = ['lead', 'support', 'narrator'];
 export const TIMING_KEYS = ['hold', 'anticipation', 'impact', 'smear', 'hitAt'];
@@ -243,9 +244,14 @@ function normalizeCast(rawCast, rawChains, problems) {
       problems.push(`${path}.chain: expected a name or object`);
     }
     if (voice && !silent && typeof voice.voice !== 'string') problems.push(`${path}.voice.voice: expected a voice name`);
+    let role = 'lead';
+    if (raw.role !== undefined && raw.role !== null) {
+      if (ROLES.includes(raw.role)) role = raw.role;
+      else problems.push(`${path}.role: unknown role "${raw.role}" (use ${ROLES.join(' | ')})`);
+    }
     const entry = {
       name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : titleCase(id),
-      role: ROLES.includes(raw.role) ? raw.role : 'lead',
+      role,
       colors,
       hair: normalizeEnum(raw.hair, HAIR_STYLES, 'long', 'hair style', `${path}.hair`, problems),
       outfit: normalizeEnum(raw.outfit, OUTFITS, 'sailor', 'outfit', `${path}.outfit`, problems),
@@ -295,6 +301,23 @@ export function normalizeCreativeKit(rawKit) {
   const scenes = [];
   const ambienceTargets = {};
   const maxSubChars = Math.max(24, Math.round(width / 32));
+  // Costume continuity: scene-level `outfits` change a character's outfit for that
+  // scene and every later scene until changed again; shot-level `outfits` override a
+  // single shot without persisting. Each shot receives the full outfit snapshot.
+  const outfitState = {};
+  for (const [id, c] of Object.entries(cast)) outfitState[id] = c.outfit;
+
+  const readOutfits = (raw, path, base) => {
+    const out = { ...base };
+    if (raw === undefined) return out;
+    if (!isObj(raw)) { problems.push(`${path}: expected { characterId: outfit }`); return out; }
+    for (const [c, outfit] of Object.entries(raw)) {
+      if (!cast[c]) { problems.push(`${path}: unknown character "${c}"`); continue; }
+      const okOutfit = normalizeEnum(outfit, OUTFITS, undefined, 'outfit', `${path}.${c}`, problems);
+      if (okOutfit) out[c] = okOutfit;
+    }
+    return out;
+  };
 
   scenesIn.forEach((scRaw, si) => {
     const sp = `scenes[${si}]`;
@@ -308,6 +331,8 @@ export function normalizeCreativeKit(rawKit) {
     const weather = normalizeEnum(scRaw.weather, WEATHERS, 'none', 'weather', `${sp}.weather`, problems);
     const ambience = isObj(scRaw.ambience) ? { ...scRaw.ambience } : deriveAmbience(setting, time, weather);
     ambienceTargets[sid] = typeof scRaw.ambienceTarget === 'number' ? scRaw.ambienceTarget : ambienceTarget(setting, time, weather);
+    const sceneOutfits = readOutfits(scRaw.outfits, `${sp}.outfits`, outfitState);
+    for (const [c, o] of Object.entries(sceneOutfits)) outfitState[c] = o;
     const shotsIn = Array.isArray(scRaw.shots) ? scRaw.shots : [];
     if (!shotsIn.length) problems.push(`${sp}.shots: define at least one shot`);
     const shots = [];
@@ -324,6 +349,12 @@ export function normalizeCreativeKit(rawKit) {
       const framing = normalizeEnum(shRaw.framing, FRAMINGS, 'medium', 'framing', `${shp}.framing`, problems);
       const shTime = normalizeEnum(shRaw.time, TIMES, time, 'time of day', `${shp}.time`, problems);
       const shWeather = normalizeEnum(shRaw.weather, WEATHERS, weather, 'weather', `${shp}.weather`, problems);
+      let staging = 'split';
+      if (shRaw.staging !== undefined) {
+        if (framing !== 'two') problems.push(`${shp}.staging: only valid when framing is "two"`);
+        else staging = normalizeEnum(shRaw.staging, STAGING, 'split', 'staging', `${shp}.staging`, problems);
+      }
+      const outfits = readOutfits(shRaw.outfits, `${shp}.outfits`, outfitState);
 
       const listed = (name) => {
         const arr = shRaw[name];
@@ -456,7 +487,7 @@ export function normalizeCreativeKit(rawKit) {
         dialogue, sfx,
         art: {
           framing, setting, time: shTime, weather: shWeather,
-          focus: focus || null, pair, cast: castList, moods, pose,
+          focus: focus || null, pair, cast: castList, moods, pose, staging, outfits,
           gesture, gestures, gaze, gazes, eyes, eyeStates,
           symbol, card, caption: typeof shRaw.caption === 'string' ? shRaw.caption : undefined,
           ...(timing ? { timing } : {}),
@@ -490,7 +521,7 @@ export function normalizeCreativeKit(rawKit) {
   if (audioInScore === false) score = undefined;
   else if (isObj(audioInScore) && audioInScore.pack) score = { pack: audioInScore.pack, config: { ...(audioInScore.config || {}) } };
   else {
-    const scoreCfg = { preset: 'anime', tempo: 76, key: 'D', ...(isObj(audioInScore) ? audioInScore : {}) };
+    const scoreCfg = { tempo: 76, key: 'D', ...(isObj(audioInScore) ? audioInScore : {}) };
     score = { pack: 'preset:anime', config: scoreCfg };
   }
   const audio = {

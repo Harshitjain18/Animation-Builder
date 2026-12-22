@@ -89,11 +89,23 @@ export function doctorReport(opts = {}) {
   add('ffmpeg', !!ffmpeg, true, ffmpeg || 'not found on PATH');
   const ffprobe = firstLine('ffprobe', ['-version']);
   add('ffprobe', !!ffprobe, true, ffprobe || 'not found on PATH');
+  let hasRubberband = false;
+  try {
+    const r = spawnSync('ffmpeg', ['-hide_banner', '-filters'], { encoding: 'utf8', timeout: 10000 });
+    hasRubberband = /\brubberband\b/.test(String(r.stdout || ''));
+  } catch { /* optional */ }
+  add('ffmpeg rubberband filter (optional)', hasRubberband, false,
+    hasRubberband ? 'pitch/tempo character chains available' : 'missing — voice pitch/tempo chains need the rubberband filter');
 
   const chromePath = env.LUMEN_CHROME || '/usr/bin/google-chrome';
   const chromeOk = fs.existsSync(chromePath);
   const chromeVer = chromeOk ? firstLine(chromePath, ['--version']) : '';
   add('chrome', chromeOk, true, chromeVer || `${chromePath} not found (set LUMEN_CHROME)`);
+  // Version alone does not prove Chrome can start headless in this sandbox.
+  let chromeLaunch = '';
+  if (chromeOk) chromeLaunch = firstLine(chromePath, ['--headless', '--no-sandbox', '--disable-gpu', '--dump-dom', 'about:blank'], 20000);
+  add('chrome headless launch (optional)', /<html/i.test(chromeLaunch), false,
+    /<html/i.test(chromeLaunch) ? 'headless page probe ok' : 'could not launch headless Chrome (render worker may fail)');
 
   const toolsDir = env.LUMEN_TOOLS_DIR || path.join(root, '.tools');
   const py314 = path.join(toolsDir, 'py314', 'bin', 'python');

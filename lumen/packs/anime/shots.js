@@ -60,8 +60,27 @@ function stageCharacters(art, cast, framing) {
     let pair = Array.isArray(art.pair) && art.pair.length >= 2 ? art.pair.filter((c) => cast[c]).slice(0, 2) : ids.slice(0, 2);
     if (pair.length < 2) return [];
     if (seedOf(pair.join('+')) > 0.5) pair = [pair[1], pair[0]];
-    list.push({ id: pair[0], x: 356, y: 438, scale: 0.82, flip: false });
-    list.push({ id: pair[1], x: 924, y: 438, scale: 0.82, flip: true });
+    const staging = ['split', 'faceOff', 'overShoulder', 'apart'].includes(art.staging) ? art.staging : 'split';
+    if (staging === 'faceOff') {
+      // Tight mirrored two-shot: both faces larger and nearer the centre.
+      list.push({ id: pair[0], x: 512, y: 420, scale: 1.02, flip: false });
+      list.push({ id: pair[1], x: 768, y: 420, scale: 1.02, flip: true });
+    } else if (staging === 'apart') {
+      // Wide separation: smaller figures toward the edges, more negative space.
+      list.push({ id: pair[0], x: 248, y: 482, scale: 0.64, flip: false });
+      list.push({ id: pair[1], x: 1032, y: 482, scale: 0.64, flip: true });
+    } else if (staging === 'overShoulder') {
+      // Focus character stays on camera; the partner sits large in the left
+      // foreground with their back to camera. Draw far first so the foreground overlaps.
+      const focusId = art.focus && cast[art.focus] ? art.focus : null;
+      const farId = focusId && pair.includes(focusId) ? focusId : pair[0];
+      const fgId = farId === pair[0] ? pair[1] : pair[0];
+      list.push({ id: farId, x: 820, y: 404, scale: 0.92, flip: true });
+      list.push({ id: fgId, x: 236, y: 660, scale: 1.86, flip: false, back: true });
+    } else {
+      list.push({ id: pair[0], x: 356, y: 438, scale: 0.82, flip: false });
+      list.push({ id: pair[1], x: 924, y: 438, scale: 0.82, flip: true });
+    }
   } else if (framing === 'close') {
     const id = art.focus && cast[art.focus] ? art.focus : ids[0];
     const right = seedOf(id + 'close') > 0.45;
@@ -258,6 +277,8 @@ export function makeAnimeShot(cast) {
       for (const pl of slip) {
         const prof = cast[pl.id];
         if (!prof) continue;
+        const outfit = art.outfits && typeof art.outfits === 'object' ? art.outfits[pl.id] : undefined;
+        const char = outfit && outfit !== prof.outfit ? { ...prof, outfit } : prof;
         const expr = art.moods?.[pl.id] || prof.expression || 'neutral';
         const speech = speechAt(ctx, pl.id);
         const gesture = pickCharArt(art, pl.id, ['gestures'], ['gesture'], 'none');
@@ -268,8 +289,8 @@ export function makeAnimeShot(cast) {
         }
         const eyes = pickCharArt(art, pl.id, ['eyeStates'], ['eyes'], 'auto');
         const rigOpt = {
-          id: pl.id, char: prof, palette: p, time, t, tg: animT, x: pl.x, y: pl.y, scale: pl.scale,
-          flip: pl.flip, expression: expr, pose, gesture, gaze, eyes, speech,
+          id: pl.id, char, palette: p, time, t, tg: animT, x: pl.x, y: pl.y, scale: pl.scale,
+          flip: pl.flip, back: !!pl.back, expression: expr, pose, gesture, gaze, eyes, speech,
           windup: tm.active ? tm.windup : 0, drive: tm.active ? tm.drive : 0,
         };
         if (tm.smearU > 0 && pl.id === primaryId) {
