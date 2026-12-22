@@ -857,3 +857,107 @@ docs: `design_philosophy.md`, `contract.md`, `pipeline.md`, `plan.md`, `roadmap.
 - Strict checks 44/44; core tests 25/25 (~3.7 s).
 - Legacy unchanged: `node tools/test.js --strict` 36/36; `lumen check signal --strict`
   44/44; `lumen check the_last_light` 39 pass / 3 skip; published SHA-256 hashes unchanged.
+
+---
+
+## 16. Addendum (2026-12-23) — Phase 2 Directable Craft
+
+Appended after §15; it does not rewrite the Phase 1 record above. Contracts: `contract.md`
+C7; decisions: `report.md` ADR-016..ADR-026; flow: `pipeline.md` P7; plan/validation:
+`plan.md` (Phase 2 snapshot + post-validation addendum); roadmap: `roadmap.md` (Phase 2
+completion record); design: `design_philosophy.md` §14 addendum. Measurements:
+`out/experiments/phase2_craft.json` (`experiments/exp_phase2_craft.mjs`, experiment 15 in
+`experiments/run_all.sh`) and refreshed `out/experiments/creative_layer.json`.
+
+**What was added (all additive; Creative Kit stays v1, anime pack stays `anime@1.0.0`, engine 2.0.0)**
+
+- **Timing tokens** (`hold`, `anticipation`, `impact`, `smear`, `hitAt`) in kit →
+  `shot.art.timing`; pure phase interpreter `lumen/packs/anime/timing.js` (hold /
+  anticipation / action / impact / settle, frozen clocks, ease-in/out, contact at 80 %,
+  half-open smear window); rendered white→black impact flash and two smear ghost rigs.
+- **Acting layer** (`lumen/packs/anime/rig.js`): 8 poses, 6 gestures, 7 expressions, 6
+  gazes with partner-side resolution + flip compensation, 5 eye states; scalar defaults
+  plus per-character maps; Rhubarb A–H/X mouth shapes with legacy mapping, `visemeSet:
+  'rhubarb'` passthrough, fallback `C`.
+- **Backdrops** (`lumen/packs/anime/backdrops.js`): 5 new settings (`classroom`, `train`,
+  `shrine`, `seaside`, `nightcity`; 10 total), aliases and interior list, light shafts +
+  dust in room/classroom, `storm` weather (dense rain, gusts, exterior deterministic
+  lightning on a 3.1 s cycle), derived ambience beds and `ambienceTargets`.
+- **Staging & continuity**: two-shot `staging` (`split | faceOff | overShoulder | apart`),
+  back-view rig (`back: true`), costume continuity via cast `outfit` → scene `outfits`
+  carry-forward → shot `outfits` override with per-shot snapshots in `shot.art.outfits`,
+  `role` validation; doctor optional probes for rubberband and headless Chrome launch.
+- **Authoring**: `lumen/creative/fountain.js` (documented Fountain subset parser with
+  line-numbered aggregated errors), `scaffoldFromKit`, CLI `lumen import <file.fountain>`
+  and `lumen animatic <slug>` (12 fps, half-scale, JPEG q80, CRF 30, veryfast, streaming
+  sink, 2 workers, muxed when master exists, burned subtitles).
+- **Score structure checks** (`lumen/checks.js`): audio-report scene alignment with the
+  timeline (≤ 0.05 s) and score RMS dynamics envelope (finite, loudest > −50 dB, spread
+  ≥ 0.5 dB when all scene levels are present); strict builds with full artifacts now run
+  **46 checks**.
+- **1080p craft pilot** `projects/paper_lanterns/`: 1920×1080 @ 24 fps, 47.3 s (1,135
+  frames), 6 scenes, 14 shots covering all six framings, 8 dialogue cues (Kokoro/Piper
+  4/4), 8 SFX events, score `preset:anime` (84 bpm, A), explicit poses/gestures/gazes/eye
+  states/stagings, timing tokens on the action shot, costume continuity.
+
+**Measured (reference machine: i7-8665U, 8 threads, 3.3 GB RAM, no GPU)**
+
+- Timing: all 10 mapping checks pass (incl. half-open smear window); rendered action shot
+  clean/deterministic; hold/after frames flash-free, smear adds exactly 2 rig heads;
+  framing sweep 36/36 clean/deterministic.
+- Acting: pose 8/8, gesture 6/6, eye states 5/5, gaze 6 renders → 5 unique (solo partner
+  falls back to camera), all clean/deterministic; pose × gesture 48/48 clean/deterministic,
+  46 unique with 2 documented collisions (`point+none` and `point+point` both equal
+  `stand+point`); 27/27 sampled cross-framing combos clean/deterministic; viseme legacy
+  mapping, Rhubarb passthrough, unknown/no-words fallback `C`, off-speech all verified;
+  9 mouth rigs clean/deterministic/unique.
+- Backdrops: 10 settings × 4 times × 6 framings × 5 weathers = **1,200/1,200** valid,
+  deterministic, asset-free, no duplicate ids, finite, non-trivial; SVG 16,954–86,325 B
+  (mean 42,751.5 B); 2.59 ms/combo (2 renders). Storm ≠ rain at rooftop and seaside;
+  30 s scan on a 32 s storm shot → 18 bolt frames, 27 flash frames, 9 strike cycles, first
+  bolt at 0.05 s deterministic with flash.
+- Staging/continuity: 4/4 stagings clean/deterministic/unique; back view 25/25
+  clean/distinct/face-free; outfit carry/override/persist snapshots render-equivalent;
+  invalid kit aggregates 7 problems; doctor required 5/5, optional 6/6.
+- Fountain/animatic: 48-line sample → 5 scenes, 10 shots, 5 cues, 0.25 ms parse+compile,
+  10/10 shots clean/deterministic; aggregated error cases line-numbered; `scaffoldFromKit`
+  writes 3 files and refuses existing/bad targets. Animatic on Afterglow: 6.8 s wall,
+  640×360 @ 12 fps, 238 frames requested / 237 muxed, capture 6.21 s (38.34 fps effective,
+  2.33× faster than final capture), MP4 1,191,235 B (0.125× final).
+- Score checks: Afterglow, Signal, The Last Light, Paper Lanterns all aligned (max boundary
+  delta 0 s), varied envelopes with spreads 6.63 / 5.99 / 7.77 / 7.72 dB.
+- Afterglow (rebuilt after pack changes): fresh 41.80 s wall / 41.1 s engine (voice 0.98
+  cached, audio 11.44, studio 0.07, stills 2.27, render 26.03); 475 frames @ 24 fps,
+  capture 14.48 s = 32.81 fps effective; MP4 9,520,285 B SHA-256 `b96cbec2…` (changed),
+  master 5,702,502 B `e0527422…` and poster 273,144 B `6d15e24f…` unchanged; audio −16.3
+  LUFS I, LRA 4.2, TP −2.5 dBFS, SNR +8.8 dB; strict 46/46; cached rebuild 0.91 s wall /
+  0.3 s engine, 7/7 stages cached, hashes unchanged.
+- Paper Lanterns run 2: wall 140.73 s / engine 140.0 s (voice 0.85 cached, audio 23.93,
+  studio 0.05, stills 3.49, render 111.34); capture 48.72 s = 23.3 fps effective, 2 workers
+  (568/567 frames, avg 83.07/83.32 ms, p50 ≈83.0, p95 103.64/102.01); render stage
+  10.19 fps incl. encode, end-to-end 8.07 fps; main-process peak RSS 1,561,344 KB
+  (excludes Chrome/ffmpeg); MP4 34,218,301 B `74bd8081…`, master 13,622,502 B
+  `bc7702b1…`, poster PNG 489,883 B `933cd216…`; audio −16.1 LUFS I, LRA 4.4, TP −3.1
+  dBFS, mean dialogue SNR +9.9 dB; strict 46/46.
+- Core tests: 47/47 pass, 0 fail (~5.3 s). `experiments/run_all.sh` now 15 experiments.
+
+**Deviations / known edges (see ADRs)**
+
+- **Pilot length:** 47.3 s, not the 3-minute target (ADR-023); 3-minute/22-minute
+  episode-scale assembly moves to Phase 3 after throughput tuning.
+- **Neural forced aligner deferred** (ADR-022): heuristic word timing + Rhubarb mouth
+  alphabet only; lip-sync quality unmeasured.
+- **`-shortest` last-frame trim edge** (ADR-024): `ffmpeg -shortest` drops the final video
+  frame when `round(duration × fps) / fps > audio duration`; pilot run 1 (47.2 s @ 24)
+  requested 1,133 / muxed 1,132 and failed strict 45/1, fixed by `city_wide` 3.2 → 3.3 s;
+  Afterglow animatic trims 237/238 frames at 12 fps. Not fixed in core; `--strict-check`
+  catches frame-count mismatch.
+- **Afterglow MP4 hash changed** (`95ed3f4d…` → `b96cbec2…`) because the pack changed;
+  master/poster and all published legacy artifacts unchanged (ADR-025).
+- **Craft level remains 1.5:** procedural rigs/backdrops, additive pose+gesture collisions,
+  fixed two-ghost smear, simplified back rig, generic lightning cycles, no human
+  listening/visual-quality study; 1080p numbers from one laptop with 2 workers.
+
+**Verification at Phase 2 close (ADR-026):** core 47/47; `tools/test.js --strict` 36/36;
+checks: signal 46/46, afterglow 46/46, paper_lanterns 46/46, the_last_light 41 pass /
+3 skip; 5 published legacy SHA-256 unchanged; `node tools/graph.js --check` clean.

@@ -37,7 +37,8 @@ are cheap and editing a pack/kit/project invalidates exactly what changed.
 | Creative Kit | `lumen/creative/kit.js` | Pure ESM. Collects **all** problems into `CreativeError`. Auto timing uses `estimateSpeech`; explicit `at` skips fit check. |
 | Kit → manifest | `lumen/creative/project.js` | Binds `createAnimePack(kit.cast)`; engine never imports kit/pack by name. |
 | Anime pack | `lumen/packs/anime/*` | `index.js` factory; `palette.js` (`an-` namespaced defs); `shots.js` staging/camera/effects; `rig.js` bust rig; `backdrops.js` procedural worlds; `symbols.js` inserts. No ids may repeat within one frame. |
-| Fountain / helpers | `lumen/creative/fountain.js`, `fountain.js` CLI glue | Text format → raw kit fragment; compiled by the normal kit path. |
+| Fountain / helpers | `lumen/creative/fountain.js`; `scaffoldFromKit` in `lumen/creative/scaffold.js`; CLI glue in `lumen/cli.js` (`import`, `animatic`) | Text format → raw kit fragment → normal kit path; animatic reuses render engine options. |
+| Timing & acting | `lumen/packs/anime/timing.js`, `rig.js`, `shots.js` | Pure phase interpreter (`hold/anticipation/action/impact/settle`); 8 poses, 6 gestures, 6 gazes, 5 eye states, Rhubarb mouth shapes; timing/acting fields normalized by kit into `shot.art`. |
 | Timeline | `lumen/core/timeline.js` | `compileScreenplay` is simple and film-agnostic; `attachVoiceManifest` attaches envelopes/words and flags overruns. |
 | Render | `lumen/render/*` | Dynamic shared queue over Chrome workers; `file` or `stream` sink; worker bundle is built with esbuild from `runtime.js`. |
 | Audio | `lumen/audio/*.py` | `lumen/audio/__init__.py` adds its directory + `dsp/` to `sys.path`. TTS providers live in `tts/`; cache lives in `out/<slug>/voices/`. |
@@ -93,16 +94,40 @@ hash artifact, though `out/experiments/*.json` is tracked).
 
 ## 7. Phase 2 craft additions (2026-12-23)
 
-- **Timing tokens** (`hold`, `anticipation`, `impact`, `smear`) live in `kit.js` → `shot.art.timing`
-  and are interpreted in `shots.js` (smear/impact visual layers) and `rig.js` (motion curves).
-- **Pose & gesture library** in `rig.js`: poses `stand|lookUp|turn|reach|run|walk|point|guard|bow`
-  and per-shot `gesture` (`none|reach|point|wave|handOnHip|bothArms`), acting via `gaze`
-  (`camera|partner|left|right|up|down`) and expression/lid/brow nuance.
+- **Timing tokens** (`hold`, `anticipation`, `impact`, `smear`, `hitAt`) are validated in
+  `kit.js` into `shot.art.timing`, interpreted by `lumen/packs/anime/timing.js`
+  (`resolveTiming`, `mapTiming`; pure, deterministic phases with frozen hold/anticipation/
+  hit-stop, ease-in action, contact at `prog = 0.8`, ease-out settle, half-open smear
+  window), and applied in `shots.js` (camera progress, white/black impact flash, two smear
+  ghost rigs).
+- **Pose & gesture library** in `rig.js`: 8 poses
+  `stand|lookUp|turn|reach|run|walk|point|bow`; 6 gestures
+  `none|wave|point|handOnHip|bothArms|handToHeart`; gaze
+  `camera|partner|left|right|up|down` (`partner` resolves to the staged side for `two`
+  shots, camera fallback solo, flip-compensated); eyes `auto|half|narrow|wide|closed`;
+  7 expressions (`neutral|soft|smile|resolve|sad|surprise|angry`); scalar shot defaults plus
+  `gestures`/`gazes`/`eyeStates` maps (and `gaze`/`eyes` also accept maps). Rhubarb mouth
+  shapes `A B C D E F G H X` (legacy mapping `A→D, E→B, O→E, U→F, F→G, M→A`, passthrough via
+  `visemeSet:'rhubarb'`, fallback `C`). Word/viseme timing stays heuristic (no neural
+  aligner, ADR-022).
 - **New settings** in `backdrops.js`: `classroom`, `train`, `shrine`, `seaside`, `nightcity`
-  (with kit aliases and derived ambience), plus weather/time variants (lightning, light shafts).
-- **Staging & continuity**: `two` framing supports `staging` (`split|overShoulder|faceOff|apart`)
-  and kit validates `cast.*.role`; `continuity` state carries per-scene defaults.
-- **Authoring**: `lumen/creative/fountain.js` importer and `lumen animatic <slug>` low-res
-  previz pass (render engine scale + fast preset; see CLI contract C4 amendment).
+  (10 total; aliases `station→street, field→hill, city→street, interior→room`;
+  `INTERIOR_SETTINGS = room|classroom|train`), `storm` weather (denser wind-driven rain,
+  gusts, exterior lightning with a deterministic 3.1 s cycle window), light shafts + dust
+  motes in `room` and `classroom`, derived ambience beds + `ambienceTargets` (C7.1).
+- **Staging & continuity**: `two` framing supports `staging`
+  (`split|faceOff|overShoulder|apart`, default `split`, only valid on `two`); back-view
+  rigs (`characterRig({back:true})`, used by over-shoulder); cast `role`
+  (`lead|support|narrator`); costume continuity via cast `outfit` → scene `outfits`
+  carry-forward → shot `outfits` one-shot override, with a full snapshot materialized into
+  every `shot.art.outfits` (no separate runtime state).
+- **Authoring & checks**: `lumen/creative/fountain.js` subset importer + `scaffoldFromKit`
+  (`lumen/creative/scaffold.js`); `lumen import <file.fountain>` and
+  `lumen animatic <slug>` in `lumen/cli.js`; doctor optional probes for ffmpeg rubberband
+  and headless Chrome launch; `lumen/checks.js` adds score scene alignment + RMS dynamics
+  envelope (46 strict checks on full builds).
+- **Pilot**: `projects/paper_lanterns/` — 47.3 s, 1920×1080@24, 6 scenes, 14 shots, all six
+  framings; strict 46/46.
 - **Evidence & docs**: `experiments/exp_phase2_craft.mjs` → `out/experiments/phase2_craft.json`;
-  ADRs 016+ in `report.md`; `docs/RESEARCH_CRAFT.md` research notes.
+  `experiments/run_all.sh` 15 experiments; ADRs 016–026 in `report.md`; contract C7;
+  `docs/RESEARCH_CRAFT.md` research notes; 9 test files / 47 tests (`npm run test:core`).

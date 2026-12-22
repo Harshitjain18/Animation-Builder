@@ -705,3 +705,69 @@ dimension in §2 from actual rendered work and improve it with evidence. The sys
     seeds (pose/gesture library, eye acting, backdrops, timing tokens, continuity, Fountain
     importer/animatic, episode assembly). No claim above is a substitute for listening tests;
     neural word timing remains heuristic.
+- **2026-12-23 (later) — Phase 2 completion addendum (Directable Craft).** All Phase 2 slices,
+  the 1080p pilot and evidence are in the tree and verified; see `roadmap.md` Phase 2
+  completion record and `report.md` ADR-016..ADR-026. Historical text above is untouched.
+  - **Shipped (all additive; kit stays v1, pack `anime@1.0.0`, engine 2.0.0):**
+    - Timing tokens `hold/anticipation/impact/smear/hitAt` with pure phase interpreter
+      (`lumen/packs/anime/timing.js`), hit-stop white/black impact flash, 2 smear ghosts;
+      framing camera follows timing progress (ADR-016).
+    - Acting vocabulary: 8 poses, 6 gestures, 6 gazes (incl. partner resolution + flip
+      compensation), 5 eye states, 7 expressions; Rhubarb A–H/X mouth shapes with legacy
+      mapping/passthrough/fallback (ADR-017). Neural forced aligner deferred (ADR-022).
+    - Backdrops: 10 settings (added classroom, train, shrine, seaside, nightcity) with
+      aliases/interiors, light shafts, storm weather with deterministic lightning, derived
+      ambience + targets (ADR-018).
+    - Two-shot `staging` (`split|faceOff|overShoulder|apart`), back-view rig, costume
+      continuity snapshots via scene/shot `outfits`, `role` validation, doctor optional
+      rubberband + Chrome headless launch probes (ADR-019).
+    - Fountain subset importer + `scaffoldFromKit` + `lumen import`; `lumen animatic` timing
+      preview (12 fps, half-scale, streaming, muxed when master exists) (ADR-020).
+    - Score structure checks: audio-report scene alignment ≤ 0.05 s + RMS dynamics envelope
+      (finite, > −50 dB, spread ≥ 0.5 dB); strict checks now 46 (ADR-021).
+    - 1080p craft pilot `projects/paper_lanterns/` (47.3 s, 1920×1080@24, 6 scenes, 14 shots,
+      all 6 framings, 8 cues Kokoro/Piper, 8 SFX, explicit craft fields) (ADR-023). Afterglow
+      rebuilt after pack changes (new MP4 hash `b96cbec2…`; master/poster unchanged; cached
+      rebuild stable) and Phase 1 evidence refreshed (ADR-025).
+  - **Measured (reference machine; `out/experiments/phase2_craft.json`, refreshed
+    `creative_layer.json`):** timing 10/10 mapping checks + 36/36 framing clean/det; acting
+    8/8 pose, 6/6 gesture, 5/5 eye, 6 renders→5 gaze (solo partner→camera), 48/48 pose×gesture
+    clean/det (46 unique, 2 documented collisions), 27/27 cross-framing, 9/9 mouth rigs
+    distinct; backdrops 1,200/1,200 (10×4×6×5) valid/det/asset-free/no-dup/finite, 16,954–
+    86,325 B mean 42,751.5 B, 2.59 ms/combo (2 renders), 10 distinct settings, storm ≠ rain,
+    30 s scan on a 32 s shot → 18 bolt/27 flash frames across 9 strike cycles; staging 4/4,
+    back-view 25/25 face-free, continuity snapshots render-equivalent, doctor 5/5 required +
+    6/6 optional; Fountain 48-line sample → 5 scenes/10 shots/5 cues, 0.25 ms parse+compile,
+    10/10 shots clean/det, errors aggregate line-numbered; `scaffoldFromKit` 3 files;
+    animatic Afterglow 6.8 s wall, 238 requested/237 muxed, capture 6.21 s (38.34 fps),
+    2.33× capture speedup, 0.125× size; score checks all 4 films aligned (delta 0 s),
+    spreads 6.63/5.99/7.77/7.72 dB; Afterglow fresh rebuild 41.80 s wall/41.1 s engine, MP4
+    9,520,285 B `b96cbec2…`, master 5,702,502 B `e0527422…`, poster 273,144 B `6d15e24f…`,
+    cached rebuild 0.91 s wall/0.3 s engine 7/7 cached, strict 46/46; pilot run 2 wall
+    140.73 s/engine 140.0 s (render 111.34 s, capture 48.72 s = 23.3 fps; workers avg
+    83.07/83.32 ms, p95 103.64/102.01; end-to-end 8.07 fps; 2.25× pixels vs 720p), MP4
+    34,218,301 B `74bd8081…`, master 13,622,502 B `bc7702b1…`, audio −16.1 LUFS I / LRA 4.4 /
+    TP −3.1, SNR +9.9 dB mean, strict 46/46; core tests 47/47 (~5.3 s).
+  - **Bugs / edges found:** pilot run 1 (47.2 s @24) failed 45/1 with 1,132/1,133 frames —
+    ffmpeg `-shortest` drops the last frame when `round(duration×fps)/fps > audio duration`
+    (also trims animatic 237/238 at 19.8 s @12); documented, not fixed in core, pilot worked
+    around by `city_wide` 3.2→3.3 s (ADR-024). The Phase 2 experiment's first lightning scan
+    rendered a 3 s shot for 30 s of t, which clamped after 3 s and only sampled cycle 0;
+    fixed to a 32 s scan shot. SRT cue counts must split CRLF (`/\r?\n\r?\n/`).
+  - **Scorecard status updates (supersedes earlier "not yet shipped/level-1" wording only
+    where it refers to Phase 2 scope; historical text above untouched):** §7.1 kit — timing/
+    acting/staging/outfits/roles added, errors aggregated; §7.2 anime pack — 10 backdrops +
+    storm, 8 poses/6 gestures/6 gazes/5 eye states/Rhubarb mouths, timing interpreter,
+    still procedural level-1.5 (no ik/cloth/phoneme alignment); §7.5 audio — score
+    structure checks shipped, score still adaptive underscore without leitmotifs; §7.6
+    checks — 46 strict checks incl. score alignment/dynamics; §7.8 CLI/scaffold/doctor —
+    `import`/`animatic`, doctor probes; §7.9 docs & evidence — `phase2_craft.json` tracked,
+    experiment 15 wired.
+  - **Deviations / open debt:** pilot 47.3 s not 3 min (ADR-023); no neural aligner
+    (ADR-022); `-shortest` edge unfixed (ADR-024); no human listening/visual-quality study;
+    1080p throughput measured on one laptop with 2 workers and main-process RSS excludes
+    Chrome/ffmpeg; episode-scale orchestration (Phase 3) and crash recovery/resvg (Phase 4)
+    remain next; light shafts/dust are implemented for room + classroom (P7/ADR-018).
+  - **Next:** Phase 3 Episode Assembly as in `roadmap.md` (3-min 1080p episode pilot,
+    segmented builds, chapters/credits, episode checks), pulling mux guard/worker tuning
+    forward if needed; keep the Phase 6 continuous improvement loop.

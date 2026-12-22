@@ -96,7 +96,8 @@ const CHANGE_MAP = [
   ['Creator vocabulary / validation / defaults', '`lumen/creative/kit.js`', 'C1 contract; add enum + normalizer + test'],
   ['Manifest compiler / pack binding', '`lumen/creative/project.js`', 'C1.7; usually untouched'],
   ['Anime shot staging, camera, timing tokens, smears', '`lumen/packs/anime/shots.js`', 'C2; pure function of ctx'],
-  ['Character rig, poses, gaze, mouths, hair/outfit rendering', '`lumen/packs/anime/rig.js`', 'C2; pure SVG'],
+  ['Timing-token phase interpreter (hold/anticipation/impact/smear)', '`lumen/packs/anime/timing.js`', 'C2; pure, deterministic'],
+  ['Character rig, poses, gestures, gaze/eyes, Rhubarb mouths, hair/outfit', '`lumen/packs/anime/rig.js`', 'C2; pure SVG'],
   ['Backdrops, weather, new settings', '`lumen/packs/anime/backdrops.js`', 'C2; add to SETTINGS + scaffold aliases'],
   ['Insert symbols / props', '`lumen/packs/anime/symbols.js`', 'C2; add to SYMBOLS + SYMBOL_NAMES'],
   ['Palettes + SVG defs (gradients, filters)', '`lumen/packs/anime/palette.js`', 'defs are namespaced `an-`'],
@@ -112,9 +113,9 @@ const CHANGE_MAP = [
   ['Checks', '`lumen/checks.js`', 'project-driven; no film names'],
   ['CLI commands / stages / fingerprints', '`lumen/cli.js`', 'C4 contract'],
   ['Scaffold + doctor', '`lumen/creative/scaffold.js`, `scaffold/*`', '`lumen new`, `lumen doctor`'],
-  ['Fountain importer', '`lumen/creative/fountain.js`', 'kit-level helper, no core change'],
+  ['Fountain importer + animatic helpers', '`lumen/creative/fountain.js`, `scaffold.js` (`scaffoldFromKit`)', 'kit-level helpers; `lumen import` / `lumen animatic` live in `cli.js`'],
   ['Legacy Lumen v1 film (frozen, hashes protected)', '`film/`, `src/`', 'do not edit; published output checked'],
-  ['Reference projects', '`projects/the_last_light`, `projects/signal`, `projects/afterglow`', 'out/ is gitignored except experiments JSON'],
+  ['Reference projects', '`projects/the_last_light`, `projects/signal`, `projects/afterglow`, `projects/paper_lanterns`', 'out/ is gitignored except experiments JSON'],
   ['Evidence experiments', '`experiments/exp_*.{mjs,py}` -> `out/experiments/*.json`', 'tracked JSON, wired in run_all.sh'],
   ['Core tests', '`tests/*.test.mjs`', '`npm run test:core` (node:test)'],
   ['Legacy smoke suite', '`tools/test.js`', '`node tools/test.js --strict` (36 checks)'],
@@ -137,7 +138,7 @@ const AREAS = [
 ];
 
 const EVIDENCE = [
-  ['creative_layer.json', 'Creative Kit, 480-matrix anime pack, 175 looks, score preset, scaffold/doctor, Afterglow artifacts, cached rebuild, core tests'],
+  ['creative_layer.json', 'Creative Kit, 1,200-matrix anime pack (10×4×6×5), 175 looks, score preset, scaffold/doctor, Afterglow artifacts, cached rebuild, core tests (47)'],
   ['legacy_parity.json', 'v2 rebuild parity for The Last Light vs published artifacts'],
   ['render_v2_bench.json', 'render v2 scheduler, sinks, worker scaling, 1080p slice'],
   ['render_bench.json', 'v1 render baseline'],
@@ -151,7 +152,7 @@ const EVIDENCE = [
   ['svg_profile.json', 'SVG size/composition profile'],
   ['font_dependency.json', 'system font resolution/dependency'],
   ['determinism.json', 'v1 frame determinism baseline'],
-  ['phase2_craft.json', 'Phase 2 craft: timing tokens, rig/acting, backdrops, staging, Fountain, animatic'],
+  ['phase2_craft.json', 'Phase 2 craft: timing tokens, acting/visemes, 1,200 backdrops, staging/outfits, Fountain, animatic, score checks, Paper Lanterns 1080p pilot, `-shortest` edge'],
 ];
 
 function groupOf(p) {
@@ -346,12 +347,13 @@ function build() {
   push('```bash');
   push('node tools/graph.js                      # refresh this file');
   push('npm run test:core                        # node:test core suite');
-  push('node bin/lumen check afterglow --strict  # creative demo, 44+ checks');
-  push('node bin/lumen check signal --strict     # legacy v2 project');
-  push('node tools/test.js --strict              # legacy smoke suite (36 checks, published out/)');
-  push('node bin/lumen check the_last_light      # legacy published film (39 pass / 3 skip)');
-  push('node experiments/exp_phase2_craft.mjs    # Phase 2 evidence (if present)');
-  push('node experiments/exp_creative_layer.mjs  # Phase 1 evidence (cached build)');
+  push('node bin/lumen check afterglow --strict        # creative demo, 46 checks');
+  push('node bin/lumen check paper_lanterns --strict   # 1080p craft pilot, 46 checks');
+  push('node bin/lumen check signal --strict           # legacy v2 project, 46 checks');
+  push('node tools/test.js --strict                    # legacy smoke suite (36 checks, published out/)');
+  push('node bin/lumen check the_last_light            # legacy published film (41 pass / 3 skip)');
+  push('node experiments/exp_phase2_craft.mjs          # Phase 2 craft evidence');
+  push('node experiments/exp_creative_layer.mjs        # Phase 1 evidence (cached build)');
   push('```');
   push();
   push('Current source inventory: **' + mods.size + ' files** (' + jsFiles.length + ' JS, ' + pyFiles.length + ' Python), **' + [...mods.values()].reduce((n, m) => n + m.lines, 0) + ' lines**.');

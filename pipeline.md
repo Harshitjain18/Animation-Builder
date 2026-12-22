@@ -278,3 +278,89 @@ Exit criteria, module backlog, performance targets and risks for each phase are 
   rubberband; render has no per-frame retry; voice cache key lacks model bytes; no episode
   batch orchestration yet; Piper is GPL-3.0-or-later (optional local subprocess only — see
   ADR-011).
+
+---
+
+## P7. Phase 2 addendum — Directable Craft flow (append-only, 2026-12-23)
+
+This appends the craft-stage mechanics to P2–P6 without rewriting them. Contracts: C7 in
+`contract.md`; ADRs 016–026 in `report.md`; evidence:
+`out/experiments/phase2_craft.json` (experiment 15 in `experiments/run_all.sh`).
+
+### P7.1 Revised flow (new/optional steps marked ★)
+
+```
+☆ lumen doctor                  required 5 + optional 6 (incl. rubberband + headless Chrome probes)
+☆ lumen new <slug>              scaffold template (13.6 s)
+★ lumen import <story.fountain> Fountain subset → projects/<slug>/ (scaffoldFromKit)
+  author projects/<slug>/creative.mjs  (or edit imported draft)
+  normalizeCreativeKit          validates timing/poses/gestures/gaze/eyes/staging/outfits/roles;
+                                fills defaults, costume-continuity snapshots, ambience targets
+  lumen build <slug>            compile → voice → audio → studio → srt → stills → render → check
+★ lumen animatic <slug>         optional low-res timing pass BEFORE final render:
+                                12 fps, scale 0.5 (640×360 for 720p / 960×540 for 1080p),
+                                JPEG q80, CRF 30, veryfast, streaming sink, 2 workers,
+                                subtitles burned, muxes existing audio/master if present;
+                                writes <outDir>/animatic/<slug>_animatic.mp4 + animatic_report.json
+  lumen check <slug> --strict   46 checks (build-dependent; see P7.3)
+```
+
+### P7.2 Stage-level craft changes
+
+- **Compile:** kit fields `timing`, `pose`, `gesture(s)`, `gaze(s)`, `eyes`/`eyeStates`,
+  `staging`, scene/shot `outfits`, cast `role` normalize into `shot.art`; outfit snapshots
+  are materialized per shot so the compiled timeline is self-contained. Cost: Fountain
+  sample parse+compile 0.25 ms; no measurable compile regression.
+- **Voice:** unchanged providers/cache; Rhubarb mouth shapes are generated at render time
+  from existing `words[].vis`/envelope (legacy shapes mapped in the pack, `visemeSet` can
+  pass Rhubarb shapes directly). No forced aligner (ADR-022).
+- **Audio:** unchanged pipeline driving stems from the kit-derived ambience/targets
+  (`roomTone`, `muffle`, `waves`, `seaStorm`, `wind`, `rain`, `night` keys are existing
+  ambience beds). Score structure is verified in checks, not in the mixer.
+- **Stills:** poster/stills default to each scene midpoint (or `delivery.stills`); 1080p
+  subtitle style scales automatically from `height/1080`.
+- **Render:** the pack maps `shot.art.timing` to effective animation clock / camera prog:
+  - `hold` / `anticipation`: characters frozen while camera/pose wind-up builds;
+  - `action`: ease-in from `hold+anticipation` to `hitAt` (contact at 80% progress);
+  - `impact`: hit-stop for `impact` seconds with alternating white (frame 0) / black
+    radial-line (frame 1) flash overlay;
+  - `settle`: ease-out from `hitAt+impact` to shot end;
+  - `smear`: two trailing ghost rigs during `[hitAt − smear, hitAt)` (half-open);
+  - `two` framing: `split | faceOff | overShoulder | apart` layout (over-shoulder uses
+    `back: true` rigs); `gaze: 'partner'` resolves screen direction.
+  File sink for final MP4; streaming sink for animatic from t=0. `-shortest` mux edge is
+  documented in ADR-024: keep `round(duration×fps)/fps ≤ audio duration` or expect the
+  last frame trimmed; `--strict-check` catches frame-count mismatch.
+- **Checks (46 on full strict builds):** previous 44 + `audio report scenes align with
+  timeline scenes` (ids/start/end within 0.05 s) + `score dynamics follow the scenes (RMS
+  envelope)` (finite, loudest > −50 dB, spread ≥ 0.5 dB when all scene levels reported;
+  not applicable when no levels; partial levels finite). No-dialogue SNR guard unchanged
+  (ADR-009).
+
+### P7.3 Measured flows (this machine, 2026-12-23)
+
+| Flow | Command | Result |
+|---|---|---|
+| Fountain draft | `parseFountain(48-line sample)` → `defineCreativeProject` | 5 scenes, 10 shots, 5 cues, 0.25 ms parse+compile, 10/10 shots clean/det; `lumen import` scaffolds 3 files |
+| Afterglow timing pass | `lumen animatic afterglow` | 6.8 s wall, 238 requested/237 muxed frames, 640×360@12, capture 6.21 s = 38.34 fps effective (2.33× capture speedup vs final 14.48 s), 1,191,235 B (0.125× final) |
+| Afterglow final | `lumen build afterglow --strict-check` | fresh 41.80 s wall / 41.1 s engine (voice 0.98 cached, audio 11.44, studio 0.07, stills 2.27, render 26.03); 475 frames@24, capture 14.48 s = 32.81 fps; MP4 9,520,285 B `b96cbec2…`; strict 46/46; cached 0.91 s wall / 0.3 s engine, 7/7 cached, hashes unchanged |
+| 1080p pilot | `lumen build paper_lanterns --strict-check` (run 2) | 47.3 s, 1920×1080@24, 1,135 frames, 6 scenes, 14 shots, 8 cues, 8 SFX; wall 140.73 s / engine 140.0 s (voice 0.85 cached, audio 23.93, studio 0.05, stills 3.49, render 111.34); capture 48.72 s = 23.3 fps (workers avg 83.07/83.32 ms, p50 ≈83.0, p95 103.64/102.01); MP4 34,218,301 B `74bd8081…`; strict 46/46 |
+| Evidence | `node experiments/exp_phase2_craft.mjs` | ~37 s, writes `out/experiments/phase2_craft.json` (55,985 B); includes core 47/47 and legacy guard |
+| Legacy guard | `tools/test.js --strict`, checks | 36/36, signal 46/46, the_last_light 41 pass/3 skip; 5 published SHA-256 unchanged |
+
+### P7.4 Failure modes added in Phase 2
+
+- **Creative errors:** invalid timing (4+ aggregated messages), unknown pose/gesture/gaze/
+  eye/staging/role/outfit, `outfits` referencing unknown characters, unknown character in
+  maps, staging on non-`two` framing → single `CreativeError` before any build work.
+- **Fountain errors:** `FountainError` with line-numbered `problems[]` (missing title, no
+  scene headings, empty cue, unknown location, invalid slug, non-string input); ignored
+  fields warn (`Director:` etc.) and `scaffoldFromKit` strips warnings from generated
+  `creative.mjs`; refuses existing `projects/<slug>/`.
+- **Animatic:** uses existing master WAV if present; renders video-only silently when the
+  master is missing (no audio rebuild) — run after audio/build if sound is wanted; trims
+  last video frame when `round(duration×fps)/fps > duration` (ADR-024).
+- **Doctor:** optional probes now actually run `ffmpeg -filters` (rubberband) and a
+  headless Chrome `--dump-dom about:blank` launch; failures are optional, not build-gating.
+- **Score checks:** misaligned audio report scenes (> 0.05 s or id/count mismatch) or flat/
+  silent levels (`spread < 0.5 dB` or loudest ≤ −50 dB) fail the audio section.

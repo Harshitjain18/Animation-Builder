@@ -459,3 +459,453 @@
   commits are local on `main`; no remote/push.
 - **Evidence:** command outputs above; `out/experiments/creative_layer.json`;
   `out/afterglow/` build reports; `README.md` and `docs/SYSTEM_PLAN.md` tables.
+
+---
+
+## ADR-016 — Shot timing tokens (`hold`, `anticipation`, `impact`, `smear`, `hitAt`)
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Phase 1 procedural shots moved at uniform clock speed: no holds, no wind-up,
+  no impact hit-stop or smear frames. Craft research (`docs/RESEARCH_CRAFT.md` §1) shows
+  these are the lowest-cost animation-principle controls that read as "directed" rather
+  than "generated".
+- **Decision:** add an optional per-shot object `timing: { hold?, anticipation?, impact?,
+  smear?, hitAt? }` in seconds, normalized by `lumen/creative/kit.js` into `shot.art.timing`
+  (`smear: true` = `0.12 s`; `hitAt` defaults to `0.42 × duration`; values rounded to 3
+  decimals). Validation aggregates errors: non-negative `hold`/`anticipation`/`impact`,
+  `smear` boolean or non-negative number, positive `hitAt`, `hold + anticipation < duration`,
+  `hitAt ≥ hold + anticipation`, `hitAt + impact ≤ duration`, `smear ≤ hitAt`.
+  `lumen/packs/anime/timing.js` is a pure interpreter (`resolveTiming`, `mapTiming`) that
+  maps `t` to: phase `hold | anticipation | action | impact | settle` (or `free` when
+  inactive); effective clock `te` (frozen during hold/anticipation and hit-stop; ease-in
+  cubic through action, contact at `prog = 0.8`; ease-out through settle); `windup`,
+  `drive`, `hit`, `flash`, and half-open `smearU` on `[hitAt − smear, hitAt)`. Direct
+  manifests are defensively clamped. `shots.js` uses timing progress for camera motion,
+  draws a white impact flash on contact frame 0 alternating to a black frame with white
+  radial lines, and renders two trailing ghost rigs during the smear window.
+- **Measured (`out/experiments/phase2_craft.json → timing_tokens`):** all 10 mapping
+  checks pass, incl. hold freeze, anticipation clock pause, widening ease-in spacing,
+  contact at `te = 0.8`, frozen impact clock, white→black→white flash alternation,
+  settle arrival, half-open smear window (`smearU` 0 at 1.37 s, ≈0.5 at 1.44 s, ≈0.992 at
+  1.499 s, 0 at 1.5 s for `hitAt = 1.5`, `smear = 0.12`), inactive passthrough and
+  defensive clamp. Rendered action shot (4 s): clean/deterministic, white flash rect,
+  black radial frame, hold/after frames flash-free, smear adds exactly 2 rig heads (4 vs 2).
+  Cross-framing sweep: 6 framings × 6 times = 36/36 clean and deterministic (SVG 15,924–
+  55,368 B, mean 43,146.3 B, 104 ms total). Invalid timing object reports 4 aggregated
+  problems.
+- **Alternatives:** timing curves in core composer (rejected: engine stays film-agnostic;
+  pure pack math needs no shared state); frame-indexed timing (rejected: not
+  resolution-independent); global motion profile (rejected: per-shot directability needed).
+- **Consequences:** opt-in and deterministic; omitted timing falls through to the old free
+  clock. Debt: smear is two ghosts, not a true streak warp; no curve editor in Studio yet;
+  ghost count is fixed.
+- **Evidence:** `tests/timing.test.mjs`; `out/experiments/phase2_craft.json →
+  timing_tokens`; `lumen/packs/anime/timing.js`; `lumen/packs/anime/shots.js`;
+  `projects/paper_lanterns/creative.mjs` (`s_run` uses all five tokens).
+
+---
+
+## ADR-017 — Acting layer: poses, gestures, gaze, eyelid states, Rhubarb visemes
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Phase 1 rigs had limited pose vocabulary, no gesture channel, no gaze/lid
+  direction, and a single generic mouth. Craft research (`docs/RESEARCH_CRAFT.md` §2–§3)
+  identifies silhouette-changing poses, gesture readability, eye-line/eyelid acting and
+  the Rhubarb mouth alphabet as the next cheapest acting wins.
+- **Decision:** kit enums and per-shot fields (scalar defaults plus `{characterId: value}`
+  maps; `gaze` and `eyes` also accept a map directly):
+  - `pose`: `stand | lookUp | turn | reach | run | walk | point | bow` (default `stand`;
+    `run` when framing is `action`).
+  - `gesture` / `gestures`: `none | wave | point | handOnHip | bothArms | handToHeart`.
+  - `gaze` / `gazes`: `camera | partner | left | right | up | down`.
+  - `eyes` / `eyeStates`: `auto | half | narrow | wide | closed`.
+  - Expressions remain 7 (`neutral | soft | smile | resolve | sad | surprise | angry`).
+  Unknown ids and values aggregate into the same `CreativeError`. `rig.js` renders 9
+  Rhubarb mouth shapes (`A B C D E F G H X`); legacy shapes map `A→D, E→B, O→E, U→F,
+  F→G, M→A`; `visemeSet: 'rhubarb'` passes Rhubarb shapes through; unknown or missing
+  shapes fall back to `C`. `gaze: 'partner'` resolves to the staged partner's screen side
+  for `two` shots (left/right), falls back to `camera` for solo shots, and the rig
+  compensates for horizontal flips so world look direction stays correct.
+- **Measured (`phase2_craft.json → acting`):** pose sheet 8/8 unique, gesture 6/6 unique,
+  eye-state sheet 5/5 unique, gaze sheet 6 renders → 5 unique (solo `partner` equals
+  baseline `camera`), all clean/deterministic. Pose × gesture 48/48 clean/deterministic,
+  46 unique outputs; documented collisions `point+none == stand+point` and
+  `point+point == stand+point` because the `point` pose already extends the arm. 9 sampled
+  acting combinations × 3 times = 27/27 clean/deterministic. Partner gaze matches explicit
+  screen directions and differs from camera; solo partner falls back to camera. Viseme
+  legacy mapping, Rhubarb passthrough, unknown fallback `C`, no-words fallback `C`,
+  off-speech `talking: false` all verified; 9 mouth rigs clean/deterministic/unique
+  (7,158–7,393 B); flip compensation shifts right iris `cx` from `+5` to `-5`.
+- **Alternatives:** full skeletal/IK rig (rejected for now: complexity vs SVG budget);
+  Rhubarb CLI/forced alignment now (deferred, ADR-022); free-form per-bone keyframes
+  (rejected: non-deterministic authoring surface).
+- **Consequences:** wider acting range with pure deterministic SVG. Debt: arm pose and
+  gesture compose additively, so some combinations collapse (noted above); walk/run cycles
+  are procedural approximations; word timing stays heuristic (no phoneme alignment);
+  asymmetric brows and hair secondary motion still future work.
+- **Evidence:** `tests/acting.test.mjs`; `phase2_craft.json → acting`;
+  `lumen/packs/anime/rig.js`; `lumen/creative/kit.js`; `docs/RESEARCH_CRAFT.md` §2–§3.
+
+---
+
+## ADR-018 — Backdrop expansion to 10 settings, storm weather, ambience targets
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Phase 1 had 5 settings (`rooftop, hill, room, street, abstract`) and 4
+  weathers (`none, rain, snow, petals`). The 1080p pilot needed school, transit, shrine,
+  coast and night-city environments plus a real storm variant; research
+  (`docs/RESEARCH_CRAFT.md` §4) calls for stronger lighting and weather layering.
+- **Decision:** add 5 procedural settings (`classroom`, `train`, `shrine`, `seaside`,
+  `nightcity`; 10 total), aliases `station→street`, `field→hill`, `city→street`,
+  `interior→room`, and `INTERIOR_SETTINGS = room | classroom | train` (interior default
+  label and muffled ambience; room/classroom light shafts with dust motes). Add weather
+  `storm`: denser wind-driven rain, gust streaks, ground splashes outdoors, and
+  deterministic lightning in exterior shots (3.1 s cycle window; flash veil `< 0.34 s`,
+  bolt `< 0.22 s`; gated by a deterministic per-cycle hash so most cycles strike).
+  Ambience derivation covers the new interiors/coast/storm (`roomTone`, `muffle`, `waves`,
+  `seaStorm`, `wind`, `rain`, `night`) with scene `ambienceTargets` (interior −32 dB,
+  seaside −29.5 dB, else −30 dB; +1 rain, +1.6 storm, −1 night).
+- **Measured (`phase2_craft.json → backdrops`):** 10 settings × 4 times × 6 framings × 5
+  weathers = **1,200/1,200** renders valid, deterministic, asset-free, duplicate-id-free,
+  NaN/Infinity-free, with framing reaching the pack and non-trivial SVG; 16,954–86,325 B,
+  mean 42,751.5 B; 3,108 ms total for two renders per combo (2.59 ms/combo). All 10
+  settings render distinct clean outputs at wide/dusk/none. Storm differs from rain at
+  rooftop (69,820 B vs 63,614 B) and seaside (61,860 B vs 55,654 B), clean and
+  deterministic. Lightning scan on a 32 s rooftop storm shot (30 s at 0.1 s steps, 300
+  renders): 18 bolt frames, 27 flash frames across 9 strike cycles; first bolt at 0.05 s,
+  deterministic, with flash. (The initial experiment helper scanned a 3 s shot, which
+  clamped `t` after 3 s and only sampled cycle 0; fixed and committed as a follow-up.)
+  Ambience samples verified, e.g. classroom/night/rain → −32 dB
+  `{roomTone:0.28, rain:0.24, muffle:true}`; seaside/day/storm → −27.9 dB
+  `{waves:0.5, airy:0.16, wind:0.46, rain:0.58, seaStorm:true}`.
+- **Alternatives:** bitmap/code-raster backdrop assets (rejected: code-only SVG rule);
+  one generic storm overlay on any setting (rejected: interiors need muffled rain and no
+  ground splash/lightning); per-setting hand-authored files (deferred until pack grows
+  further).
+- **Consequences:** 10 distinct SVG settings and a reusable storm, no assets. Debt:
+  backgrounds remain procedural level-1 art (no painted depth layers); lightning is
+  timed to cycles, not scene-scriptable; `ambienceTargets` values are design targets, not
+  per-scene listening-test results.
+- **Evidence:** `tests/creative.test.mjs`, `tests/kit.test.mjs`;
+  `phase2_craft.json → backdrops`; `out/experiments/creative_layer.json → visual_pack`
+  (1,200 matrix); `lumen/packs/anime/backdrops.js`.
+
+---
+
+## ADR-019 — Two-shot staging, costume continuity, role validation, back-view rig, doctor probes
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Two-character shots had one layout; costumes could not change across a
+  story; invalid roles/outfits failed late; the doctor did not prove that optional
+  rubberband or headless Chrome actually worked; back-facing characters had no rig.
+- **Decision:**
+  - `staging` on `two` shots: `split` (default) | `faceOff` | `overShoulder` | `apart`;
+    rejected unless `framing === 'two'`, with aggregated validation errors.
+  - Costume continuity: cast `outfit` is the initial state; scene `outfits: {id: outfit}`
+    applies from that scene onward (persists) until changed; shot `outfits` overrides one
+    shot without persisting; every normalized shot carries a complete outfit snapshot in
+    `shot.art.outfits`; unknown character/outfit types are errors.
+  - Cast `role`: `lead | support | narrator` (default `lead`), validated.
+  - Rig supports `back: true` (hair × outfit back view, no face) used by over-shoulder
+    staging; flip compensation for gaze.
+  - Doctor adds optional probes `ffmpeg rubberband filter (optional)` and
+    `chrome headless launch (optional)` (real `--headless --dump-dom about:blank` probe).
+- **Measured (`phase2_craft.json → staging_continuity`):** 4 stagings clean/deterministic/
+  unique (44,092–48,661 B, mean 47,518.3 B); default staging equals `split`. Back view
+  25/25 hair × outfit combinations clean/distinct/face-free (2,081–3,183 B, mean 2,460 B);
+  front ≠ back. Outfit snapshots for a 3-scene test: `a` = hoodie → dress (shot override)
+  → hoodie (carry) → hoodie; scene 3 `b` = shirt persists; carried render equals a baseline
+  cast with outfit `dress` and differs from the original `sailor` render. One invalid kit
+  aggregates 7 problems (bad role, bad outfit, unknown outfit character, staging on
+  non-two, unknown staging, shot outfit unknown, wrong outfits shape). Doctor: required
+  5/5, optional 6/6 (incl. both new probes).
+- **Alternatives:** per-shot costume only (rejected: repetition and drift); full costume
+  state machine with conditions (overkill); mutating cast outfits in place (rejected:
+  snapshots keep the compiled timeline self-contained and deterministic).
+- **Consequences:** story-level costume changes and readable two-shots are pura data.
+  Debt: continuity is limited to outfit/outfit snapshots (time/weather are per scene/shot
+  overrides, not persistent state machines); back rig is simplified (no back-view
+  expressions/gestures).
+- **Evidence:** `tests/staging.test.mjs`; `phase2_craft.json → staging_continuity`;
+  `lumen/creative/kit.js`; `lumen/packs/anime/rig.js`, `shots.js`;
+  `lumen/creative/scaffold.js`.
+
+---
+
+## ADR-020 — Fountain screenplay importer (`lumen import`) and animatic preview (`lumen animatic`)
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Creators draft in screenplays, not JS objects, and timing review needs a
+  fast low-res preview before paying for a full 1080p render. Research
+  (`docs/RESEARCH_CRAFT.md` §6) identifies a documented Fountain subset plus an animatic
+  pass as the right authoring on-ramp.
+- **Decision:**
+  - `lumen/creative/fountain.js` (pure ESM): parses a documented Fountain subset — title
+    page (`Title`/`Slug`, `Logline`, plus ignored metadata with warnings), scene headings
+    (`INT./EXT. LOCATION - TIME [- WEATHER]`), action paragraphs, character cues
+    (uppercase or `@forced`, extensions/parentheticals stripped) and dialogue; ignores
+    notes `[[...]]`, boneyard `/*...*/`, sections, synopses, page breaks, transitions and
+    centered text. Maps location hints to the 10 kit settings/4 times/5 weathers, derives
+    a slug, builds a raw kit (one establishing `wide` shot carrying opening action as
+    caption, then one `medium`/`close` shot per dialogue line sized
+    `estimateSpeech(text) + 1.6 s`). Falls back to defaults where sensible, warns on
+    ignored title fields/preamble, aggregates line-numbered `FountainError` problems for
+    invalid slug, character cues without text, unknown locations, missing title/scene
+    headings and non-string input. `scaffoldFromKit(dest, kit)` writes `creative.mjs`,
+    `project.mjs`, `README.md` (strips `warnings`, refuses existing directory/bad slug).
+  - CLI: `lumen import <file.fountain>` → `projects/<slug>/` + next-step hints;
+    `lumen animatic <slug> [--out FILE] [--fps N] [--scale S] [--quality N] [--crf N]
+    [--preset P] [--workers N] [--no-mux] [--no-subs]` renders via the normal engine with
+    defaults 12 fps, scale 0.5, JPEG quality 80, CRF 30, `veryfast`, streaming sink,
+    2 workers, muxed audio, subtitles burned in, report at `<outDir>/animatic/
+    animatic_report.json`.
+- **Measured (`phase2_craft.json → fountain, animatic`):** 48-line sample → 5 scenes, 10
+  shots, 5 cues, 5 dialogue lines, deterministic parse, 0.25 ms per parse+compile
+  iteration, 10/10 shots render clean/deterministic; 1 warning (ignored `Director:`);
+  error cases aggregate 3 problems (invalid slug, empty cue, unknown location) and
+  reject missing title, no headings and non-string input; `scaffoldFromKit` writes 3
+  files (3,450 / 345 / 738 B), warnings stripped, module loads with slug/scenes, refusals
+  verified. Animatic on Afterglow: 12 fps, 640×360, 238 frames requested, capture 6.21 s
+  = 38.34 fps effective (2.33× faster capture than the final render's 14.48 s),
+  1,191,235 B MP4 (0.125× final size), muxed 237 frames (last frame trimmed by
+  `-shortest`, see ADR-024), 6.8 s wall. Note the final Afterglow SRT has 4 cues (pilot
+  8); the experiment's earlier `\n\n` split counted CRLF subtitles as 1 cue and was fixed
+  to `/\r?\n\r?\n/`.
+- **Alternatives:** full Fountain spec / dual dialogue / lyrics (deferred: scope creep);
+  external Fountain parser dependency (rejected: no new deps, subset is small);
+  storyboard-panel images (rejected: no external assets); separate preview renderer
+  (rejected: reuse engine options).
+- **Consequences:** text-to-project path exists with zero assets. Debt: subset parsing
+  loses dual dialogue, transitions and some title metadata (warns); shots are
+  mechanical (one wide + one per line), intended as a draft for creator editing;
+  animatic has no shot-number/timecode overlay; Fountain location mapping is
+  keyword-based.
+- **Evidence:** `tests/fountain.test.mjs`; `phase2_craft.json → fountain, animatic`;
+  `lumen/creative/fountain.js`; `lumen/creative/scaffold.js`; `lumen/cli.js`.
+
+---
+
+## ADR-021 — Score structure checks (scene alignment + RMS dynamics envelope)
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Audio checks verified loudness, dialogue SNR and scene/SFX counts, but a
+  score could be silent, flat or misaligned and still pass. Phase 2 research asks for a
+  music-structure check that follows the cut.
+- **Decision:** add two project-driven assertions in `lumen/checks.js` after the audio
+  report loads: (1) audio-report scenes align with compiled timeline scenes (same length,
+  ids, start/end within 0.05 s); (2) score dynamics follow scenes — when scene `music_db`
+  levels exist, all must be finite, loudest > −50 dB, and spread (loudest − quietest)
+  ≥ 0.5 dB; no reported levels passes as not applicable; partial levels pass iff finite.
+  Both live under the existing `audio` section, so section selection and legacy projects
+  still work (legacy reports already carry `scenes[].music_db`).
+- **Measured (`phase2_craft.json → score_checks`):** Afterglow, Signal, The Last Light
+  and Paper Lanterns all have aligned scenes (max boundary delta 0 s) and `varied_pass`
+  branches with spreads 6.63 / 5.99 / 7.77 / 7.72 dB respectively; all levels finite.
+  Branch behavior (not applicable / partial finite / non-finite / inaudible / flat /
+  varied) is unit-tested with synthetic reports in `tests/checks.test.mjs`.
+- **Alternatives:** spectral/leitmotif analysis (not feasible/robust with numpy-only
+  pipeline and no reference library); per-scene target envelope checks (too prescriptive
+  for varied scores); requiring a minimum spread larger than 0.5 dB (paper/AI scores vary;
+  0.5 dB is a floor, not a quality target).
+- **Consequences:** catches silent/flat/misaligned scores across all four built films and
+  raises strict check counts from 44 to 46. Debt: RMS-only envelope cannot judge
+  harmony/motif quality; threshold 0.5 dB is deliberately loose; `music_db` is stem-level
+  before ducking.
+- **Evidence:** `tests/checks.test.mjs`; `lumen/checks.js`;
+  `phase2_craft.json → score_checks`; `out/experiments/creative_layer.json`.
+
+---
+
+## ADR-022 — Neural forced alignment: deferred, Rhubarb visemes adopted on heuristic timing
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Word/viseme boundaries are heuristic (RMS envelope + syllable-weighted
+  segments) and lip-sync is only as good as those boundaries. Research
+  (`docs/RESEARCH_CRAFT.md` §7) evaluated candidates and Lumen already installs
+  faster-whisper 1.2.1 (`base.en`, int8) for ASR QA.
+- **Decision:** do **not** add a neural forced aligner or Rhubarb CLI dependency in
+  Phase 2. Keep the provider-neutral `words` schema and adopt the Rhubarb lip-sync
+  mouth-shape alphabet in the rig (ADR-017), mapped from legacy shapes and passable
+  directly. Revisit when evidence shows visible lip-sync misses; measure heuristic word
+  timing error against faster-whisper word timestamps as an experiment first.
+- **Options considered:** faster-whisper (MIT, already installed, segment/word timestamps
+  not phoneme-grade, good first measurement tool); stable-ts (MIT, Whisper align, archived
+  in 2026, extra dependency); WhisperX (BSD-2, wav2vec2/torch, heavy install); MFA
+  (MIT code, Kaldi/conda, heavy); aeneas (AGPL, incompatible boundary); Rhubarb Lip Sync
+  CLI (MIT, ideal output alphabet, local binary/model install and tuning not yet
+  evaluated; size/cost unknown).
+- **Consequences:** no new dependency, no model/weight downloads, builds stay fast and
+  reproducible. Debt: lip-sync quality is unproven; a future `word_alignment` provider can
+  plug into the existing schema; Rhubarb's A–H/X shapes are supported so an aligner can
+  target them directly. No quantitative claim is made about alignment accuracy.
+- **Evidence:** `docs/RESEARCH_CRAFT.md` §7; `contract.md` C2 (viseme schema unchanged);
+  `phase2_craft.json → acting.visemes`; `tests/acting.test.mjs`.
+
+---
+
+## ADR-023 — `Paper Lanterns` 1080p craft pilot (47.3 s, not 3 minutes)
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Phase 2 needed a real 1080p deliverable that exercises the new craft tools
+  together and measures throughput before committing to episode length (roadmap Phase 2
+  item 8 / Phase 3). The original plan asked for a 3-minute short with 6–8 scenes.
+- **Decision:** ship `projects/paper_lanterns/` as the craft pilot: 1920×1080 @ 24 fps,
+  47.3 s (1,135 frames), 6 scenes (`classroom`, `street`, `train`, `shrine`, `seaside`,
+  `nightcity`), 14 shots covering all six framings (wide 5, close 1, two 3, action 1,
+  insert 2, medium 2), 8 dialogue cues (Kokoro Hina blend + Piper Sora, 4/4), 8 SFX
+  events (`soft_chime`, `sparkle`, `thunder`), score `preset:anime` (tempo 84, key A),
+  explicit craft poses (`bow`, `lookUp`, `point`, `run`, `stand`, `walk`), gestures
+  (`handOnHip`, `handToHeart`, `none`, `wave`), gazes (`partner`, `right`, `up`), eye
+  states (`closed`, `wide`), stagings (`apart`, `faceOff`, `overShoulder`), timing tokens
+  on `s_run`, scene outfits (train `{sora: hoodie}`, seaside `{hina: dress}` persisting
+  into nightcity), and `lantern` symbols.
+- **Deviation:** **47.3 s, not the 3-minute target.** Reason: a 1080p full build on this
+  8-vCPU / 3.3 GB RAM laptop costs ~140 s wall for 47.3 s; a 3-minute film (~4× frames)
+  would take ~8–10 minutes per build and was not justified before throughput/worker
+  tuning (Phase 4). The pilot already exercises every new craft feature and every framing
+  at delivery resolution. Kept 3-minute/22-minute targets in roadmap Phase 3,
+  superseded for this pilot only.
+- **Measured (`phase2_craft.json → pilot`):** strict check PASS 46/46 in 0.62 s. Build
+  run 2: wall 140.73 s, engine 140.0 s; stages compile 0, voice 0.85 (cached WAVs; run 1
+  fresh 15.78), audio 23.93, studio 0.05, srt 0, stills 3.49, render 111.34 s; main
+  process peak RSS 1,561,344 KB (caveat: excludes Chrome/ffmpeg children). Render: file
+  sink, 2 workers (568/567 frames), capture 48.72 s = 23.3 fps effective; per-worker avg
+  83.07 / 83.32 ms, p50 82.98 / 83.08, p95 103.64 / 102.01; render-stage throughput
+  10.19 fps incl. encode; end-to-end 8.07 fps. 1920×1080 is 2.25× the pixels of 720p.
+  Artifacts: MP4 34,218,301 B (SHA-256 `74bd808108d9c388…`), master WAV 13,622,502 B
+  (`bc7702b12e64…`), poster PNG 489,883 B (`933cd216…`), poster JPG 86,999 B, SRT 8 cues
+  (399 B), studio bundle 216,777 B, 7 stills, frames dir empty. Audio: −16.1 LUFS I,
+  LRA 4.4, TP −3.1 dBFS, mean dialogue SNR +9.9 dB (8 cues, min 8.2, max 10.9), music
+  levels −23.51…−15.79 dB (spread 7.72 dB), build 23.2 s.
+- **Observed build runs:** run 1 (47.2 s) fresh voice took 15.78 s, wall 157.88 s, and
+  failed strict 45/1 because ffprobe saw 1,132 frames instead of 1,133 (`-shortest` trim,
+  ADR-024); run 2 changed `city_wide` 3.2 → 3.3 s (47.3 s) and passed 46/46. Run 1
+  per-frame numbers are transcribed approximations from the session log (report
+  overwritten by run 2); run 2 numbers come from artifacts.
+- **Alternatives:** build the 3-minute pilot first (rejected: cost/benefit before worker
+  tuning; documented deviation); 720p pilot (rejected: wanted real 1080p cost data);
+  silent pilot (rejected: dialogue + mixed providers + SRT are core to craft).
+- **Consequences:** first code-only 1080p deliverable with mixed neural TTS and all
+  craft features; real throughput data for Phase 3/4 budgeting. Debt: shorter than the
+  planned 3 minutes; 1080p capture ~23 fps on 2 workers (episode-scale timing still
+  unknown, worker scaling/render options Phase 4); pilot's audio/silence scene `voice_db`
+  floor values are not meaningful and not cited.
+- **Evidence:** `projects/paper_lanterns/{creative.mjs,project.mjs,README.md}`;
+  `out/paper_lanterns/` build artifacts/reports; `phase2_craft.json → pilot`;
+  `experiments/exp_phase2_craft.mjs`; commit `5477bdc`.
+
+---
+
+## ADR-024 — Latent `-shortest` last-frame trim edge (documented, not fixed)
+
+- **Date:** 2026-12-23 · **Status:** Accepted (known debt)
+- **Context:** The pilot's first build (47.2 s @ 24 fps) requested 1,133 frames but the
+  muxed MP4 held 1,132; strict delivery failed. The make step uses ffmpeg `-shortest` to
+  end the video with the audio.
+- **Decision / finding:** `ffmpeg -shortest` drops the final video frame when
+  `round(duration × fps) / fps` exceeds the audio duration (the last frame's presentation
+  timestamp lies past the audio end). Conditions and observations:
+  - Failing case: 47.2 s @ 24 fps → `round(47.2 × 24) = 1133` requested, video span
+    47.2083 s > 47.2 s audio (`+0.0083 s`) → 1,132 frames muxed.
+  - Workaround used by pilot: `city_wide` 3.2 → 3.3 s (duration 47.3 s), video span
+    47.2917 s ≤ 47.3 s audio → 1,135/1,135 frames.
+  - Also observed on the Afterglow animatic: 19.8 s @ 12 fps → 238 requested, span
+    19.8333 s > 19.8 s (`+0.0333 s`) → 237 muxed. Animatic preview only.
+  - Afterglow final is unaffected: 475/24 = 19.7917 s ≤ 19.8 s audio → 475/475 frames.
+  Not fixed in core in Phase 2 (smallest complete change kept the pilot green and the
+  issue is documented). Workaround rule for creators: choose scene/shot durations so
+  `round(duration × fps) / fps ≤ duration` (or avoid durations whose round-up exceeds the
+  audio length by a fraction of a frame). A Phase 4 candidate is an explicit frame-count
+  trim/pad in the mux step or omitting `-shortest` when video is the exact length.
+- **Measured:** `phase2_craft.json → pilot.frame_trim_edge` (failing case, workaround,
+  `also_observed_on`) and `animatic.frames_requested / frames_muxed_ffprobe /
+  shortest_trimmed_last_frame`.
+- **Consequences:** one documented, reproducible engine edge; pilot and animatic are
+  visibly affected (animatic loses 1/238 frames). Risk: other durations can silently lose
+  one frame while still passing if strict checks aren't run; `build --strict-check`
+  catches frame-count mismatch on delivery. Keep `-shortest` documentation in pipeline.md.
+- **Alternatives:** fix muxing now (rejected for scope/time: touches render/encode plus
+  revalidation of legacy parity); remove `-shortest` blindly (rejected: could leave video
+  longer than audio on normal builds).
+- **Evidence:** `out/experiments/phase2_craft.json → pilot.frame_trim_edge, animatic`;
+  `out/paper_lanterns/reports/render.json`; `out/afterglow/animatic/animatic_report.json`.
+
+---
+
+## ADR-025 — Afterglow rebuild after Phase 2 changes (new MP4 hash; cached rebuild stable)
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** Phase 2 edited the built-in pack (`lumen/packs/anime/*`), kit, and creative
+  layer; compile fingerprints include `lumen/packs` and `lumen/creative`, so Afterglow's
+  compile/render stages were invalidated by design. Afterglow is a live demo, not a
+  published hash-locked artifact; published legacy `out/` files must stay untouched.
+- **Decision:** rebuild Afterglow once after Phase 2 landed (`node bin/lumen build
+  afterglow --strict-check`) and refresh `out/experiments/creative_layer.json`
+  (`experiments/exp_creative_layer.mjs`) so the tracked Phase 1 evidence matches the
+  current build. Do not add workarounds to freeze old visual output; visual craft
+  improvements are expected to change video bytes.
+- **Measured:** fresh rebuild wall 41.80 s, engine 41.1 s (compile 0, voice 0.98 cached
+  cue WAVs, audio 11.44, studio 0.07, srt 0, stills 2.27, render 26.03 s); main-process
+  peak RSS 675,664 KB; strict 46/46. Render 475 frames @ 24 fps, capture 14.48 s =
+  32.81 fps effective, 2 workers (236/239 frames, avg 55.95/54.99 ms, p50 51.22/50.63,
+  p95 81.34/80.43); file sink. Audio −16.3 LUFS I, LRA 4.2, TP −2.5 dBFS, mean dialogue
+  SNR +8.8 dB; build 10.7 s. Artifacts: MP4 9,520,285 B SHA-256
+  `b96cbec23755c273…` (**changed** from Phase 1 `95ed3f4d…` because the pack changed),
+  master WAV 5,702,502 B `e0527422e1f8…` (**unchanged**), poster PNG 273,144 B
+  `6d15e24f29d6…` (**unchanged**), poster JPG 44,923 B, SRT 4 cues, studio bundle
+  211,430 B, 3 stills (`still_03.08`, `still_09.56`, `still_16.65`). Voice: 4 cues
+  (Kokoro 2, Piper 2), cached cue synth 0.98 s total; cold Phase 1 voice ≈15 s. Cached
+  rebuild: engine 0.3 s / wall 0.91 s (creative_layer rerun: 0.82 s), 7/7 stages cached,
+  strict 46/46, all three hashes unchanged. Refreshed `creative_layer.json` records
+  matrix 1,200/1,200 (10×4×6×5), 175 looks clean, 6/6 symbols, SRT `4 cues`, core tests
+  47/47, doctor optional 6/6.
+- **Alternatives:** freeze pack output via a version pin (rejected: defeats Phase 2
+  craft improvements); avoid rebuilding and cite stale hash (rejected: misleading
+  evidence); keep Phase 1 numbers in docs (rejected: docs record the change).
+- **Consequences:** Afterglow artifact hashes changed once for this phase; the new hashes
+  are authoritative in `creative_layer.json` and `phase2_craft.json`. `exp_creative_layer`
+  hardcoded fresh-build observed numbers were updated to the 41.8 s rebuild; its
+  fresh-build rerun caveat remains (stochastic neural TTS would change hashes).
+- **Evidence:** `out/afterglow/` reports (`build_manifest.json`, `reports/render.json`,
+  `audio/audio_report.json`, `audio/voice_meta.json`); `out/experiments/creative_layer.json`;
+  `out/experiments/phase2_craft.json → afterglow_build`.
+
+---
+
+## ADR-026 — Phase 2 final verification record
+
+- **Date:** 2026-12-23 · **Status:** Accepted
+- **Context:** All Phase 2 code, tests, pilot, evidence and living-doc edits must be
+  re-validated as a whole after final edits.
+- **Record (run after final edits on 2026-12-23):**
+  - Core tests: `node --test tests/*.test.mjs` → **47 tests, 47 pass, 0 fail** (0
+    skipped), wall ≈5.3 s (`phase2_craft.json → core_tests`).
+  - `node tools/test.js --strict` → **PASS — 36 passed, 0 failed, 0 skipped** (legacy).
+  - `node bin/lumen check signal --strict` → **PASS — 46 passed, 0 failed, 0 skipped**.
+  - `node bin/lumen check the_last_light` → **PASS — 41 passed, 0 failed, 3 skipped**
+    (legacy published build has no v2 manifest; expected).
+  - `node bin/lumen check afterglow --strict` → **PASS — 46 passed, 0 failed, 0 skipped**.
+  - `node bin/lumen check paper_lanterns --strict` → **PASS — 46 passed, 0 failed, 0 skipped**.
+  - Published legacy SHA-256 unchanged:
+    `out/the_last_light.mp4` `85c67aa3e98e947442a5facb4016e5d66f9087a6b8d901a0d38225b6c2f4e819`;
+    `out/audio/the_last_light_master.wav` `4f936e285d50117df37eee2d6f3ae916c7fbe9eaccfa01caab55b8627acbdf0f`;
+    `out/audio/premaster.wav` `ea379971f4977a87e1bb75f0b6030c45cbe902cbe7b5fa76f6e832379561966b`;
+    `out/signal/signal.mp4` `0c3e22172d248eb65a7314e01a98a93236e1e9adcc61e23e705f6ab0ab231ab9`;
+    `out/signal/audio/signal_master.wav` `7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5`.
+  - Evidence: `node experiments/exp_phase2_craft.mjs` regenerated
+    `out/experiments/phase2_craft.json` cleanly (~36.7 s wall; 55 KB); legacy guard inside
+    the JSON confirms all published hashes + 5 commands green. `node
+    experiments/exp_creative_layer.mjs` regenerated `out/experiments/creative_layer.json`
+    (1,200 matrix, 47/47 tests, Afterglow hashes refreshed). `experiments/run_all.sh`
+    wired to 15 experiments with `bash -n` clean.
+  - Graph/docs: `node tools/graph.js` regenerated `docs/CODEBASE_GRAPH.md` with
+    `--check` clean; docs/ADRs updated; working tree clean at Phase 2 close (local
+    commits on `main`, no remote).
+- **Consequences / residual risks:** Phase 2 craft layer is verified. Open debt is
+  recorded in `plan.md`, ADR-022 (no neural aligner), ADR-023 (pilot is 47.3 s not
+  3 min), ADR-024 (`-shortest` last-frame trim edge) and `roadmap.md` Phase 3+; no
+  human listening/visual-quality study was performed, and 1080p throughput is measured
+  on one laptop only.
+- **Evidence:** command outputs above; `out/experiments/phase2_craft.json`;
+  `out/experiments/creative_layer.json`; `out/afterglow/` and `out/paper_lanterns/`
+  reports; `docs/CODEBASE_GRAPH.md`.

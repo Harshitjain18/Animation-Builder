@@ -267,3 +267,54 @@ is worth it; keep Studio a viewer/reviewer/exporter unless evidence justifies ed
 
 **Exit criteria:** none (continuous). Standing gates: reference projects green, evidence
 tracked, no undocumented quantitative claims.
+
+---
+
+## Phase 2 completion record (2026-12-23, appended; historical Phase 2 text above unchanged)
+
+**Status: complete (with recorded deviations/debt).** Evidence:
+`out/experiments/phase2_craft.json` (`experiments/exp_phase2_craft.mjs`, experiment 15),
+refreshed `out/experiments/creative_layer.json`, ADRs 016–026 in `report.md`, contracts C7
+in `contract.md`, flow in `pipeline.md` P7, validation in `plan.md`.
+
+**Candidates delivered**
+
+| Candidate (from Phase 2 section above) | Status | Evidence |
+|---|---|---|
+| Timing tokens (`hold`, `anticipation`, `impact`, `smear`, `hitAt`) + action smear | **Done** — pure interpreter + rendered white/black flash + 2 ghosts | ADR-016; `phase2_craft.json → timing_tokens`; 36/36 framing sweep; `tests/timing.test.mjs` |
+| Pose & gesture library (turn/reach/run/walk/point/bow etc.) | **Done** — 8 poses, 6 gestures, 7 expressions | ADR-017; pose×gesture 48/48 clean/det, 46 unique; `tests/acting.test.mjs` |
+| Eye/gaze acting + visemes | **Done** — 6 gazes, 5 eye states, partner gaze, Rhubarb A–H/X mouths | ADR-017; 9 mouth rigs clean/det/unique |
+| Backdrops: classroom, train, shrine, seaside, night city; room light shafts; rain/lightning | **Done** — 10 settings, storm weather, ambience targets | ADR-018; 1,200/1,200 matrix; 18 bolt/27 flash frames across 9 cycles in 30 s scan |
+| Two-character staging + continuity helpers | **Done** — 4 stagings, outfit carry/override snapshots, back rig, role validation | ADR-019; 4/4 stagings, 25/25 back-view rigs |
+| Animatic mode + Fountain importer (+ scope ADR) | **Done** — `lumen animatic`, Fountain subset, `lumen import` | ADR-020; 5 scenes/10 shots from 48-line sample; 6.8 s wall animatic, 2.33× capture speedup |
+| Score structure check + alignment evaluation ADR | **Done** — scene alignment + RMS envelope; aligner evaluated and deferred | ADR-021, ADR-022; 4/4 films aligned, spreads 6.63/5.99/7.77/7.72 dB |
+| 1080p episode pilot (3-min target, 6–8 scenes) | **Partial by design** — 47.3 s, 6 scenes, 14 shots, all framings, 8 cues, 8 SFX, strict 46/46 | ADR-023; `phase2_craft.json → pilot`; throughput 23.3 fps capture / 8.07 fps end-to-end at 1080p |
+| (extra) doctor probes + Afterglow rebuild + evidence refresh | **Done** — doctor optional 6/6; Afterglow MP4 `b96cbec2…`, cached rebuild stable | ADR-025; `creative_layer.json` |
+
+**Deviations / debt carried forward**
+
+- Pilot is **47.3 s**, not 3 minutes (1080p build cost ~140 s wall on the reference laptop;
+  3-minute/22-min production moved to Phase 3 with throughput tuning). ADR-023.
+- **Neural forced aligner deferred**; heuristic timing + Rhubarb mouth alphabet only.
+  ADR-022.
+- **`-shortest` last-frame trim edge** documented, **not fixed** in core; pilot worked
+  around by 3.2→3.3 s, animatic still trims 237/238 frames. ADR-024 → Phase 4 candidate
+  (mux frame-count guard + test).
+- Afterglow MP4 hash changed (`95ed3f4d…` → `b96cbec2…`) by design after pack changes;
+  master/poster hashes and all published legacy hashes unchanged. ADR-025.
+- Still level-1.5 craft (procedural rig/backdrops, additive pose+gesture collisions,
+  fixed 2-ghost smear, simplified back rig, no scripted lightning); no human listening/
+  visual-quality study; 1080p numbers from one laptop with 2 workers; main-process RSS
+  excludes Chrome/ffmpeg.
+
+**Exit criteria check:** each candidate implemented, additive (no core edits beyond checks/
+CLI/fingerprints as contracted), measured with tracked JSON, covered by tests (47/47), and
+legacy verification unchanged (36/36, signal 46/46, the_last_light 41 pass/3 skip, 5
+published hashes). ✓
+
+**Next: Phase 3 — Episode Assembly** (unchanged section above): 3-minute 1080p episode
+pilot with 6–8 scenes → long-form manifest, per-segment build/caching, chapters/SRT/
+credits, episode checks, review sheets; pull forward worker/memory tuning if 1080p
+throughput blocks, and fix ADR-024 mux guard. Phase 4 candidates (rendering backends,
+crash recovery, resvg, optional upscale) remain open. Phase 6 continuous craft loop
+continues after every film.

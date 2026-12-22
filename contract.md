@@ -291,3 +291,112 @@ CLI. Existing scripts unchanged.
   contracts unchanged. Legacy published artifacts and validations unchanged (see `plan.md`).
 - **Contract versions:** kit `1`, anime pack `1.0.0`, Lumen engine `2.0.0` (package version
   unchanged).
+
+---
+
+## C7. Phase 2 craft amendments (2026-12-23, append-only; kit stays v1, pack stays `anime@1.0.0`)
+
+All additions are additive: existing kits/manifests keep their meaning and defaults. Unknown
+new fields are optional.
+
+### C7.1 Creative Kit additions
+- **Enums** (exported from `lumen/creative/kit.js`):
+  - `SETTINGS` = `rooftop | hill | room | street | abstract | classroom | train | shrine | seaside | nightcity`;
+    `SETTING_ALIASES` = `{station→street, field→hill, city→street, interior→room}`;
+    `INTERIOR_SETTINGS` = `room | classroom | train`.
+  - `WEATHERS` = `none | rain | snow | petals | storm`.
+  - `EXPRESSIONS` = `neutral | soft | smile | resolve | sad | surprise | angry`.
+  - `POSES` = `stand | lookUp | turn | reach | run | walk | point | bow`.
+  - `GESTURES` = `none | wave | point | handOnHip | bothArms | handToHeart`.
+  - `GAZES` = `camera | partner | left | right | up | down`.
+  - `EYES` = `auto | half | narrow | wide | closed`.
+  - `STAGING` = `split | faceOff | overShoulder | apart`.
+  - `ROLES` = `lead | support | narrator`; `TIMING_KEYS` = `hold | anticipation | impact | smear | hitAt`.
+- **Cast:** `role` (default `lead`) validated against `ROLES`. `outfit` initial state unchanged.
+- **Scene:** `outfits?: { characterId: outfit }` persists from that scene onward (stateful
+  carry across scenes) and updates the accumulated outfit snapshot; unknown characters or
+  outfits are validation errors. `ambienceTarget?: number` overrides the derived target.
+- **Shot `art` additions** (all normalized into `shot.art`):
+  - `pose`, `gesture`, `gestures`, `gaze`, `gazes`, `eyes`, `eyeStates`, `staging`.
+    `gesture`/`gaze`/`eyes` are scalar defaults; `gestures`/`gazes`/`eyeStates` are maps
+    `{characterId: value}`; `gaze` and `eyes` also accept a map directly. Unknown ids/values
+    aggregate in `CreativeError`. `gaze: 'partner'` resolves to the staged partner side for
+    `two` shots and falls back to `camera` for solo shots.
+  - `staging`: only valid when `framing === 'two'`; default `split`.
+  - `timing?: { hold?, anticipation?, impact?, smear?, hitAt? }` in seconds (rounded to 3
+    decimals). `smear: true` = 0.12 s; `hitAt` defaults to `0.42 * duration`; `hold`,
+    `anticipation`, `impact` non-negative numbers; `smear` boolean or non-negative number;
+    `hitAt` positive; `hold + anticipation < duration`; `hitAt ≥ hold + anticipation`;
+    `hitAt + impact ≤ duration`; `smear ≤ hitAt`. Emitted only when provided.
+  - `outfits`: complete per-shot snapshot `{characterId: outfit}` after applying scene
+    carry-forward and one-shot shot overrides (override does not persist).
+- **Derived audio:** ambience for the 5 new settings + `storm` (`roomTone`, `muffle`,
+  `waves`, `seaStorm`, `wind`, `rain`, `night`); `ambienceTarget` formula: interior −32.0,
+  seaside −29.5, otherwise −30.0; +1.0 rain, +1.6 storm, −1.0 night (rounded 0.1 dB).
+  `audio.voice.alignment` unchanged (`auto`).
+- **kitVersion / output shape:** no new version key; `normalizeCreativeKit` output fields
+  unchanged plus the above.
+
+### C7.2 Anime pack `anime@1.0.0` additions
+- New module `lumen/packs/anime/timing.js` exports `resolveTiming(raw, duration)`,
+  `mapTiming(raw, t, duration, fps)`, `DEFAULT_HIT_FRACTION = 0.42`,
+  `SMEAR_TRUE_SECONDS = 0.12`, `TIMING_KEYS`. `mapTiming` returns
+  `{...tm, active, dur, te, phase, phaseT, phaseP, prog, windup, drive, hit, flash, smearU}`
+  with phases `free | hold | anticipation | action | impact | settle`; pure, deterministic,
+  defensive clamps; `flash` nullable `{frame, color, ...}` (frame 0 white, frame 1 black,
+  alternating); `smearU` nonzero only on `[hitAt − smear, hitAt)`.
+- `characterRig` supports `back: true` (back view, no face), `gaze`, `eyes`, `pose`,
+  `gesture`, `gestures`, `gaze(s)`, `eyeStates`, `flip` (gaze/direction compensated),
+  and Rhubarb mouths.
+- `speechAt(ctx, speaker)`: adds Rhubarb shape output. Legacy shapes map
+  `A→D, E→B, O→E, U→F, F→G, M→A`; when `dialogue[].visemeSet === 'rhubarb'`, valid
+  Rhubarb shapes `A B C D E F G H X` pass through; unknown/missing shape → `C`; no active
+  dialogue → `{talking:false, shape:null}`. `words[].vis` schema unchanged (`[[shape,
+  start, end], ...]`).
+- `shots.js`: timing phases drive camera/shot progress; contact frame white flash, next
+  black flash with radial lines; smear window draws 2 ghost rigs; `two` framing honors
+  `staging`; back-view rigs for over-shoulder.
+- `backdrops.js`: 10 settings, `storm` weather (deterministic lightning with 3.1 s cycle
+  window; flash `<0.34 s`, bolt `<0.22 s`; hash-gated per cycle) in exterior shots.
+
+### C7.3 Fountain helper contract (`lumen/creative/fountain.js`)
+- `parseFountain(text)` returns a raw kit object `{slug, title, logline?, cast, scenes,
+  warnings?}` (plus `fountain` metadata); deterministic; pure ESM.
+- Supported: title page (`Title`/`Slug`, `Logline`, ignored known metadata with warning),
+  `INT./EXT. LOCATION - TIME [- WEATHER]`, action paragraphs, character cues (uppercase or
+  `@Forced`, extensions/parentheticals stripped) + dialogue, ignored notes `[[...]]`,
+  boneyard `/*...*/`, sections `#`, synopses `=`, page breaks, transitions, centered text.
+  One establishing `wide` shot per scene (opening action as caption) + one `medium`/`close`
+  shot per dialogue line sized `estimateSpeech(text) + 1.6 s`.
+- Errors: `FountainError` with line-numbered `problems[]` and message `Fountain import has
+  N problem(s):` for invalid slug, empty cue, unknown location, missing title, no scene
+  headings, non-string input. Warnings: ignored title fields (e.g. `Director:`), preamble.
+- `scaffoldFromKit(destDir, kit)` writes `creative.mjs` (warnings stripped), `project.mjs`,
+  `README.md`; refuses existing directory, invalid slug and non-object kit.
+
+### C7.4 CLI / doctor / checks / build
+- **CLI:** `lumen import <file.fountain>` (writes `projects/<slug>/`, prints warnings and
+  next commands); `lumen animatic <slug> [--out FILE] [--fps N] [--scale S] [--quality N]
+  [--crf N] [--preset P] [--workers N] [--no-mux] [--no-subs]` (defaults: 12 fps, scale
+  0.5, quality 80, CRF 30, `veryfast`, streaming sink, 2 workers, muxed, subs burned,
+  report `<outDir>/animatic/animatic_report.json`). Existing commands/flags unchanged.
+- **Doctor:** required checks unchanged (5). Optional checks add
+  `ffmpeg rubberband filter (optional)` and `chrome headless launch (optional)`
+  (`--headless --dump-dom about:blank` probe); optional total 6.
+- **Checks additions (audio section):** `audio report scenes align with timeline scenes`
+  (same count/ids, start/end within 0.05 s) and `score dynamics follow the scenes (RMS
+  envelope)` (all finite, loudest > −50 dB, spread ≥ 0.5 dB when all scene levels present;
+  no levels → not applicable; partial → finite). Delivery check count rises to 46 in strict
+  builds with all artifacts.
+- **Scaffold template:** comments in `lumen/creative/scaffold/` corrected to the real
+  gesture/acting enum names (no generated-file contract change).
+- **Build:** fingerprints unchanged (compile tree already includes `lumen/packs` and
+  `lumen/creative`, so pack/kit edits invalidate compile → downstream stages). `-shortest`
+  muxing behavior unchanged; see ADR-024 for the documented last-frame trim edge.
+
+### C7.5 C6 amendment log entry
+- **2026-12-23 — Phase 2 craft amendments (C7)** added: timing tokens, acting/gaze/eyes
+  and Rhubarb visemes, 5 new settings + aliases + storm + ambience targets, two-shot
+  staging + costume continuity snapshots + role validation, Fountain subset +
+  `scaffoldFromKit`, `lumen import` / `lumen animatic`, doctor optional probes, score
+  structure checks. Kit stays `1`; pack stays `anime@1.0.0`; legacy contracts untouched.
