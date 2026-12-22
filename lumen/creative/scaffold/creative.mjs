@@ -44,7 +44,8 @@ export default {
   // Framings: wide | medium | close | two | insert | action
   // Expressions: neutral | soft | smile | resolve | sad | surprise | angry | eyes: auto | half | narrow | wide | closed
   // Poses: stand | lookUp | turn | reach | run | walk | point | bow
-  // Gestures: wave | handOnHip | handOnChest | fist | headDrop | reachOut · Gaze: camera | left | right | up | down | partner
+  // Gestures: none | wave | point | handOnHip | bothArms | handToHeart
+  // Gaze: camera | partner | left | right | up | down · Eyes: auto | half | narrow | wide | closed
   // Staging (framing 'two'): split | faceOff | overShoulder | apart · Outfits: sailor | coat | hoodie | dress | shirt
   // Symbols: snow | petal | letter | star | bird | lantern
   // Optional continuity: scene/shot `outfits: { hina: 'hoodie' }` (scene persists, shot overrides one shot).
