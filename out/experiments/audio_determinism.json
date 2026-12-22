@@ -1,0 +1,447 @@
+{
+ "generatedBy": "experiments/exp_audio_determinism.py",
+ "note": "Three rebuilds: A = fresh without stem cache (float64 stems), B = from cache (cache_*.npy stored as float32), C = from cache again. Voices + raw stems are byte-identical everywhere. The cached path reloads float32-quantised stems, which shifts mix/duck/master WAVs by +/-1 LSB at 24-bit vs the fresh path; B and C are byte-identical. Not a cross-version guarantee.",
+ "rebuild_seconds": {
+  "voices": 11.8,
+  "fresh_no_cache": 53.0,
+  "cached_1": 12.9,
+  "cached_2": 13.2
+ },
+ "fresh_vs_cached": {
+  "identical_files": 22,
+  "compared_files": 30,
+  "wavs_identical": 18,
+  "wavs_total": 25,
+  "non_identical_wavs": [
+   "premaster.wav",
+   "stems/ambience_ducked.wav",
+   "stems/music_ducked.wav",
+   "stems/music_raw_bus.wav",
+   "stems/sfx_ducked.wav",
+   "stems/voice.wav",
+   "the_last_light_master.wav"
+  ],
+  "non_identical_json": [
+   "audio_report.json",
+   "premaster.wav",
+   "stems/ambience_ducked.wav",
+   "stems/music_ducked.wav",
+   "stems/music_raw_bus.wav",
+   "stems/sfx_ducked.wav",
+   "stems/voice.wav",
+   "the_last_light_master.wav"
+  ],
+  "json_differences_timing_only": {
+   "audio_report.json": true
+  },
+  "sample_level_diffs": {
+   "the_last_light_master.wav": {
+    "samples_total": 7536000,
+    "samples_differing": 178920,
+    "fraction_differing": 0.02374,
+    "max_abs_lsb": 1,
+    "rms_lsb": 0.1541,
+    "lsb_histogram_nonzero": {
+     "1": 178920
+    }
+   },
+   "premaster.wav": {
+    "samples_total": 7536000,
+    "samples_differing": 202030,
+    "fraction_differing": 0.02681,
+    "max_abs_lsb": 1,
+    "rms_lsb": 0.1637,
+    "lsb_histogram_nonzero": {
+     "1": 202030
+    }
+   },
+   "stems/voice.wav": {
+    "samples_total": 7536000,
+    "samples_differing": 266,
+    "fraction_differing": 4e-05,
+    "max_abs_lsb": 1,
+    "rms_lsb": 0.0059,
+    "lsb_histogram_nonzero": {
+     "1": 266
+    }
+   }
+  }
+ },
+ "cached_1_vs_cached_2": {
+  "identical_files": 29,
+  "compared_files": 30,
+  "non_identical_json": [
+   "audio_report.json"
+  ]
+ },
+ "initial_vs_fresh_voices": {
+  "identical_voice_wavs": 14,
+  "total_voice_wavs": 14
+ },
+ "master_sha256_fresh": "885fde0b57921f7c92e8f017b4f4033e50a18bce465f9ab63a8a300e270e2e74",
+ "master_sha256_cached": "4f936e285d50117df37eee2d6f3ae916c7fbe9eaccfa01caab55b8627acbdf0f",
+ "rows_fresh_vs_cached": [
+  {
+   "file": "audio_report.json",
+   "identical": false,
+   "sha256_a": "910536d7550cdc78",
+   "sha256_b": "5efd257d079cac9b"
+  },
+  {
+   "file": "loudness_curve.json",
+   "identical": true,
+   "sha256_a": "09a04ee349c458e7",
+   "sha256_b": "09a04ee349c458e7"
+  },
+  {
+   "file": "premaster.wav",
+   "identical": false,
+   "sha256_a": "034529fe006c6c39",
+   "sha256_b": "ea379971f4977a87"
+  },
+  {
+   "file": "sfx_schedule.json",
+   "identical": true,
+   "sha256_a": "9bd106b6653a35ee",
+   "sha256_b": "9bd106b6653a35ee"
+  },
+  {
+   "file": "stems/ambience_ducked.wav",
+   "identical": false,
+   "sha256_a": "696e3b9154dd85e7",
+   "sha256_b": "ca1b06fbc1ebf2ae"
+  },
+  {
+   "file": "stems/ambience_raw.wav",
+   "identical": true,
+   "sha256_a": "e5a339320ea4c7ba",
+   "sha256_b": "e5a339320ea4c7ba"
+  },
+  {
+   "file": "stems/music_ducked.wav",
+   "identical": false,
+   "sha256_a": "f4521b71ef0dac16",
+   "sha256_b": "5c42821d7f021b5a"
+  },
+  {
+   "file": "stems/music_raw.wav",
+   "identical": true,
+   "sha256_a": "1567a3f03c2831bd",
+   "sha256_b": "1567a3f03c2831bd"
+  },
+  {
+   "file": "stems/music_raw_bus.wav",
+   "identical": false,
+   "sha256_a": "e7d84d11c043e70a",
+   "sha256_b": "6e0ebc8773cb0966"
+  },
+  {
+   "file": "stems/sfx_ducked.wav",
+   "identical": false,
+   "sha256_a": "299a9281229bf80d",
+   "sha256_b": "250185449687b576"
+  },
+  {
+   "file": "stems/sfx_raw.wav",
+   "identical": true,
+   "sha256_a": "37b711d1c2d8a893",
+   "sha256_b": "37b711d1c2d8a893"
+  },
+  {
+   "file": "stems/voice.wav",
+   "identical": false,
+   "sha256_a": "73e3890640c1028b",
+   "sha256_b": "78922fc2213f3c4c"
+  },
+  {
+   "file": "stems/voice_raw.wav",
+   "identical": true,
+   "sha256_a": "ecc5092ccd86a8ea",
+   "sha256_b": "ecc5092ccd86a8ea"
+  },
+  {
+   "file": "the_last_light_master.wav",
+   "identical": false,
+   "sha256_a": "885fde0b57921f7c",
+   "sha256_b": "4f936e285d50117d"
+  },
+  {
+   "file": "voice/c01.wav",
+   "identical": true,
+   "sha256_a": "e358a0c30c7b73ac",
+   "sha256_b": "e358a0c30c7b73ac"
+  },
+  {
+   "file": "voice/c02.wav",
+   "identical": true,
+   "sha256_a": "cf932a980cf201b3",
+   "sha256_b": "cf932a980cf201b3"
+  },
+  {
+   "file": "voice/c03.wav",
+   "identical": true,
+   "sha256_a": "d02f12af3e2ee577",
+   "sha256_b": "d02f12af3e2ee577"
+  },
+  {
+   "file": "voice/c04.wav",
+   "identical": true,
+   "sha256_a": "8fe74886276ee2d9",
+   "sha256_b": "8fe74886276ee2d9"
+  },
+  {
+   "file": "voice/c05.wav",
+   "identical": true,
+   "sha256_a": "eb3d63c4940e21af",
+   "sha256_b": "eb3d63c4940e21af"
+  },
+  {
+   "file": "voice/c06.wav",
+   "identical": true,
+   "sha256_a": "befd728541935020",
+   "sha256_b": "befd728541935020"
+  },
+  {
+   "file": "voice/c07.wav",
+   "identical": true,
+   "sha256_a": "79417a66529c5023",
+   "sha256_b": "79417a66529c5023"
+  },
+  {
+   "file": "voice/c08.wav",
+   "identical": true,
+   "sha256_a": "458c40888aca58d7",
+   "sha256_b": "458c40888aca58d7"
+  },
+  {
+   "file": "voice/c09.wav",
+   "identical": true,
+   "sha256_a": "b0206119d4aeb187",
+   "sha256_b": "b0206119d4aeb187"
+  },
+  {
+   "file": "voice/c10.wav",
+   "identical": true,
+   "sha256_a": "9947037ec992d468",
+   "sha256_b": "9947037ec992d468"
+  },
+  {
+   "file": "voice/c11.wav",
+   "identical": true,
+   "sha256_a": "044a1ced5c6fca75",
+   "sha256_b": "044a1ced5c6fca75"
+  },
+  {
+   "file": "voice/c12.wav",
+   "identical": true,
+   "sha256_a": "4fc9f2ff1e64d00d",
+   "sha256_b": "4fc9f2ff1e64d00d"
+  },
+  {
+   "file": "voice/c13.wav",
+   "identical": true,
+   "sha256_a": "fb988784d280d10b",
+   "sha256_b": "fb988784d280d10b"
+  },
+  {
+   "file": "voice/c14.wav",
+   "identical": true,
+   "sha256_a": "1af02d611a1b3146",
+   "sha256_b": "1af02d611a1b3146"
+  },
+  {
+   "file": "voice_manifest.json",
+   "identical": true,
+   "sha256_a": "2ac4b16029a1225e",
+   "sha256_b": "2ac4b16029a1225e"
+  },
+  {
+   "file": "waveform.json",
+   "identical": true,
+   "sha256_a": "1d47aed7854c9749",
+   "sha256_b": "1d47aed7854c9749"
+  }
+ ],
+ "rows_cached_1_vs_cached_2": [
+  {
+   "file": "audio_report.json",
+   "identical": false,
+   "sha256_a": "5efd257d079cac9b",
+   "sha256_b": "bac7243912496f39"
+  },
+  {
+   "file": "loudness_curve.json",
+   "identical": true,
+   "sha256_a": "09a04ee349c458e7",
+   "sha256_b": "09a04ee349c458e7"
+  },
+  {
+   "file": "premaster.wav",
+   "identical": true,
+   "sha256_a": "ea379971f4977a87",
+   "sha256_b": "ea379971f4977a87"
+  },
+  {
+   "file": "sfx_schedule.json",
+   "identical": true,
+   "sha256_a": "9bd106b6653a35ee",
+   "sha256_b": "9bd106b6653a35ee"
+  },
+  {
+   "file": "stems/ambience_ducked.wav",
+   "identical": true,
+   "sha256_a": "ca1b06fbc1ebf2ae",
+   "sha256_b": "ca1b06fbc1ebf2ae"
+  },
+  {
+   "file": "stems/ambience_raw.wav",
+   "identical": true,
+   "sha256_a": "e5a339320ea4c7ba",
+   "sha256_b": "e5a339320ea4c7ba"
+  },
+  {
+   "file": "stems/music_ducked.wav",
+   "identical": true,
+   "sha256_a": "5c42821d7f021b5a",
+   "sha256_b": "5c42821d7f021b5a"
+  },
+  {
+   "file": "stems/music_raw.wav",
+   "identical": true,
+   "sha256_a": "1567a3f03c2831bd",
+   "sha256_b": "1567a3f03c2831bd"
+  },
+  {
+   "file": "stems/music_raw_bus.wav",
+   "identical": true,
+   "sha256_a": "6e0ebc8773cb0966",
+   "sha256_b": "6e0ebc8773cb0966"
+  },
+  {
+   "file": "stems/sfx_ducked.wav",
+   "identical": true,
+   "sha256_a": "250185449687b576",
+   "sha256_b": "250185449687b576"
+  },
+  {
+   "file": "stems/sfx_raw.wav",
+   "identical": true,
+   "sha256_a": "37b711d1c2d8a893",
+   "sha256_b": "37b711d1c2d8a893"
+  },
+  {
+   "file": "stems/voice.wav",
+   "identical": true,
+   "sha256_a": "78922fc2213f3c4c",
+   "sha256_b": "78922fc2213f3c4c"
+  },
+  {
+   "file": "stems/voice_raw.wav",
+   "identical": true,
+   "sha256_a": "ecc5092ccd86a8ea",
+   "sha256_b": "ecc5092ccd86a8ea"
+  },
+  {
+   "file": "the_last_light_master.wav",
+   "identical": true,
+   "sha256_a": "4f936e285d50117d",
+   "sha256_b": "4f936e285d50117d"
+  },
+  {
+   "file": "voice/c01.wav",
+   "identical": true,
+   "sha256_a": "e358a0c30c7b73ac",
+   "sha256_b": "e358a0c30c7b73ac"
+  },
+  {
+   "file": "voice/c02.wav",
+   "identical": true,
+   "sha256_a": "cf932a980cf201b3",
+   "sha256_b": "cf932a980cf201b3"
+  },
+  {
+   "file": "voice/c03.wav",
+   "identical": true,
+   "sha256_a": "d02f12af3e2ee577",
+   "sha256_b": "d02f12af3e2ee577"
+  },
+  {
+   "file": "voice/c04.wav",
+   "identical": true,
+   "sha256_a": "8fe74886276ee2d9",
+   "sha256_b": "8fe74886276ee2d9"
+  },
+  {
+   "file": "voice/c05.wav",
+   "identical": true,
+   "sha256_a": "eb3d63c4940e21af",
+   "sha256_b": "eb3d63c4940e21af"
+  },
+  {
+   "file": "voice/c06.wav",
+   "identical": true,
+   "sha256_a": "befd728541935020",
+   "sha256_b": "befd728541935020"
+  },
+  {
+   "file": "voice/c07.wav",
+   "identical": true,
+   "sha256_a": "79417a66529c5023",
+   "sha256_b": "79417a66529c5023"
+  },
+  {
+   "file": "voice/c08.wav",
+   "identical": true,
+   "sha256_a": "458c40888aca58d7",
+   "sha256_b": "458c40888aca58d7"
+  },
+  {
+   "file": "voice/c09.wav",
+   "identical": true,
+   "sha256_a": "b0206119d4aeb187",
+   "sha256_b": "b0206119d4aeb187"
+  },
+  {
+   "file": "voice/c10.wav",
+   "identical": true,
+   "sha256_a": "9947037ec992d468",
+   "sha256_b": "9947037ec992d468"
+  },
+  {
+   "file": "voice/c11.wav",
+   "identical": true,
+   "sha256_a": "044a1ced5c6fca75",
+   "sha256_b": "044a1ced5c6fca75"
+  },
+  {
+   "file": "voice/c12.wav",
+   "identical": true,
+   "sha256_a": "4fc9f2ff1e64d00d",
+   "sha256_b": "4fc9f2ff1e64d00d"
+  },
+  {
+   "file": "voice/c13.wav",
+   "identical": true,
+   "sha256_a": "fb988784d280d10b",
+   "sha256_b": "fb988784d280d10b"
+  },
+  {
+   "file": "voice/c14.wav",
+   "identical": true,
+   "sha256_a": "1af02d611a1b3146",
+   "sha256_b": "1af02d611a1b3146"
+  },
+  {
+   "file": "voice_manifest.json",
+   "identical": true,
+   "sha256_a": "2ac4b16029a1225e",
+   "sha256_b": "2ac4b16029a1225e"
+  },
+  {
+   "file": "waveform.json",
+   "identical": true,
+   "sha256_a": "1d47aed7854c9749",
+   "sha256_b": "1d47aed7854c9749"
+  }
+ ]
+}

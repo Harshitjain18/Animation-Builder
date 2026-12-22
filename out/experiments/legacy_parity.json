@@ -1,0 +1,227 @@
+{
+ "generatedBy": "experiments/exp_legacy_parity.py",
+ "timestamp": "2026-12-22T19:32:07Z",
+ "note": "v2 CLI builds the_last_light into a scratch tree (all stages except render), then rebuilds with everything cached. Published out/ is untouched. Master/premaster bytes differ from the published legacy cached-stem build by +/-1 LSB on 2.4-2.7 % of samples (v1 float32 cache vs v2 float64 fresh stems); metrics and all other artifacts match as recorded.",
+ "project": "the_last_light",
+ "published_tree": "out",
+ "fresh_build_seconds": 98.92,
+ "fresh_build_log_tail": [
+  "",
+  "[build] \u25b8 stills",
+  "  poster @ 77s -> out/experiments/_legacy_parity_tree/poster.png",
+  "  11 stills -> out/experiments/_legacy_parity_tree/stills/",
+  "[build] \u2713 stills in 15.74s",
+  "",
+  "[build] the_last_light complete in 98.1s",
+  "       0s  compile",
+  "   14.85s  voice",
+  "   66.64s  audio",
+  "    0.26s  studio",
+  "       0s  srt",
+  "   15.74s  stills",
+  "[build] outputs: /home/harshit/Documents/Try/out/experiments/_legacy_parity_tree"
+ ],
+ "stages_fresh": {
+  "compile": {
+   "seconds": 0,
+   "fingerprint": "efb5fe6109dd9a88",
+   "outputs": 1
+  },
+  "voice": {
+   "seconds": 14.85,
+   "fingerprint": "a1300491a16af075",
+   "outputs": 16
+  },
+  "audio": {
+   "seconds": 66.64,
+   "fingerprint": "2043feb48c8fc8c1",
+   "outputs": 5
+  },
+  "studio": {
+   "seconds": 0.26,
+   "fingerprint": "f22d3e50b6c66b0c",
+   "outputs": 2
+  },
+  "srt": {
+   "seconds": 0,
+   "fingerprint": "664e9f9f155d9e26",
+   "outputs": 1
+  },
+  "stills": {
+   "seconds": 15.74,
+   "fingerprint": "6e75be938b90f2a6",
+   "outputs": 13
+  }
+ },
+ "cached_build_seconds": 1.08,
+ "cached_build_log_tail": [
+  "[build] \u2713 stills cached (13 outputs)",
+  "",
+  "[build] the_last_light complete in 0.3s",
+  "  cached  compile",
+  "  cached  voice",
+  "  cached  audio",
+  "  cached  studio",
+  "  cached  srt",
+  "  cached  stills",
+  "[build] outputs: /home/harshit/Documents/Try/out/experiments/_legacy_parity_tree"
+ ],
+ "stages_cached": {
+  "compile": {
+   "seconds": 0,
+   "fingerprint": "efb5fe6109dd9a88"
+  },
+  "voice": {
+   "seconds": 14.85,
+   "fingerprint": "a1300491a16af075"
+  },
+  "audio": {
+   "seconds": 66.64,
+   "fingerprint": "2043feb48c8fc8c1"
+  },
+  "studio": {
+   "seconds": 0.26,
+   "fingerprint": "f22d3e50b6c66b0c"
+  },
+  "srt": {
+   "seconds": 0,
+   "fingerprint": "664e9f9f155d9e26"
+  },
+  "stills": {
+   "seconds": 15.74,
+   "fingerprint": "6e75be938b90f2a6"
+  }
+ },
+ "cached_rebuild_byte_identical": true,
+ "cached_rebuild_checked_files": [
+  "audio/audio_report.json",
+  "audio/the_last_light_master.wav",
+  "audio/voice_manifest.json",
+  "poster.jpg",
+  "poster.png",
+  "the_last_light.srt",
+  "timeline.base.json"
+ ],
+ "timeline": {
+  "raw_equal": false,
+  "differences": {
+   "meta": {
+    "keys_only_in_scratch": [
+     "logline",
+     "title"
+    ],
+    "keys_only_in_published": [],
+    "common_keys_equal": true
+   }
+  },
+  "semantic_equal_ignoring_meta_title_logline": true
+ },
+ "voice": {
+  "wavs_identical": 14,
+  "wavs_total": 14,
+  "manifest": {
+   "published_generatedBy": "flite via ffmpeg + per-character DSP (src/audio/build_voice.py)",
+   "scratch_generatedBy": "lumen/audio/voice.py (provider registry + chains)",
+   "top_level_keys_equal_except_generatedBy": true,
+   "cues_equal": true,
+   "cast_equal": true,
+   "differing_top_level_keys": [
+    "generatedBy"
+   ]
+  }
+ },
+ "delivery": {
+  "files_byte_identical": {
+   "the_last_light.srt": true,
+   "poster.png": true,
+   "poster.jpg": true
+  },
+  "stills_identical": 11,
+  "stills_total": 11,
+  "srt_sha256": "8dfe6021ab122b71784be897fd611726ac4c18597cd0887e8001092319278a29"
+ },
+ "audio": {
+  "files": {
+   "waveform.json": {
+    "raw_equal": true,
+    "semantic_equal_ignoring_timing": true
+   },
+   "loudness_curve.json": {
+    "raw_equal": true,
+    "semantic_equal_ignoring_timing": true
+   },
+   "sfx_schedule.json": {
+    "raw_equal": false,
+    "semantic_equal_ignoring_timing": true
+   },
+   "audio_report.json": {
+    "differing_top_level_keys": [
+     "build_seconds",
+     "generatedBy",
+     "sfx_events"
+    ],
+    "published_generatedBy": "src/audio/build_audio.py",
+    "scratch_generatedBy": "lumen/audio/build.py",
+    "semantic_equal_ignoring_timing_and_generatedBy": true,
+    "published_build_seconds": 10.3,
+    "scratch_build_seconds": 65.0,
+    "published_metrics": {
+     "final_ebur128": {
+      "I": -15.9,
+      "LRA": 6.3,
+      "TP": -1.5
+     },
+     "mean_dialogue_snr_db": 9.2,
+     "premix_peak": 0.94
+    },
+    "scratch_metrics": {
+     "final_ebur128": {
+      "I": -15.9,
+      "LRA": 6.3,
+      "TP": -1.5
+     },
+     "mean_dialogue_snr_db": 9.2,
+     "premix_peak": 0.94
+    }
+   }
+  },
+  "masters": {
+   "the_last_light_master.wav": {
+    "published_sha256": "4f936e285d50117df37eee2d6f3ae916c7fbe9eaccfa01caab55b8627acbdf0f",
+    "scratch_sha256": "885fde0b57921f7c92e8f017b4f4033e50a18bce465f9ab63a8a300e270e2e74",
+    "identical": false,
+    "sample_diff": {
+     "samples_total": 7536000,
+     "samples_differing": 178920,
+     "fraction_differing": 0.02374,
+     "max_abs_lsb": 1,
+     "lsb_histogram_nonzero": {
+      "1": 178920
+     }
+    }
+   },
+   "premaster.wav": {
+    "published_sha256": "ea379971f4977a87e1bb75f0b6030c45cbe902cbe7b5fa76f6e832379561966b",
+    "scratch_sha256": "034529fe006c6c393c2382651f0ab1605f0c1724afd6b91cb8fff4b0fa7e8fce",
+    "identical": false,
+    "sample_diff": {
+     "samples_total": 7536000,
+     "samples_differing": 202030,
+     "fraction_differing": 0.02681,
+     "max_abs_lsb": 1,
+     "lsb_histogram_nonzero": {
+      "1": 202030
+     }
+    }
+   }
+  },
+  "stems_byte_identical": 0,
+  "stems_total": 9
+ },
+ "video_untouched": {
+  "path": "out/the_last_light.mp4",
+  "sha256": "85c67aa3e98e947442a5facb4016e5d66f9087a6b8d901a0d38225b6c2f4e819",
+  "bytes": 85144265,
+  "note": "render stage was skipped; published MP4 was not rewritten"
+ }
+}

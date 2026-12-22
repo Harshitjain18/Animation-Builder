@@ -1,0 +1,29 @@
+{
+  "name": "lumen-film",
+  "version": "2.0.0",
+  "description": "Lumen \u2014 a general code-only SVG animated film system (engine, audio pipeline, studio, CLI) with reference projects",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lumen": "node bin/lumen",
+    "projects": "node bin/lumen projects",
+    "build": "node bin/lumen build the_last_light",
+    "build:signal": "node bin/lumen build signal",
+    "check": "node bin/lumen check the_last_light",
+    "check:signal": "node bin/lumen check signal",
+    "compile": "node tools/compile.js",
+    "voice": "node bin/lumen voice the_last_light",
+    "audio": "node bin/lumen audio the_last_light",
+    "still": "node tools/still.js",
+    "studio": "node tools/serve.js",
+    "serve": "node bin/lumen serve the_last_light",
+    "test": "node tools/test.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  },
+  "bin": {
+    "lumen": "bin/lumen"
+  }
+}

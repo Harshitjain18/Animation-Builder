@@ -1,0 +1,502 @@
+{
+ "generatedBy": "experiments/exp_audio_determinism_v2.py",
+ "timestamp": "2026-12-22T19:28:49Z",
+ "note": "Lumen v2 soundtrack builder on Signal (30.5 s). Voices copied from out/signal/audio (built by the v2 voice stage); A = fresh stems, no stem cache; B = --use-cache; C = --use-cache again. Stem caches are float64 .npy files. JSON equality ignores timing fields (build_seconds, gen_s, timestamp). Inputs and voice stems are byte-identical across runs by construction.",
+ "project": "signal",
+ "timeline": "/home/harshit/Documents/Try/out/signal/timeline.base.json",
+ "run_dir": "/home/harshit/Documents/Try/out/experiments/_audio_v2_runs",
+ "timings_seconds": {
+  "fresh_no_cache": 34.96,
+  "cached_1": 34.21,
+  "cached_2": 33.64
+ },
+ "log_tail": {
+  "A": [
+   "[audio]   carrier   voice  -20.8  music  -22.5  amb  -34.7  sfx  -30.0",
+   "[audio]   field     voice  -20.5  music  -20.4  amb  -28.9  sfx  -27.0",
+   "[audio]   dawn      voice  -20.3  music  -21.1  amb  -30.5  sfx  -21.9",
+   "[audio]   mean dialogue SNR: +8.6 dB"
+  ],
+  "B": [
+   "[audio]   carrier   voice  -20.8  music  -22.5  amb  -34.7  sfx  -30.0",
+   "[audio]   field     voice  -20.5  music  -20.4  amb  -28.9  sfx  -27.0",
+   "[audio]   dawn      voice  -20.3  music  -21.1  amb  -30.5  sfx  -21.9",
+   "[audio]   mean dialogue SNR: +8.6 dB"
+  ],
+  "C": [
+   "[audio]   carrier   voice  -20.8  music  -22.5  amb  -34.7  sfx  -30.0",
+   "[audio]   field     voice  -20.5  music  -20.4  amb  -28.9  sfx  -27.0",
+   "[audio]   dawn      voice  -20.3  music  -21.1  amb  -30.5  sfx  -21.9",
+   "[audio]   mean dialogue SNR: +8.6 dB"
+  ]
+ },
+ "fresh_vs_cached": {
+  "identical_files": 24,
+  "compared_files": 26,
+  "wavs_identical": 14,
+  "wavs_total": 14,
+  "npy_identical": 5,
+  "npy_total": 5,
+  "non_identical_files": [
+   "audio_report.json",
+   "sfx_schedule.json"
+  ],
+  "non_identical_json_semantically_equal": {
+   "audio_report.json": true,
+   "sfx_schedule.json": true
+  },
+  "compared": null
+ },
+ "cached_1_vs_cached_2": {
+  "identical_files": 24,
+  "compared_files": 26,
+  "wavs_identical": 14,
+  "wavs_total": 14,
+  "npy_identical": 5,
+  "npy_total": 5,
+  "non_identical_files": [
+   "audio_report.json",
+   "sfx_schedule.json"
+  ],
+  "non_identical_json_semantically_equal": {
+   "audio_report.json": true,
+   "sfx_schedule.json": true
+  },
+  "compared": null
+ },
+ "sample_level_diffs": {
+  "premaster.wav": {
+   "info": {
+    "channels": 2,
+    "sample_width_bytes": 3,
+    "sample_rate": 48000,
+    "frames": 2928000
+   },
+   "fresh_vs_cached": {
+    "samples_total": 2928000,
+    "samples_differing": 0,
+    "fraction_differing": 0.0,
+    "max_abs_lsb": 0,
+    "rms_lsb": 0.0,
+    "lsb_histogram_nonzero": {}
+   },
+   "cached_1_vs_cached_2": {
+    "samples_total": 2928000,
+    "samples_differing": 0,
+    "fraction_differing": 0.0,
+    "max_abs_lsb": 0,
+    "rms_lsb": 0.0,
+    "lsb_histogram_nonzero": {}
+   }
+  },
+  "signal_master.wav": {
+   "info": {
+    "channels": 2,
+    "sample_width_bytes": 3,
+    "sample_rate": 48000,
+    "frames": 2928000
+   },
+   "fresh_vs_cached": {
+    "samples_total": 2928000,
+    "samples_differing": 0,
+    "fraction_differing": 0.0,
+    "max_abs_lsb": 0,
+    "rms_lsb": 0.0,
+    "lsb_histogram_nonzero": {}
+   },
+   "cached_1_vs_cached_2": {
+    "samples_total": 2928000,
+    "samples_differing": 0,
+    "fraction_differing": 0.0,
+    "max_abs_lsb": 0,
+    "rms_lsb": 0.0,
+    "lsb_histogram_nonzero": {}
+   }
+  },
+  "stems/voice.wav": {
+   "info": {
+    "channels": 2,
+    "sample_width_bytes": 2,
+    "sample_rate": 48000,
+    "frames": 2928000
+   },
+   "fresh_vs_cached": {
+    "samples_total": 2928000,
+    "samples_differing": 0,
+    "fraction_differing": 0.0,
+    "max_abs_lsb": 0,
+    "rms_lsb": 0.0,
+    "lsb_histogram_nonzero": {}
+   },
+   "cached_1_vs_cached_2": {
+    "samples_total": 2928000,
+    "samples_differing": 0,
+    "fraction_differing": 0.0,
+    "max_abs_lsb": 0,
+    "rms_lsb": 0.0,
+    "lsb_histogram_nonzero": {}
+   }
+  }
+ },
+ "stem_cache_dtypes": {
+  "cache_ambience.npy": {
+   "dtype": "float64",
+   "shape": [
+    2,
+    1464000
+   ]
+  },
+  "cache_music.npy": {
+   "dtype": "float64",
+   "shape": [
+    2,
+    1464000
+   ]
+  },
+  "cache_sfx.npy": {
+   "dtype": "float64",
+   "shape": [
+    2,
+    1464000
+   ]
+  },
+  "cache_sfx_impacts.npy": {
+   "dtype": "float64",
+   "shape": [
+    2,
+    1464000
+   ]
+  },
+  "cache_voice.npy": {
+   "dtype": "float64",
+   "shape": [
+    2,
+    1464000
+   ]
+  }
+ },
+ "master_sha256_fresh": "7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5",
+ "master_sha256_cached": "7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5",
+ "published_master_sha256": "7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5",
+ "fresh_matches_published_master": true,
+ "rows_fresh_vs_cached": [
+  {
+   "file": "audio_report.json",
+   "identical_bytes": false,
+   "sha256_a": "3dc25239738b62f2",
+   "sha256_b": "7d3263caf5ee2905",
+   "json_semantically_equal_ignoring_timing": true
+  },
+  {
+   "file": "loudness_curve.json",
+   "identical_bytes": true,
+   "sha256_a": "af8520401ea15e3f",
+   "sha256_b": "af8520401ea15e3f"
+  },
+  {
+   "file": "premaster.wav",
+   "identical_bytes": true,
+   "sha256_a": "c01e2f106dc6108c",
+   "sha256_b": "c01e2f106dc6108c"
+  },
+  {
+   "file": "sfx_schedule.json",
+   "identical_bytes": false,
+   "sha256_a": "7e9d81dfb07d65cb",
+   "sha256_b": "73f150652030240d",
+   "json_semantically_equal_ignoring_timing": true
+  },
+  {
+   "file": "signal_master.wav",
+   "identical_bytes": true,
+   "sha256_a": "7ebc27c5910433f1",
+   "sha256_b": "7ebc27c5910433f1"
+  },
+  {
+   "file": "stems/ambience_ducked.wav",
+   "identical_bytes": true,
+   "sha256_a": "70eff11d23c29515",
+   "sha256_b": "70eff11d23c29515"
+  },
+  {
+   "file": "stems/cache_ambience.npy",
+   "identical_bytes": true,
+   "sha256_a": "509688d3907de75d",
+   "sha256_b": "509688d3907de75d"
+  },
+  {
+   "file": "stems/cache_music.npy",
+   "identical_bytes": true,
+   "sha256_a": "7212836d1b5f5a5d",
+   "sha256_b": "7212836d1b5f5a5d"
+  },
+  {
+   "file": "stems/cache_sfx.npy",
+   "identical_bytes": true,
+   "sha256_a": "36b6944b78689bc4",
+   "sha256_b": "36b6944b78689bc4"
+  },
+  {
+   "file": "stems/cache_sfx_impacts.npy",
+   "identical_bytes": true,
+   "sha256_a": "d13051efe8f89e1c",
+   "sha256_b": "d13051efe8f89e1c"
+  },
+  {
+   "file": "stems/cache_voice.npy",
+   "identical_bytes": true,
+   "sha256_a": "b5554448a5caa225",
+   "sha256_b": "b5554448a5caa225"
+  },
+  {
+   "file": "stems/music_ducked.wav",
+   "identical_bytes": true,
+   "sha256_a": "4058567cd0711af5",
+   "sha256_b": "4058567cd0711af5"
+  },
+  {
+   "file": "stems/music_raw_bus.wav",
+   "identical_bytes": true,
+   "sha256_a": "65d2a984412e025f",
+   "sha256_b": "65d2a984412e025f"
+  },
+  {
+   "file": "stems/sfx_ducked.wav",
+   "identical_bytes": true,
+   "sha256_a": "4341d78006a7185e",
+   "sha256_b": "4341d78006a7185e"
+  },
+  {
+   "file": "stems/voice.wav",
+   "identical_bytes": true,
+   "sha256_a": "5526435cca8f4007",
+   "sha256_b": "5526435cca8f4007"
+  },
+  {
+   "file": "voice/c01.wav",
+   "identical_bytes": true,
+   "sha256_a": "968cf265f5b6e9f4",
+   "sha256_b": "968cf265f5b6e9f4"
+  },
+  {
+   "file": "voice/c02.wav",
+   "identical_bytes": true,
+   "sha256_a": "ebf75509f9028109",
+   "sha256_b": "ebf75509f9028109"
+  },
+  {
+   "file": "voice/c03.wav",
+   "identical_bytes": true,
+   "sha256_a": "965a3795730c248a",
+   "sha256_b": "965a3795730c248a"
+  },
+  {
+   "file": "voice/c04.wav",
+   "identical_bytes": true,
+   "sha256_a": "4e94545e2463cbae",
+   "sha256_b": "4e94545e2463cbae"
+  },
+  {
+   "file": "voice/c05.wav",
+   "identical_bytes": true,
+   "sha256_a": "0eabba66d1662ef1",
+   "sha256_b": "0eabba66d1662ef1"
+  },
+  {
+   "file": "voice/c06.wav",
+   "identical_bytes": true,
+   "sha256_a": "1b45a2b448e78c0b",
+   "sha256_b": "1b45a2b448e78c0b"
+  },
+  {
+   "file": "voice/c07.wav",
+   "identical_bytes": true,
+   "sha256_a": "c92b356b28b0dd6d",
+   "sha256_b": "c92b356b28b0dd6d"
+  },
+  {
+   "file": "voice_cache.json",
+   "identical_bytes": true,
+   "sha256_a": "9883b3860ab8d5a6",
+   "sha256_b": "9883b3860ab8d5a6"
+  },
+  {
+   "file": "voice_manifest.json",
+   "identical_bytes": true,
+   "sha256_a": "272cb5472150d6bf",
+   "sha256_b": "272cb5472150d6bf"
+  },
+  {
+   "file": "voice_meta.json",
+   "identical_bytes": true,
+   "sha256_a": "19d0b7045c347e9b",
+   "sha256_b": "19d0b7045c347e9b"
+  },
+  {
+   "file": "waveform.json",
+   "identical_bytes": true,
+   "sha256_a": "6694eb0b666d56fc",
+   "sha256_b": "6694eb0b666d56fc"
+  }
+ ],
+ "rows_cached_1_vs_cached_2": [
+  {
+   "file": "audio_report.json",
+   "identical_bytes": false,
+   "sha256_a": "7d3263caf5ee2905",
+   "sha256_b": "406b7f287d9ed19e",
+   "json_semantically_equal_ignoring_timing": true
+  },
+  {
+   "file": "loudness_curve.json",
+   "identical_bytes": true,
+   "sha256_a": "af8520401ea15e3f",
+   "sha256_b": "af8520401ea15e3f"
+  },
+  {
+   "file": "premaster.wav",
+   "identical_bytes": true,
+   "sha256_a": "c01e2f106dc6108c",
+   "sha256_b": "c01e2f106dc6108c"
+  },
+  {
+   "file": "sfx_schedule.json",
+   "identical_bytes": false,
+   "sha256_a": "73f150652030240d",
+   "sha256_b": "a690dd426b595c18",
+   "json_semantically_equal_ignoring_timing": true
+  },
+  {
+   "file": "signal_master.wav",
+   "identical_bytes": true,
+   "sha256_a": "7ebc27c5910433f1",
+   "sha256_b": "7ebc27c5910433f1"
+  },
+  {
+   "file": "stems/ambience_ducked.wav",
+   "identical_bytes": true,
+   "sha256_a": "70eff11d23c29515",
+   "sha256_b": "70eff11d23c29515"
+  },
+  {
+   "file": "stems/cache_ambience.npy",
+   "identical_bytes": true,
+   "sha256_a": "509688d3907de75d",
+   "sha256_b": "509688d3907de75d"
+  },
+  {
+   "file": "stems/cache_music.npy",
+   "identical_bytes": true,
+   "sha256_a": "7212836d1b5f5a5d",
+   "sha256_b": "7212836d1b5f5a5d"
+  },
+  {
+   "file": "stems/cache_sfx.npy",
+   "identical_bytes": true,
+   "sha256_a": "36b6944b78689bc4",
+   "sha256_b": "36b6944b78689bc4"
+  },
+  {
+   "file": "stems/cache_sfx_impacts.npy",
+   "identical_bytes": true,
+   "sha256_a": "d13051efe8f89e1c",
+   "sha256_b": "d13051efe8f89e1c"
+  },
+  {
+   "file": "stems/cache_voice.npy",
+   "identical_bytes": true,
+   "sha256_a": "b5554448a5caa225",
+   "sha256_b": "b5554448a5caa225"
+  },
+  {
+   "file": "stems/music_ducked.wav",
+   "identical_bytes": true,
+   "sha256_a": "4058567cd0711af5",
+   "sha256_b": "4058567cd0711af5"
+  },
+  {
+   "file": "stems/music_raw_bus.wav",
+   "identical_bytes": true,
+   "sha256_a": "65d2a984412e025f",
+   "sha256_b": "65d2a984412e025f"
+  },
+  {
+   "file": "stems/sfx_ducked.wav",
+   "identical_bytes": true,
+   "sha256_a": "4341d78006a7185e",
+   "sha256_b": "4341d78006a7185e"
+  },
+  {
+   "file": "stems/voice.wav",
+   "identical_bytes": true,
+   "sha256_a": "5526435cca8f4007",
+   "sha256_b": "5526435cca8f4007"
+  },
+  {
+   "file": "voice/c01.wav",
+   "identical_bytes": true,
+   "sha256_a": "968cf265f5b6e9f4",
+   "sha256_b": "968cf265f5b6e9f4"
+  },
+  {
+   "file": "voice/c02.wav",
+   "identical_bytes": true,
+   "sha256_a": "ebf75509f9028109",
+   "sha256_b": "ebf75509f9028109"
+  },
+  {
+   "file": "voice/c03.wav",
+   "identical_bytes": true,
+   "sha256_a": "965a3795730c248a",
+   "sha256_b": "965a3795730c248a"
+  },
+  {
+   "file": "voice/c04.wav",
+   "identical_bytes": true,
+   "sha256_a": "4e94545e2463cbae",
+   "sha256_b": "4e94545e2463cbae"
+  },
+  {
+   "file": "voice/c05.wav",
+   "identical_bytes": true,
+   "sha256_a": "0eabba66d1662ef1",
+   "sha256_b": "0eabba66d1662ef1"
+  },
+  {
+   "file": "voice/c06.wav",
+   "identical_bytes": true,
+   "sha256_a": "1b45a2b448e78c0b",
+   "sha256_b": "1b45a2b448e78c0b"
+  },
+  {
+   "file": "voice/c07.wav",
+   "identical_bytes": true,
+   "sha256_a": "c92b356b28b0dd6d",
+   "sha256_b": "c92b356b28b0dd6d"
+  },
+  {
+   "file": "voice_cache.json",
+   "identical_bytes": true,
+   "sha256_a": "9883b3860ab8d5a6",
+   "sha256_b": "9883b3860ab8d5a6"
+  },
+  {
+   "file": "voice_manifest.json",
+   "identical_bytes": true,
+   "sha256_a": "272cb5472150d6bf",
+   "sha256_b": "272cb5472150d6bf"
+  },
+  {
+   "file": "voice_meta.json",
+   "identical_bytes": true,
+   "sha256_a": "19d0b7045c347e9b",
+   "sha256_b": "19d0b7045c347e9b"
+  },
+  {
+   "file": "waveform.json",
+   "identical_bytes": true,
+   "sha256_a": "6694eb0b666d56fc",
+   "sha256_b": "6694eb0b666d56fc"
+  }
+ ]
+}

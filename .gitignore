@@ -1,0 +1,15 @@
+# Large local runtimes, model weights, caches and scratch/output trees.
+.tools/
+.scratch/
+node_modules/
+dist/
+out/*
+!out/experiments/
+out/experiments/*
+!out/experiments/*.json
+
+# Generated bundles and bytecode.
+studio/studio.bundle.js
+__pycache__/
+*.pyc
+.DS_Store

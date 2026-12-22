@@ -1,0 +1,411 @@
+{
+ "generatedBy": "experiments/exp_render_bench.mjs",
+ "timestamp": "2026-12-21T20:07:58.629Z",
+ "environment": {
+  "chrome": "158.0.8127.107",
+  "viewport": "1920x1080 @1x",
+  "headless": true,
+  "capture": "CDP Page.captureScreenshot",
+  "source": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+ },
+ "per_shot": [
+  {
+   "name": "stormWide",
+   "t": 3,
+   "n": 5,
+   "gen_ms": 10.9,
+   "dom_raf_ms": 11.9,
+   "capture_ms": 135.4,
+   "total_ms_median": 158.7,
+   "total_ms_mean": 160.4,
+   "jpeg_kb": 211.8,
+   "svg_kb": 139.2
+  },
+  {
+   "name": "lampRoomTalk",
+   "t": 13,
+   "n": 5,
+   "gen_ms": 10.4,
+   "dom_raf_ms": 12.8,
+   "capture_ms": 206.2,
+   "total_ms_median": 231.2,
+   "total_ms_mean": 246.2,
+   "jpeg_kb": 322.8,
+   "svg_kb": 151
+  },
+  {
+   "name": "lampRoomLuma",
+   "t": 24.5,
+   "n": 5,
+   "gen_ms": 10.1,
+   "dom_raf_ms": 13.9,
+   "capture_ms": 270.8,
+   "total_ms_median": 310.4,
+   "total_ms_mean": 290.3,
+   "jpeg_kb": 338.7,
+   "svg_kb": 155.4
+  },
+  {
+   "name": "galleryAction",
+   "t": 36.5,
+   "n": 5,
+   "gen_ms": 11.3,
+   "dom_raf_ms": 13.6,
+   "capture_ms": 191.7,
+   "total_ms_median": 222,
+   "total_ms_mean": 223,
+   "jpeg_kb": 266.9,
+   "svg_kb": 168.7
+  },
+  {
+   "name": "skyReveal",
+   "t": 45,
+   "n": 5,
+   "gen_ms": 18.3,
+   "dom_raf_ms": 17.1,
+   "capture_ms": 568.1,
+   "total_ms_median": 600.6,
+   "total_ms_mean": 597.2,
+   "jpeg_kb": 222.4,
+   "svg_kb": 186.9
+  },
+  {
+   "name": "whaleEncounter",
+   "t": 56,
+   "n": 5,
+   "gen_ms": 12.2,
+   "dom_raf_ms": 13.6,
+   "capture_ms": 211,
+   "total_ms_median": 237.5,
+   "total_ms_mean": 248.7,
+   "jpeg_kb": 292.7,
+   "svg_kb": 178.5
+  },
+  {
+   "name": "dawnFinale",
+   "t": 70,
+   "n": 5,
+   "gen_ms": 10.7,
+   "dom_raf_ms": 11.7,
+   "capture_ms": 304.1,
+   "total_ms_median": 326.2,
+   "total_ms_mean": 345.5,
+   "jpeg_kb": 296.4,
+   "svg_kb": 161
+  },
+  {
+   "name": "dawnFinale/endcard",
+   "t": 77,
+   "n": 5,
+   "gen_ms": 13.3,
+   "dom_raf_ms": 14.2,
+   "capture_ms": 232.2,
+   "total_ms_median": 259.9,
+   "total_ms_mean": 274.8,
+   "jpeg_kb": 251.2,
+   "svg_kb": 147.1
+  }
+ ],
+ "formats": [
+  {
+   "format": "jpeg_q95",
+   "mean_total_ms": 354.8,
+   "mean_capture_ms": 326.1,
+   "mean_kb": 283.9,
+   "per_time": [
+    {
+     "t": 13,
+     "ms": 238.5,
+     "capture_ms": 214.5,
+     "kb": 323
+    },
+    {
+     "t": 45,
+     "ms": 604.1,
+     "capture_ms": 574.2,
+     "kb": 224.5
+    },
+    {
+     "t": 56,
+     "ms": 255.1,
+     "capture_ms": 218.2,
+     "kb": 291.5
+    },
+    {
+     "t": 70,
+     "ms": 321.6,
+     "capture_ms": 297.3,
+     "kb": 296.4
+    }
+   ]
+  },
+  {
+   "format": "jpeg_q80",
+   "mean_total_ms": 379.8,
+   "mean_capture_ms": 353.9,
+   "mean_kb": 129.9,
+   "per_time": [
+    {
+     "t": 13,
+     "ms": 291.4,
+     "capture_ms": 269.5,
+     "kb": 157.3
+    },
+    {
+     "t": 45,
+     "ms": 635.7,
+     "capture_ms": 601.8,
+     "kb": 94.4
+    },
+    {
+     "t": 56,
+     "ms": 272.3,
+     "capture_ms": 245.9,
+     "kb": 133.7
+    },
+    {
+     "t": 70,
+     "ms": 319.8,
+     "capture_ms": 298.4,
+     "kb": 134
+    }
+   ]
+  },
+  {
+   "format": "jpeg_q60",
+   "mean_total_ms": 375.7,
+   "mean_capture_ms": 349.3,
+   "mean_kb": 87.6,
+   "per_time": [
+    {
+     "t": 13,
+     "ms": 301.9,
+     "capture_ms": 280.1,
+     "kb": 107.5
+    },
+    {
+     "t": 45,
+     "ms": 640.6,
+     "capture_ms": 609.7,
+     "kb": 62.9
+    },
+    {
+     "t": 56,
+     "ms": 247.5,
+     "capture_ms": 219.6,
+     "kb": 91.2
+    },
+    {
+     "t": 70,
+     "ms": 312.7,
+     "capture_ms": 287.9,
+     "kb": 88.6
+    }
+   ]
+  },
+  {
+   "format": "png_speed",
+   "mean_total_ms": 444.5,
+   "mean_capture_ms": 418.5,
+   "mean_kb": 1614,
+   "per_time": [
+    {
+     "t": 13,
+     "ms": 357.2,
+     "capture_ms": 334.9,
+     "kb": 1433.3
+    },
+    {
+     "t": 45,
+     "ms": 695.1,
+     "capture_ms": 668.1,
+     "kb": 1549.2
+    },
+    {
+     "t": 56,
+     "ms": 342.7,
+     "capture_ms": 311.4,
+     "kb": 1705.4
+    },
+    {
+     "t": 70,
+     "ms": 383,
+     "capture_ms": 359.4,
+     "kb": 1768.2
+    }
+   ]
+  },
+  {
+   "format": "png_default",
+   "mean_total_ms": 711.6,
+   "mean_capture_ms": 685.8,
+   "mean_kb": 1027.6,
+   "per_time": [
+    {
+     "t": 13,
+     "ms": 528.8,
+     "capture_ms": 504.4,
+     "kb": 911.3
+    },
+    {
+     "t": 45,
+     "ms": 1005.6,
+     "capture_ms": 979.8,
+     "kb": 968.3
+    },
+    {
+     "t": 56,
+     "ms": 614,
+     "capture_ms": 582.3,
+     "kb": 1094.1
+    },
+    {
+     "t": 70,
+     "ms": 698.1,
+     "capture_ms": 676.5,
+     "kb": 1136.5
+    }
+   ]
+  }
+ ],
+ "ablation": [
+  {
+   "name": "skyReveal",
+   "t": 45,
+   "variants": {
+    "full": {
+     "capture_ms": 609,
+     "jpeg_kb": 224.5,
+     "svg_kb": 187,
+     "filter_refs": 87,
+     "blend_uses": 5,
+     "delta_pct_vs_full": 0
+    },
+    "no_filters": {
+     "capture_ms": 531,
+     "jpeg_kb": 230.2,
+     "svg_kb": 184.8,
+     "filter_refs": 0,
+     "blend_uses": 5,
+     "delta_pct_vs_full": -12.8
+    },
+    "no_blends": {
+     "capture_ms": 438.3,
+     "jpeg_kb": 231,
+     "svg_kb": 186.8,
+     "filter_refs": 87,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -28
+    },
+    "no_fx": {
+     "capture_ms": 288.6,
+     "jpeg_kb": 237,
+     "svg_kb": 184.7,
+     "filter_refs": 0,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -52.6
+    },
+    "flat": {
+     "capture_ms": 37,
+     "jpeg_kb": 12.7,
+     "svg_kb": 0.1,
+     "filter_refs": 0,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -93.9
+    }
+   }
+  },
+  {
+   "name": "whaleEncounter",
+   "t": 56,
+   "variants": {
+    "full": {
+     "capture_ms": 261.2,
+     "jpeg_kb": 295,
+     "svg_kb": 178.5,
+     "filter_refs": 125,
+     "blend_uses": 4,
+     "delta_pct_vs_full": 0
+    },
+    "no_filters": {
+     "capture_ms": 190.7,
+     "jpeg_kb": 302.1,
+     "svg_kb": 175.3,
+     "filter_refs": 0,
+     "blend_uses": 4,
+     "delta_pct_vs_full": -27
+    },
+    "no_blends": {
+     "capture_ms": 220.2,
+     "jpeg_kb": 295,
+     "svg_kb": 178.4,
+     "filter_refs": 125,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -15.7
+    },
+    "no_fx": {
+     "capture_ms": 153.4,
+     "jpeg_kb": 302.2,
+     "svg_kb": 175.2,
+     "filter_refs": 0,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -41.3
+    },
+    "flat": {
+     "capture_ms": 31.8,
+     "jpeg_kb": 12.7,
+     "svg_kb": 0.1,
+     "filter_refs": 0,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -87.8
+    }
+   }
+  },
+  {
+   "name": "dawnFinale",
+   "t": 70,
+   "variants": {
+    "full": {
+     "capture_ms": 371.3,
+     "jpeg_kb": 298.8,
+     "svg_kb": 160.9,
+     "filter_refs": 85,
+     "blend_uses": 7,
+     "delta_pct_vs_full": 0
+    },
+    "no_filters": {
+     "capture_ms": 288.6,
+     "jpeg_kb": 297.1,
+     "svg_kb": 158.8,
+     "filter_refs": 0,
+     "blend_uses": 7,
+     "delta_pct_vs_full": -22.3
+    },
+    "no_blends": {
+     "capture_ms": 180.5,
+     "jpeg_kb": 301.9,
+     "svg_kb": 160.7,
+     "filter_refs": 85,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -51.4
+    },
+    "no_fx": {
+     "capture_ms": 174.6,
+     "jpeg_kb": 301.2,
+     "svg_kb": 158.5,
+     "filter_refs": 0,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -53
+    },
+    "flat": {
+     "capture_ms": 33.4,
+     "jpeg_kb": 12.7,
+     "svg_kb": 0.1,
+     "filter_refs": 0,
+     "blend_uses": 0,
+     "delta_pct_vs_full": -91
+    }
+   }
+  }
+ ]
+}

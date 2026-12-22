@@ -1,0 +1,2535 @@
+{
+ "generatedBy": "experiments/exp_voice_bakeoff.py",
+ "timestamp": "2026-12-23T00:46:37",
+ "note": "All numbers are measured on this machine. WER is computed after normalising case, punctuation, apostrophes and converting digits to number words. Raw takes are 48 kHz mono 16-bit PCM converted by the pipeline provider. Peak RSS is the max RSS reported by GNU time for the fresh synthesis subprocess tree (includes model load each take).",
+ "host": {
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+  "cpu_count": 8,
+  "mem_total_gb": 3.3
+ },
+ "tts_text": "On the edge of the world, where storms never sleep, one lighthouse kept watch.",
+ "reference_words": 14,
+ "raw_voices": {
+  "flite-awb": {
+   "provider": "flite",
+   "voice": "awb",
+   "label": "Flite awb (Scottish male)",
+   "spec": {
+    "provider": "flite",
+    "voice": "awb"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/flite-awb_a.wav",
+     "sha256": "65434ea40f9b36d7a91b8c256c4925fdbda998ca5551d458b42f676be45e03f2",
+     "bytes": 474798,
+     "wall_seconds": 1.258,
+     "sync_seconds_provider": 0.213,
+     "peak_rss_mb": 98.2,
+     "duration_s": 4.945,
+     "active_s": 4.642,
+     "peak_dbfs": -4.45,
+     "rms_dbfs": -20.84,
+     "crest_db": 16.38,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 398.2,
+     "median_f0_hz": 124.5,
+     "f0_iqr_hz": 19.2,
+     "voiced_frame_fraction": 0.72,
+     "leading_silence_s": 0.231,
+     "trailing_silence_s": 0.072,
+     "words": 14,
+     "words_per_min": 181.0,
+     "sample_rate_hz": 48000,
+     "rtf": 0.254
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/flite-awb_b.wav",
+     "sha256": "65434ea40f9b36d7a91b8c256c4925fdbda998ca5551d458b42f676be45e03f2",
+     "bytes": 474798,
+     "wall_seconds": 1.2,
+     "sync_seconds_provider": 0.2,
+     "peak_rss_mb": 98.5,
+     "duration_s": 4.945,
+     "active_s": 4.642,
+     "peak_dbfs": -4.45,
+     "rms_dbfs": -20.84,
+     "crest_db": 16.38,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 398.2,
+     "median_f0_hz": 124.5,
+     "f0_iqr_hz": 19.2,
+     "voiced_frame_fraction": 0.72,
+     "leading_silence_s": 0.231,
+     "trailing_silence_s": 0.072,
+     "words": 14,
+     "words_per_min": 181.0,
+     "sample_rate_hz": 48000,
+     "rtf": 0.243
+    }
+   ],
+   "determinism": {
+    "byte_identical": true,
+    "sha256_a": "65434ea40f9b36d7a91b8c256c4925fdbda998ca5551d458b42f676be45e03f2",
+    "sha256_b": "65434ea40f9b36d7a91b8c256c4925fdbda998ca5551d458b42f676be45e03f2",
+    "duration_a_s": 4.945,
+    "duration_b_s": 4.945,
+    "duration_delta_ms": 0.0,
+    "samples_identical": true,
+    "max_abs_diff": 0.0,
+    "differing_sample_fraction": 0.0
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse can't watch",
+    "wer": 0.0714,
+    "substitutions": 1,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [
+     {
+      "op": "sub",
+      "ref": "kept",
+      "hyp": "cant"
+     }
+    ],
+    "avg_logprob": -0.3401,
+    "transcribe_seconds": 1.583
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse can't watch",
+    "wer": 0.0714,
+    "substitutions": 1,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [
+     {
+      "op": "sub",
+      "ref": "kept",
+      "hyp": "cant"
+     }
+    ],
+    "avg_logprob": -0.3401,
+    "transcribe_seconds": 1.564
+   },
+   "asr_wer_a": 0.0714,
+   "asr_wer_b": 0.0714
+  },
+  "flite-rms": {
+   "provider": "flite",
+   "voice": "rms",
+   "label": "Flite rms (US male, calm)",
+   "spec": {
+    "provider": "flite",
+    "voice": "rms"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/flite-rms_a.wav",
+     "sha256": "e10157f0dc0013e0b8406760f813af9d2af9d15b3f3e70a67b50e01b1b10c6f7",
+     "bytes": 500238,
+     "wall_seconds": 1.207,
+     "sync_seconds_provider": 0.222,
+     "peak_rss_mb": 98.3,
+     "duration_s": 5.21,
+     "active_s": 4.835,
+     "peak_dbfs": -6.45,
+     "rms_dbfs": -21.5,
+     "crest_db": 15.06,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 537.5,
+     "median_f0_hz": 104.0,
+     "f0_iqr_hz": 14.4,
+     "voiced_frame_fraction": 0.705,
+     "leading_silence_s": 0.172,
+     "trailing_silence_s": 0.203,
+     "words": 14,
+     "words_per_min": 173.7,
+     "sample_rate_hz": 48000,
+     "rtf": 0.232
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/flite-rms_b.wav",
+     "sha256": "e10157f0dc0013e0b8406760f813af9d2af9d15b3f3e70a67b50e01b1b10c6f7",
+     "bytes": 500238,
+     "wall_seconds": 1.246,
+     "sync_seconds_provider": 0.208,
+     "peak_rss_mb": 98.2,
+     "duration_s": 5.21,
+     "active_s": 4.835,
+     "peak_dbfs": -6.45,
+     "rms_dbfs": -21.5,
+     "crest_db": 15.06,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 537.5,
+     "median_f0_hz": 104.0,
+     "f0_iqr_hz": 14.4,
+     "voiced_frame_fraction": 0.705,
+     "leading_silence_s": 0.172,
+     "trailing_silence_s": 0.203,
+     "words": 14,
+     "words_per_min": 173.7,
+     "sample_rate_hz": 48000,
+     "rtf": 0.239
+    }
+   ],
+   "determinism": {
+    "byte_identical": true,
+    "sha256_a": "e10157f0dc0013e0b8406760f813af9d2af9d15b3f3e70a67b50e01b1b10c6f7",
+    "sha256_b": "e10157f0dc0013e0b8406760f813af9d2af9d15b3f3e70a67b50e01b1b10c6f7",
+    "duration_a_s": 5.21,
+    "duration_b_s": 5.21,
+    "duration_delta_ms": 0.0,
+    "samples_identical": true,
+    "max_abs_diff": 0.0,
+    "differing_sample_fraction": 0.0
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2971,
+    "transcribe_seconds": 1.686
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2971,
+    "transcribe_seconds": 1.708
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  },
+  "flite-slt": {
+   "provider": "flite",
+   "voice": "slt",
+   "label": "Flite slt (US female, clear)",
+   "spec": {
+    "provider": "flite",
+    "voice": "slt"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/flite-slt_a.wav",
+     "sha256": "2f605af307feef850bb3be0721f284f663be3acab3f022403f5c02118db3f7d4",
+     "bytes": 454638,
+     "wall_seconds": 1.267,
+     "sync_seconds_provider": 0.196,
+     "peak_rss_mb": 98.4,
+     "duration_s": 4.735,
+     "active_s": 4.373,
+     "peak_dbfs": -4.27,
+     "rms_dbfs": -16.24,
+     "crest_db": 11.97,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 290.5,
+     "median_f0_hz": 166.2,
+     "f0_iqr_hz": 10.3,
+     "voiced_frame_fraction": 0.842,
+     "leading_silence_s": 0.202,
+     "trailing_silence_s": 0.16,
+     "words": 14,
+     "words_per_min": 192.1,
+     "sample_rate_hz": 48000,
+     "rtf": 0.268
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/flite-slt_b.wav",
+     "sha256": "2f605af307feef850bb3be0721f284f663be3acab3f022403f5c02118db3f7d4",
+     "bytes": 454638,
+     "wall_seconds": 1.237,
+     "sync_seconds_provider": 0.212,
+     "peak_rss_mb": 98.3,
+     "duration_s": 4.735,
+     "active_s": 4.373,
+     "peak_dbfs": -4.27,
+     "rms_dbfs": -16.24,
+     "crest_db": 11.97,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 290.5,
+     "median_f0_hz": 166.2,
+     "f0_iqr_hz": 10.3,
+     "voiced_frame_fraction": 0.842,
+     "leading_silence_s": 0.202,
+     "trailing_silence_s": 0.16,
+     "words": 14,
+     "words_per_min": 192.1,
+     "sample_rate_hz": 48000,
+     "rtf": 0.261
+    }
+   ],
+   "determinism": {
+    "byte_identical": true,
+    "sha256_a": "2f605af307feef850bb3be0721f284f663be3acab3f022403f5c02118db3f7d4",
+    "sha256_b": "2f605af307feef850bb3be0721f284f663be3acab3f022403f5c02118db3f7d4",
+    "duration_a_s": 4.735,
+    "duration_b_s": 4.735,
+    "duration_delta_ms": 0.0,
+    "samples_identical": true,
+    "max_abs_diff": 0.0,
+    "differing_sample_fraction": 0.0
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world, where storms never sleep one light house get watched.",
+    "wer": 0.2857,
+    "substitutions": 3,
+    "deletions": 0,
+    "insertions": 1,
+    "errors": [
+     {
+      "op": "ins",
+      "hyp": "light"
+     },
+     {
+      "op": "sub",
+      "ref": "lighthouse",
+      "hyp": "house"
+     },
+     {
+      "op": "sub",
+      "ref": "kept",
+      "hyp": "get"
+     },
+     {
+      "op": "sub",
+      "ref": "watch",
+      "hyp": "watched"
+     }
+    ],
+    "avg_logprob": -0.422,
+    "transcribe_seconds": 1.637
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world, where storms never sleep one light house get watched.",
+    "wer": 0.2857,
+    "substitutions": 3,
+    "deletions": 0,
+    "insertions": 1,
+    "errors": [
+     {
+      "op": "ins",
+      "hyp": "light"
+     },
+     {
+      "op": "sub",
+      "ref": "lighthouse",
+      "hyp": "house"
+     },
+     {
+      "op": "sub",
+      "ref": "kept",
+      "hyp": "get"
+     },
+     {
+      "op": "sub",
+      "ref": "watch",
+      "hyp": "watched"
+     }
+    ],
+    "avg_logprob": -0.422,
+    "transcribe_seconds": 1.803
+   },
+   "asr_wer_a": 0.2857,
+   "asr_wer_b": 0.2857
+  },
+  "flite-kal": {
+   "provider": "flite",
+   "voice": "kal",
+   "label": "Flite kal (US male, robotic)",
+   "spec": {
+    "provider": "flite",
+    "voice": "kal"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/flite-kal_a.wav",
+     "sha256": "10565f6b0ff74530d64b64c142b9c64d7ce8b5731a0f57f077c4e9d6d7ac6d70",
+     "bytes": 477054,
+     "wall_seconds": 1.079,
+     "sync_seconds_provider": 0.088,
+     "peak_rss_mb": 98.4,
+     "duration_s": 4.968,
+     "active_s": 4.631,
+     "peak_dbfs": -2.05,
+     "rms_dbfs": -19.92,
+     "crest_db": 17.87,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 583.6,
+     "median_f0_hz": 95.0,
+     "f0_iqr_hz": 12.3,
+     "voiced_frame_fraction": 0.539,
+     "leading_silence_s": 0.213,
+     "trailing_silence_s": 0.125,
+     "words": 14,
+     "words_per_min": 181.4,
+     "sample_rate_hz": 48000,
+     "rtf": 0.217
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/flite-kal_b.wav",
+     "sha256": "10565f6b0ff74530d64b64c142b9c64d7ce8b5731a0f57f077c4e9d6d7ac6d70",
+     "bytes": 477054,
+     "wall_seconds": 1.155,
+     "sync_seconds_provider": 0.084,
+     "peak_rss_mb": 98.3,
+     "duration_s": 4.968,
+     "active_s": 4.631,
+     "peak_dbfs": -2.05,
+     "rms_dbfs": -19.92,
+     "crest_db": 17.87,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 583.6,
+     "median_f0_hz": 95.0,
+     "f0_iqr_hz": 12.3,
+     "voiced_frame_fraction": 0.539,
+     "leading_silence_s": 0.213,
+     "trailing_silence_s": 0.125,
+     "words": 14,
+     "words_per_min": 181.4,
+     "sample_rate_hz": 48000,
+     "rtf": 0.232
+    }
+   ],
+   "determinism": {
+    "byte_identical": true,
+    "sha256_a": "10565f6b0ff74530d64b64c142b9c64d7ce8b5731a0f57f077c4e9d6d7ac6d70",
+    "sha256_b": "10565f6b0ff74530d64b64c142b9c64d7ce8b5731a0f57f077c4e9d6d7ac6d70",
+    "duration_a_s": 4.968,
+    "duration_b_s": 4.968,
+    "duration_delta_ms": 0.0,
+    "samples_identical": true,
+    "max_abs_diff": 0.0,
+    "differing_sample_fraction": 0.0
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world, where storms never sleep, one light house kept wash.",
+    "wer": 0.2143,
+    "substitutions": 2,
+    "deletions": 0,
+    "insertions": 1,
+    "errors": [
+     {
+      "op": "ins",
+      "hyp": "light"
+     },
+     {
+      "op": "sub",
+      "ref": "lighthouse",
+      "hyp": "house"
+     },
+     {
+      "op": "sub",
+      "ref": "watch",
+      "hyp": "wash"
+     }
+    ],
+    "avg_logprob": -0.2739,
+    "transcribe_seconds": 1.611
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world, where storms never sleep, one light house kept wash.",
+    "wer": 0.2143,
+    "substitutions": 2,
+    "deletions": 0,
+    "insertions": 1,
+    "errors": [
+     {
+      "op": "ins",
+      "hyp": "light"
+     },
+     {
+      "op": "sub",
+      "ref": "lighthouse",
+      "hyp": "house"
+     },
+     {
+      "op": "sub",
+      "ref": "watch",
+      "hyp": "wash"
+     }
+    ],
+    "avg_logprob": -0.2739,
+    "transcribe_seconds": 1.679
+   },
+   "asr_wer_a": 0.2143,
+   "asr_wer_b": 0.2143
+  },
+  "flite-kal16": {
+   "provider": "flite",
+   "voice": "kal16",
+   "label": "Flite kal16 (16 kHz)",
+   "spec": {
+    "provider": "flite",
+    "voice": "kal16"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/flite-kal16_a.wav",
+     "sha256": "63fd569324a01d854d47121cfd6dea4337598837346662982ea038cadb7ab8a2",
+     "bytes": 468318,
+     "wall_seconds": 1.141,
+     "sync_seconds_provider": 0.083,
+     "peak_rss_mb": 98.6,
+     "duration_s": 4.878,
+     "active_s": 4.551,
+     "peak_dbfs": -10.74,
+     "rms_dbfs": -28.15,
+     "crest_db": 17.41,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 642.1,
+     "median_f0_hz": 95.2,
+     "f0_iqr_hz": 12.6,
+     "voiced_frame_fraction": 0.537,
+     "leading_silence_s": 0.213,
+     "trailing_silence_s": 0.113,
+     "words": 14,
+     "words_per_min": 184.6,
+     "sample_rate_hz": 48000,
+     "rtf": 0.234
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/flite-kal16_b.wav",
+     "sha256": "63fd569324a01d854d47121cfd6dea4337598837346662982ea038cadb7ab8a2",
+     "bytes": 468318,
+     "wall_seconds": 1.153,
+     "sync_seconds_provider": 0.07,
+     "peak_rss_mb": 98.5,
+     "duration_s": 4.878,
+     "active_s": 4.551,
+     "peak_dbfs": -10.74,
+     "rms_dbfs": -28.15,
+     "crest_db": 17.41,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 642.1,
+     "median_f0_hz": 95.2,
+     "f0_iqr_hz": 12.6,
+     "voiced_frame_fraction": 0.537,
+     "leading_silence_s": 0.213,
+     "trailing_silence_s": 0.113,
+     "words": 14,
+     "words_per_min": 184.6,
+     "sample_rate_hz": 48000,
+     "rtf": 0.236
+    }
+   ],
+   "determinism": {
+    "byte_identical": true,
+    "sha256_a": "63fd569324a01d854d47121cfd6dea4337598837346662982ea038cadb7ab8a2",
+    "sha256_b": "63fd569324a01d854d47121cfd6dea4337598837346662982ea038cadb7ab8a2",
+    "duration_a_s": 4.878,
+    "duration_b_s": 4.878,
+    "duration_delta_ms": 0.0,
+    "samples_identical": true,
+    "max_abs_diff": 0.0,
+    "differing_sample_fraction": 0.0
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse kept washed.",
+    "wer": 0.0714,
+    "substitutions": 1,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [
+     {
+      "op": "sub",
+      "ref": "watch",
+      "hyp": "washed"
+     }
+    ],
+    "avg_logprob": -0.346,
+    "transcribe_seconds": 1.856
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse kept washed.",
+    "wer": 0.0714,
+    "substitutions": 1,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [
+     {
+      "op": "sub",
+      "ref": "watch",
+      "hyp": "washed"
+     }
+    ],
+    "avg_logprob": -0.346,
+    "transcribe_seconds": 1.649
+   },
+   "asr_wer_a": 0.0714,
+   "asr_wer_b": 0.0714
+  },
+  "piper-ryan-high": {
+   "provider": "piper",
+   "voice": "en_US-ryan-high",
+   "label": "Piper en_US-ryan-high",
+   "spec": {
+    "provider": "piper",
+    "voice": "en_US-ryan-high"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/piper-ryan-high_a.wav",
+     "sha256": "9517059aa7494ddd925dd56c7ea0dfa422376867de5422d22854b6fc029e69f4",
+     "bytes": 434756,
+     "wall_seconds": 5.314,
+     "sync_seconds_provider": 4.29,
+     "peak_rss_mb": 288.1,
+     "duration_s": 4.528,
+     "active_s": 4.528,
+     "peak_dbfs": -0.0,
+     "rms_dbfs": -15.48,
+     "crest_db": 15.48,
+     "clipped_samples": 1,
+     "spectral_centroid_hz": 696.5,
+     "median_f0_hz": 139.8,
+     "f0_iqr_hz": 48.2,
+     "voiced_frame_fraction": 0.691,
+     "leading_silence_s": 0.0,
+     "trailing_silence_s": 0.0,
+     "words": 14,
+     "words_per_min": 185.5,
+     "sample_rate_hz": 48000,
+     "rtf": 1.174
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/piper-ryan-high_b.wav",
+     "sha256": "8647eb2716097f6146b6a1b64f1096e3ff04fbcec0ca10e08ece6c69769e40e9",
+     "bytes": 422496,
+     "wall_seconds": 4.539,
+     "sync_seconds_provider": 3.506,
+     "peak_rss_mb": 286.3,
+     "duration_s": 4.4,
+     "active_s": 4.4,
+     "peak_dbfs": -0.04,
+     "rms_dbfs": -15.55,
+     "crest_db": 15.51,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 672.2,
+     "median_f0_hz": 140.2,
+     "f0_iqr_hz": 46.5,
+     "voiced_frame_fraction": 0.708,
+     "leading_silence_s": 0.0,
+     "trailing_silence_s": 0.0,
+     "words": 14,
+     "words_per_min": 190.9,
+     "sample_rate_hz": 48000,
+     "rtf": 1.032
+    }
+   ],
+   "determinism": {
+    "byte_identical": false,
+    "sha256_a": "9517059aa7494ddd925dd56c7ea0dfa422376867de5422d22854b6fc029e69f4",
+    "sha256_b": "8647eb2716097f6146b6a1b64f1096e3ff04fbcec0ca10e08ece6c69769e40e9",
+    "duration_a_s": 4.528,
+    "duration_b_s": 4.4,
+    "duration_delta_ms": 128.0,
+    "samples_identical": false,
+    "max_abs_diff": null,
+    "differing_sample_fraction": null,
+    "length_diff_samples": 6130
+   },
+   "asr_a": {
+    "transcript": "on the edge of the world, where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2612,
+    "transcribe_seconds": 1.753
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.296,
+    "transcribe_seconds": 1.508
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  },
+  "piper-lessac-high": {
+   "provider": "piper",
+   "voice": "en_US-lessac-high",
+   "label": "Piper en_US-lessac-high",
+   "spec": {
+    "provider": "piper",
+    "voice": "en_US-lessac-high"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/piper-lessac-high_a.wav",
+     "sha256": "dca96a50919c21b0fbdd67c125df48751f69bca9ed745d1441ff7f02354cbda1",
+     "bytes": 431412,
+     "wall_seconds": 4.822,
+     "sync_seconds_provider": 3.818,
+     "peak_rss_mb": 274.3,
+     "duration_s": 4.493,
+     "active_s": 4.351,
+     "peak_dbfs": -0.0,
+     "rms_dbfs": -18.24,
+     "crest_db": 18.24,
+     "clipped_samples": 1,
+     "spectral_centroid_hz": 603.7,
+     "median_f0_hz": 183.9,
+     "f0_iqr_hz": 61.8,
+     "voiced_frame_fraction": 0.685,
+     "leading_silence_s": 0.056,
+     "trailing_silence_s": 0.086,
+     "words": 14,
+     "words_per_min": 193.1,
+     "sample_rate_hz": 48000,
+     "rtf": 1.073
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/piper-lessac-high_b.wav",
+     "sha256": "c0d9d297014ff9e95647fc219defed9ae35b522597e5dfeef30342beaa21d2b5",
+     "bytes": 428070,
+     "wall_seconds": 5.171,
+     "sync_seconds_provider": 4.105,
+     "peak_rss_mb": 273.5,
+     "duration_s": 4.458,
+     "active_s": 4.283,
+     "peak_dbfs": -0.01,
+     "rms_dbfs": -16.79,
+     "crest_db": 16.78,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 601.3,
+     "median_f0_hz": 171.9,
+     "f0_iqr_hz": 81.1,
+     "voiced_frame_fraction": 0.678,
+     "leading_silence_s": 0.049,
+     "trailing_silence_s": 0.126,
+     "words": 14,
+     "words_per_min": 196.1,
+     "sample_rate_hz": 48000,
+     "rtf": 1.16
+    }
+   ],
+   "determinism": {
+    "byte_identical": false,
+    "sha256_a": "dca96a50919c21b0fbdd67c125df48751f69bca9ed745d1441ff7f02354cbda1",
+    "sha256_b": "c0d9d297014ff9e95647fc219defed9ae35b522597e5dfeef30342beaa21d2b5",
+    "duration_a_s": 4.493,
+    "duration_b_s": 4.458,
+    "duration_delta_ms": 35.0,
+    "samples_identical": false,
+    "max_abs_diff": null,
+    "differing_sample_fraction": null,
+    "length_diff_samples": 1671
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2,
+    "transcribe_seconds": 1.654
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world, where storms never sleep, one late house kept watch.",
+    "wer": 0.1429,
+    "substitutions": 1,
+    "deletions": 0,
+    "insertions": 1,
+    "errors": [
+     {
+      "op": "ins",
+      "hyp": "late"
+     },
+     {
+      "op": "sub",
+      "ref": "lighthouse",
+      "hyp": "house"
+     }
+    ],
+    "avg_logprob": -0.2846,
+    "transcribe_seconds": 1.622
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.1429
+  },
+  "piper-libritts-r-medium": {
+   "provider": "piper",
+   "voice": "en_US-libritts_r-medium",
+   "label": "Piper en_US-libritts_r-medium",
+   "spec": {
+    "provider": "piper",
+    "voice": "en_US-libritts_r-medium"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/piper-libritts-r-medium_a.wav",
+     "sha256": "118c280fbf551d921b2559a350452e7b0d18be4329c26e90b77f3fb62662fff2",
+     "bytes": 399090,
+     "wall_seconds": 2.647,
+     "sync_seconds_provider": 1.597,
+     "peak_rss_mb": 236.4,
+     "duration_s": 4.156,
+     "active_s": 4.152,
+     "peak_dbfs": 0.0,
+     "rms_dbfs": -17.62,
+     "crest_db": 17.62,
+     "clipped_samples": 2,
+     "spectral_centroid_hz": 481.7,
+     "median_f0_hz": 191.1,
+     "f0_iqr_hz": 77.4,
+     "voiced_frame_fraction": 0.764,
+     "leading_silence_s": 0.001,
+     "trailing_silence_s": 0.004,
+     "words": 14,
+     "words_per_min": 202.3,
+     "sample_rate_hz": 48000,
+     "rtf": 0.637
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/piper-libritts-r-medium_b.wav",
+     "sha256": "ba7df1b9fb028bd4f9cb06888810c652297eceaba549b0ce39269474120c001e",
+     "bytes": 399090,
+     "wall_seconds": 2.518,
+     "sync_seconds_provider": 1.514,
+     "peak_rss_mb": 237.2,
+     "duration_s": 4.156,
+     "active_s": 4.15,
+     "peak_dbfs": -0.0,
+     "rms_dbfs": -15.94,
+     "crest_db": 15.94,
+     "clipped_samples": 1,
+     "spectral_centroid_hz": 519.9,
+     "median_f0_hz": 201.6,
+     "f0_iqr_hz": 92.8,
+     "voiced_frame_fraction": 0.793,
+     "leading_silence_s": 0.002,
+     "trailing_silence_s": 0.004,
+     "words": 14,
+     "words_per_min": 202.4,
+     "sample_rate_hz": 48000,
+     "rtf": 0.606
+    }
+   ],
+   "determinism": {
+    "byte_identical": false,
+    "sha256_a": "118c280fbf551d921b2559a350452e7b0d18be4329c26e90b77f3fb62662fff2",
+    "sha256_b": "ba7df1b9fb028bd4f9cb06888810c652297eceaba549b0ce39269474120c001e",
+    "duration_a_s": 4.156,
+    "duration_b_s": 4.156,
+    "duration_delta_ms": 0.0,
+    "samples_identical": false,
+    "max_abs_diff": 1.2619,
+    "differing_sample_fraction": 0.9998,
+    "waveform_corr": 0.0353
+   },
+   "asr_a": {
+    "transcript": "on the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2565,
+    "transcribe_seconds": 1.486
+   },
+   "asr_b": {
+    "transcript": "on the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2659,
+    "transcribe_seconds": 1.509
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  },
+  "kokoro-af_heart": {
+   "provider": "kokoro",
+   "voice": "af_heart",
+   "label": "Kokoro af_heart",
+   "spec": {
+    "provider": "kokoro",
+    "voice": "af_heart"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-af_heart_a.wav",
+     "sha256": "252b8588d71af1d9d5a5636857413d1d54c564059bace9e7359ce7c78868b678",
+     "bytes": 427918,
+     "wall_seconds": 7.258,
+     "sync_seconds_provider": 6.248,
+     "peak_rss_mb": 514.0,
+     "duration_s": 4.457,
+     "active_s": 4.12,
+     "peak_dbfs": -6.22,
+     "rms_dbfs": -24.48,
+     "crest_db": 18.26,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 673.3,
+     "median_f0_hz": 201.7,
+     "f0_iqr_hz": 54.3,
+     "voiced_frame_fraction": 0.682,
+     "leading_silence_s": 0.075,
+     "trailing_silence_s": 0.261,
+     "words": 14,
+     "words_per_min": 203.9,
+     "sample_rate_hz": 48000,
+     "rtf": 1.628
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-af_heart_b.wav",
+     "sha256": "b0f9828f823c6b60ac9ee78553929aa0d8675bf67e38c1282f21f7db5836f546",
+     "bytes": 427918,
+     "wall_seconds": 7.208,
+     "sync_seconds_provider": 6.192,
+     "peak_rss_mb": 510.5,
+     "duration_s": 4.457,
+     "active_s": 4.121,
+     "peak_dbfs": -6.3,
+     "rms_dbfs": -24.47,
+     "crest_db": 18.17,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 675.4,
+     "median_f0_hz": 202.1,
+     "f0_iqr_hz": 53.3,
+     "voiced_frame_fraction": 0.682,
+     "leading_silence_s": 0.075,
+     "trailing_silence_s": 0.261,
+     "words": 14,
+     "words_per_min": 203.8,
+     "sample_rate_hz": 48000,
+     "rtf": 1.617
+    }
+   ],
+   "determinism": {
+    "byte_identical": false,
+    "sha256_a": "252b8588d71af1d9d5a5636857413d1d54c564059bace9e7359ce7c78868b678",
+    "sha256_b": "b0f9828f823c6b60ac9ee78553929aa0d8675bf67e38c1282f21f7db5836f546",
+    "duration_a_s": 4.457,
+    "duration_b_s": 4.457,
+    "duration_delta_ms": 0.0,
+    "samples_identical": false,
+    "max_abs_diff": 0.10526,
+    "differing_sample_fraction": 0.8891,
+    "waveform_corr": 0.9963
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2341,
+    "transcribe_seconds": 1.521
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.23,
+    "transcribe_seconds": 1.516
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  },
+  "kokoro-am_michael": {
+   "provider": "kokoro",
+   "voice": "am_michael",
+   "label": "Kokoro am_michael",
+   "spec": {
+    "provider": "kokoro",
+    "voice": "am_michael"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-am_michael_a.wav",
+     "sha256": "face7bbc4979a4b2e27a13c081c7e2dec0dc8830feb351ea965ec1852d71f669",
+     "bytes": 482510,
+     "wall_seconds": 7.668,
+     "sync_seconds_provider": 6.631,
+     "peak_rss_mb": 520.4,
+     "duration_s": 5.025,
+     "active_s": 4.656,
+     "peak_dbfs": -8.69,
+     "rms_dbfs": -26.01,
+     "crest_db": 17.32,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 608.7,
+     "median_f0_hz": 120.5,
+     "f0_iqr_hz": 41.1,
+     "voiced_frame_fraction": 0.707,
+     "leading_silence_s": 0.114,
+     "trailing_silence_s": 0.254,
+     "words": 14,
+     "words_per_min": 180.4,
+     "sample_rate_hz": 48000,
+     "rtf": 1.526
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-am_michael_b.wav",
+     "sha256": "81236fbadb69060e403a4c9f5988719d77edc325ecfc38f9766a4fef3b7350b8",
+     "bytes": 482510,
+     "wall_seconds": 8.523,
+     "sync_seconds_provider": 7.477,
+     "peak_rss_mb": 520.1,
+     "duration_s": 5.025,
+     "active_s": 4.656,
+     "peak_dbfs": -8.31,
+     "rms_dbfs": -26.01,
+     "crest_db": 17.7,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 608.8,
+     "median_f0_hz": 120.0,
+     "f0_iqr_hz": 39.6,
+     "voiced_frame_fraction": 0.707,
+     "leading_silence_s": 0.115,
+     "trailing_silence_s": 0.254,
+     "words": 14,
+     "words_per_min": 180.4,
+     "sample_rate_hz": 48000,
+     "rtf": 1.696
+    }
+   ],
+   "determinism": {
+    "byte_identical": false,
+    "sha256_a": "face7bbc4979a4b2e27a13c081c7e2dec0dc8830feb351ea965ec1852d71f669",
+    "sha256_b": "81236fbadb69060e403a4c9f5988719d77edc325ecfc38f9766a4fef3b7350b8",
+    "duration_a_s": 5.025,
+    "duration_b_s": 5.025,
+    "duration_delta_ms": 0.0,
+    "samples_identical": false,
+    "max_abs_diff": 0.08514,
+    "differing_sample_fraction": 0.8968,
+    "waveform_corr": 0.9925
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2479,
+    "transcribe_seconds": 1.485
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2587,
+    "transcribe_seconds": 1.507
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  },
+  "kokoro-bm_george": {
+   "provider": "kokoro",
+   "voice": "bm_george",
+   "label": "Kokoro bm_george",
+   "spec": {
+    "provider": "kokoro",
+    "voice": "bm_george"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-bm_george_a.wav",
+     "sha256": "172a8534c9fbcc31295d597c2ef8541a246d968fc47398bd89c89f0ef7a0559b",
+     "bytes": 502734,
+     "wall_seconds": 8.575,
+     "sync_seconds_provider": 7.534,
+     "peak_rss_mb": 526.1,
+     "duration_s": 5.236,
+     "active_s": 4.945,
+     "peak_dbfs": -7.98,
+     "rms_dbfs": -22.74,
+     "crest_db": 14.76,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 302.9,
+     "median_f0_hz": 144.9,
+     "f0_iqr_hz": 35.5,
+     "voiced_frame_fraction": 0.818,
+     "leading_silence_s": 0.033,
+     "trailing_silence_s": 0.257,
+     "words": 14,
+     "words_per_min": 169.9,
+     "sample_rate_hz": 48000,
+     "rtf": 1.638
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-bm_george_b.wav",
+     "sha256": "e9144234d3d61c4a938e4a4b64ec8cda3611e01ef12e350466aeb5671fb34e3e",
+     "bytes": 502734,
+     "wall_seconds": 7.903,
+     "sync_seconds_provider": 6.894,
+     "peak_rss_mb": 521.8,
+     "duration_s": 5.236,
+     "active_s": 4.945,
+     "peak_dbfs": -7.78,
+     "rms_dbfs": -22.74,
+     "crest_db": 14.96,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 303.0,
+     "median_f0_hz": 144.6,
+     "f0_iqr_hz": 35.9,
+     "voiced_frame_fraction": 0.822,
+     "leading_silence_s": 0.033,
+     "trailing_silence_s": 0.257,
+     "words": 14,
+     "words_per_min": 169.9,
+     "sample_rate_hz": 48000,
+     "rtf": 1.509
+    }
+   ],
+   "determinism": {
+    "byte_identical": false,
+    "sha256_a": "172a8534c9fbcc31295d597c2ef8541a246d968fc47398bd89c89f0ef7a0559b",
+    "sha256_b": "e9144234d3d61c4a938e4a4b64ec8cda3611e01ef12e350466aeb5671fb34e3e",
+    "duration_a_s": 5.236,
+    "duration_b_s": 5.236,
+    "duration_delta_ms": 0.0,
+    "samples_identical": false,
+    "max_abs_diff": 0.07108,
+    "differing_sample_fraction": 0.8621,
+    "waveform_corr": 0.9973
+   },
+   "asr_a": {
+    "transcript": "on the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2499,
+    "transcribe_seconds": 1.5
+   },
+   "asr_b": {
+    "transcript": "on the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.239,
+    "transcribe_seconds": 1.531
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  },
+  "kokoro-blend-heart-emma": {
+   "provider": "kokoro",
+   "voice": "af_heart:0.78,bf_emma:0.22",
+   "label": "Kokoro blend af_heart:0.78,bf_emma:0.22 (Signal operator)",
+   "spec": {
+    "provider": "kokoro",
+    "voice": "af_heart:0.78,bf_emma:0.22"
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-blend-heart-emma_a.wav",
+     "sha256": "4a22c3bf7740fb69b37bdd59100d853875ed37fd6ac902a97f72042f17df3290",
+     "bytes": 422478,
+     "wall_seconds": 7.145,
+     "sync_seconds_provider": 6.079,
+     "peak_rss_mb": 509.8,
+     "duration_s": 4.4,
+     "active_s": 4.112,
+     "peak_dbfs": -5.34,
+     "rms_dbfs": -24.0,
+     "crest_db": 18.66,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 668.4,
+     "median_f0_hz": 194.8,
+     "f0_iqr_hz": 49.0,
+     "voiced_frame_fraction": 0.701,
+     "leading_silence_s": 0.038,
+     "trailing_silence_s": 0.25,
+     "words": 14,
+     "words_per_min": 204.3,
+     "sample_rate_hz": 48000,
+     "rtf": 1.624
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/kokoro-blend-heart-emma_b.wav",
+     "sha256": "5c0eccfb86fb04172944d655eb8c7e94e55ae3a20f75ee13338a4a6de8fa144d",
+     "bytes": 422478,
+     "wall_seconds": 7.009,
+     "sync_seconds_provider": 5.967,
+     "peak_rss_mb": 514.6,
+     "duration_s": 4.4,
+     "active_s": 4.113,
+     "peak_dbfs": -5.08,
+     "rms_dbfs": -24.01,
+     "crest_db": 18.92,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 666.8,
+     "median_f0_hz": 194.8,
+     "f0_iqr_hz": 49.3,
+     "voiced_frame_fraction": 0.695,
+     "leading_silence_s": 0.038,
+     "trailing_silence_s": 0.249,
+     "words": 14,
+     "words_per_min": 204.2,
+     "sample_rate_hz": 48000,
+     "rtf": 1.593
+    }
+   ],
+   "determinism": {
+    "byte_identical": false,
+    "sha256_a": "4a22c3bf7740fb69b37bdd59100d853875ed37fd6ac902a97f72042f17df3290",
+    "sha256_b": "5c0eccfb86fb04172944d655eb8c7e94e55ae3a20f75ee13338a4a6de8fa144d",
+    "duration_a_s": 4.4,
+    "duration_b_s": 4.4,
+    "duration_delta_ms": 0.0,
+    "samples_identical": false,
+    "max_abs_diff": 0.19879,
+    "differing_sample_fraction": 0.8754,
+    "waveform_corr": 0.9965
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2202,
+    "transcribe_seconds": 1.447
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "substitutions": 0,
+    "deletions": 0,
+    "insertions": 0,
+    "errors": [],
+    "avg_logprob": -0.2147,
+    "transcribe_seconds": 1.5
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  },
+  "piper-lessac-high-noise0": {
+   "provider": "piper",
+   "voice": "en_US-lessac-high (noiseScale=0, noiseWScale=0)",
+   "label": "Piper en_US-lessac-high deterministic params",
+   "spec": {
+    "provider": "piper",
+    "voice": "en_US-lessac-high",
+    "noiseScale": 0.0,
+    "noiseWScale": 0.0
+   },
+   "takes": [
+    {
+     "file": "out/experiments/voice_bakeoff/piper-lessac-high-noise0_a.wav",
+     "sha256": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+     "bytes": 404664,
+     "wall_seconds": 4.486,
+     "sync_seconds_provider": 3.482,
+     "peak_rss_mb": 271.1,
+     "duration_s": 4.214,
+     "active_s": 4.056,
+     "peak_dbfs": -0.0,
+     "rms_dbfs": -18.19,
+     "crest_db": 18.19,
+     "clipped_samples": 1,
+     "spectral_centroid_hz": 612.5,
+     "median_f0_hz": 182.4,
+     "f0_iqr_hz": 69.3,
+     "voiced_frame_fraction": 0.686,
+     "leading_silence_s": 0.055,
+     "trailing_silence_s": 0.104,
+     "words": 14,
+     "words_per_min": 207.1,
+     "sample_rate_hz": 48000,
+     "rtf": 1.065
+    },
+    {
+     "file": "out/experiments/voice_bakeoff/piper-lessac-high-noise0_b.wav",
+     "sha256": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+     "bytes": 404664,
+     "wall_seconds": 4.462,
+     "sync_seconds_provider": 3.404,
+     "peak_rss_mb": 271.2,
+     "duration_s": 4.214,
+     "active_s": 4.056,
+     "peak_dbfs": -0.0,
+     "rms_dbfs": -18.19,
+     "crest_db": 18.19,
+     "clipped_samples": 1,
+     "spectral_centroid_hz": 612.5,
+     "median_f0_hz": 182.4,
+     "f0_iqr_hz": 69.3,
+     "voiced_frame_fraction": 0.686,
+     "leading_silence_s": 0.055,
+     "trailing_silence_s": 0.104,
+     "words": 14,
+     "words_per_min": 207.1,
+     "sample_rate_hz": 48000,
+     "rtf": 1.059
+    }
+   ],
+   "determinism": {
+    "byte_identical": true,
+    "sha256_a": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+    "sha256_b": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+    "duration_a_s": 4.214,
+    "duration_b_s": 4.214,
+    "duration_delta_ms": 0.0,
+    "samples_identical": true,
+    "max_abs_diff": 0.0,
+    "differing_sample_fraction": 0.0
+   },
+   "asr_a": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "errors": [],
+    "avg_logprob": -0.1975
+   },
+   "asr_b": {
+    "transcript": "On the edge of the world, where storms never sleep, one lighthouse kept watch.",
+    "wer": 0.0,
+    "errors": [],
+    "avg_logprob": -0.1975
+   },
+   "asr_wer_a": 0.0,
+   "asr_wer_b": 0.0
+  }
+ },
+ "piper_determinism": {
+  "description": "Same Piper voice + text, two fresh processes, noiseScale=0 and noiseWScale=0.",
+  "spec": {
+   "provider": "piper",
+   "voice": "en_US-lessac-high",
+   "noiseScale": 0.0,
+   "noiseWScale": 0.0
+  },
+  "takes": [
+   {
+    "file": "out/experiments/voice_bakeoff/piper-lessac-high-noise0_a.wav",
+    "sha256": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+    "bytes": 404664,
+    "wall_seconds": 4.486,
+    "sync_seconds_provider": 3.482,
+    "peak_rss_mb": 271.1,
+    "duration_s": 4.214,
+    "active_s": 4.056,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -18.19,
+    "crest_db": 18.19,
+    "clipped_samples": 1,
+    "spectral_centroid_hz": 612.5,
+    "median_f0_hz": 182.4,
+    "f0_iqr_hz": 69.3,
+    "voiced_frame_fraction": 0.686,
+    "leading_silence_s": 0.055,
+    "trailing_silence_s": 0.104,
+    "words": 14,
+    "words_per_min": 207.1,
+    "sample_rate_hz": 48000,
+    "rtf": 1.065
+   },
+   {
+    "file": "out/experiments/voice_bakeoff/piper-lessac-high-noise0_b.wav",
+    "sha256": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+    "bytes": 404664,
+    "wall_seconds": 4.462,
+    "sync_seconds_provider": 3.404,
+    "peak_rss_mb": 271.2,
+    "duration_s": 4.214,
+    "active_s": 4.056,
+    "peak_dbfs": -0.0,
+    "rms_dbfs": -18.19,
+    "crest_db": 18.19,
+    "clipped_samples": 1,
+    "spectral_centroid_hz": 612.5,
+    "median_f0_hz": 182.4,
+    "f0_iqr_hz": 69.3,
+    "voiced_frame_fraction": 0.686,
+    "leading_silence_s": 0.055,
+    "trailing_silence_s": 0.104,
+    "words": 14,
+    "words_per_min": 207.1,
+    "sample_rate_hz": 48000,
+    "rtf": 1.059
+   }
+  ],
+  "determinism": {
+   "byte_identical": true,
+   "sha256_a": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+   "sha256_b": "ffe3c2915d7d03530beae5185b222e72bb00506f6d6ed48bf64a4550ce2890e2",
+   "duration_a_s": 4.214,
+   "duration_b_s": 4.214,
+   "duration_delta_ms": 0.0,
+   "samples_identical": true,
+   "max_abs_diff": 0.0,
+   "differing_sample_fraction": 0.0
+  },
+  "default_voice_comparison": {
+   "byte_identical": false,
+   "sha256_a": "dca96a50919c21b0fbdd67c125df48751f69bca9ed745d1441ff7f02354cbda1",
+   "sha256_b": "c0d9d297014ff9e95647fc219defed9ae35b522597e5dfeef30342beaa21d2b5",
+   "duration_a_s": 4.493,
+   "duration_b_s": 4.458,
+   "duration_delta_ms": 35.0,
+   "samples_identical": false,
+   "max_abs_diff": null,
+   "differing_sample_fraction": null,
+   "length_diff_samples": 1671
+  }
+ },
+ "processed_stems": {
+  "the_last_light": {
+   "cues": [
+    {
+     "cue": "c01",
+     "speaker": "narrator",
+     "provider": "flite",
+     "voice": "awb",
+     "text": "On the edge of the world, where storms never sleep, one lighthouse kept watch.",
+     "file": "out/audio/voice/c01.wav",
+     "sha256": "e358a0c30c7b73ace1111c12ed8669ca67451aa6767ac37df002222504230570",
+     "duration_s": 4.993,
+     "active_s": 4.95,
+     "peak_dbfs": -4.66,
+     "rms_dbfs": -19.15,
+     "crest_db": 14.49,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 341.2,
+     "median_f0_hz": 114.6,
+     "f0_iqr_hz": 17.7,
+     "voiced_frame_fraction": 0.665,
+     "leading_silence_s": 0.015,
+     "trailing_silence_s": 0.028,
+     "words": 14,
+     "words_per_min": 169.7,
+     "asr": {
+      "transcript": "On the edge of the world, where storms never sleep, one lighthouse kept watch.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "on the edge of the world where storms never sleep one lighthouse kept watch",
+      "hyp_norm": "on the edge of the world where storms never sleep one lighthouse kept watch",
+      "avg_logprob": -0.3213,
+      "transcribe_seconds": 1.629
+     }
+    },
+    {
+     "cue": "c02",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "Pip, the lamp has been dark for three nights.",
+     "file": "out/audio/voice/c02.wav",
+     "sha256": "cf932a980cf201b3300f753eba26f6393faf5ddb01908ad05fbd846473e773f0",
+     "duration_s": 2.502,
+     "active_s": 2.411,
+     "peak_dbfs": -8.76,
+     "rms_dbfs": -19.15,
+     "crest_db": 10.39,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 321.0,
+     "median_f0_hz": 182.3,
+     "f0_iqr_hz": 10.8,
+     "voiced_frame_fraction": 0.874,
+     "leading_silence_s": 0.024,
+     "trailing_silence_s": 0.067,
+     "words": 9,
+     "words_per_min": 224.0,
+     "asr": {
+      "transcript": "Pip the lamp has been dark for three nights.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "pip the lamp has been dark for three nights",
+      "hyp_norm": "pip the lamp has been dark for three nights",
+      "avg_logprob": -0.4491,
+      "transcribe_seconds": 1.402
+     }
+    },
+    {
+     "cue": "c03",
+     "speaker": "pip",
+     "provider": "flite",
+     "voice": "kal",
+     "text": "Correction: three nights, four hours, and twelve minutes.",
+     "file": "out/audio/voice/c03.wav",
+     "sha256": "d02f12af3e2ee577add310716b9124fdfefa804c5c0ae495a52cedd1c2a3fede",
+     "duration_s": 3.658,
+     "active_s": 3.551,
+     "peak_dbfs": -3.61,
+     "rms_dbfs": -19.33,
+     "crest_db": 15.73,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 807.1,
+     "median_f0_hz": 118.9,
+     "f0_iqr_hz": 222.5,
+     "voiced_frame_fraction": 0.54,
+     "leading_silence_s": 0.026,
+     "trailing_silence_s": 0.081,
+     "words": 8,
+     "words_per_min": 135.2,
+     "asr": {
+      "transcript": "correction three nights, four hours, and 12 minutes.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "correction three nights four hours and twelve minutes",
+      "hyp_norm": "correction three nights four hours and twelve minutes",
+      "avg_logprob": -0.6116,
+      "transcribe_seconds": 1.387
+     }
+    },
+    {
+     "cue": "c04",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "Then tonight, we light it.",
+     "file": "out/audio/voice/c04.wav",
+     "sha256": "8fe74886276ee2d915dd2a37420daf2e940ac8a7feda4282a7f1b0216bf0b443",
+     "duration_s": 1.432,
+     "active_s": 1.329,
+     "peak_dbfs": -8.65,
+     "rms_dbfs": -19.31,
+     "crest_db": 10.66,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 296.1,
+     "median_f0_hz": 193.9,
+     "f0_iqr_hz": 18.8,
+     "voiced_frame_fraction": 0.933,
+     "leading_silence_s": 0.027,
+     "trailing_silence_s": 0.076,
+     "words": 5,
+     "words_per_min": 225.7,
+     "asr": {
+      "transcript": "Then tonight, we lighted.",
+      "wer": 0.4,
+      "substitutions": 1,
+      "deletions": 1,
+      "insertions": 0,
+      "errors": [
+       {
+        "op": "del",
+        "ref": "light"
+       },
+       {
+        "op": "sub",
+        "ref": "it",
+        "hyp": "lighted"
+       }
+      ],
+      "ref_norm": "then tonight we light it",
+      "hyp_norm": "then tonight we lighted",
+      "avg_logprob": -0.6281,
+      "transcribe_seconds": 1.265
+     }
+    },
+    {
+     "cue": "c05",
+     "speaker": "pip",
+     "provider": "flite",
+     "voice": "kal",
+     "text": "Incoming object. Tiny. Very sparkly.",
+     "file": "out/audio/voice/c05.wav",
+     "sha256": "eb3d63c4940e21af318245fb38ba03947b99dcc89b9804a02b8a33a452bf1887",
+     "duration_s": 2.948,
+     "active_s": 2.85,
+     "peak_dbfs": -4.06,
+     "rms_dbfs": -19.32,
+     "crest_db": 15.26,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 781.5,
+     "median_f0_hz": 129.0,
+     "f0_iqr_hz": 195.3,
+     "voiced_frame_fraction": 0.575,
+     "leading_silence_s": 0.029,
+     "trailing_silence_s": 0.069,
+     "words": 5,
+     "words_per_min": 105.3,
+     "asr": {
+      "transcript": "incoming object, tiny, very sparkly.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "incoming object tiny very sparkly",
+      "hyp_norm": "incoming object tiny very sparkly",
+      "avg_logprob": -0.4627,
+      "transcribe_seconds": 1.244
+     }
+    },
+    {
+     "cue": "c06",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "It's a star seed. It fell from the sky.",
+     "file": "out/audio/voice/c06.wav",
+     "sha256": "befd7285419350207babd45d1b3e7428af8d1f8ede412b0e3229d49a03b9cb94",
+     "duration_s": 2.285,
+     "active_s": 2.177,
+     "peak_dbfs": -8.35,
+     "rms_dbfs": -19.2,
+     "crest_db": 10.85,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 554.0,
+     "median_f0_hz": 182.0,
+     "f0_iqr_hz": 9.3,
+     "voiced_frame_fraction": 0.667,
+     "leading_silence_s": 0.028,
+     "trailing_silence_s": 0.08,
+     "words": 9,
+     "words_per_min": 248.0,
+     "asr": {
+      "transcript": "It's the star seed it fell from the sky.",
+      "wer": 0.1111,
+      "substitutions": 1,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [
+       {
+        "op": "sub",
+        "ref": "a",
+        "hyp": "the"
+       }
+      ],
+      "ref_norm": "its a star seed it fell from the sky",
+      "hyp_norm": "its the star seed it fell from the sky",
+      "avg_logprob": -0.4265,
+      "transcribe_seconds": 1.319
+     }
+    },
+    {
+     "cue": "c07",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "Almost there! Just a little higher!",
+     "file": "out/audio/voice/c07.wav",
+     "sha256": "79417a66529c50235b6a8ad8b48b658a21906beff2ede2c0933158fa7df96130",
+     "duration_s": 2.104,
+     "active_s": 2.006,
+     "peak_dbfs": -7.16,
+     "rms_dbfs": -19.18,
+     "crest_db": 12.03,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 399.0,
+     "median_f0_hz": 183.7,
+     "f0_iqr_hz": 9.3,
+     "voiced_frame_fraction": 0.821,
+     "leading_silence_s": 0.03,
+     "trailing_silence_s": 0.067,
+     "words": 6,
+     "words_per_min": 179.5,
+     "asr": {
+      "transcript": "Almost there, just a little higher.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "almost there just a little higher",
+      "hyp_norm": "almost there just a little higher",
+      "avg_logprob": -0.3313,
+      "transcribe_seconds": 1.373
+     }
+    },
+    {
+     "cue": "c08",
+     "speaker": "pip",
+     "provider": "flite",
+     "voice": "kal",
+     "text": "Warning: wind speed is, whoa!",
+     "file": "out/audio/voice/c08.wav",
+     "sha256": "458c40888aca58d72093a0bec4d9d0acd012acd8ebf5be336db963d50a1f3d3e",
+     "duration_s": 2.122,
+     "active_s": 2.056,
+     "peak_dbfs": -3.81,
+     "rms_dbfs": -19.44,
+     "crest_db": 15.63,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 609.9,
+     "median_f0_hz": 115.1,
+     "f0_iqr_hz": 42.2,
+     "voiced_frame_fraction": 0.667,
+     "leading_silence_s": 0.0,
+     "trailing_silence_s": 0.066,
+     "words": 5,
+     "words_per_min": 145.9,
+     "asr": {
+      "transcript": "Morning when speed is low",
+      "wer": 0.6,
+      "substitutions": 3,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [
+       {
+        "op": "sub",
+        "ref": "warning",
+        "hyp": "morning"
+       },
+       {
+        "op": "sub",
+        "ref": "wind",
+        "hyp": "when"
+       },
+       {
+        "op": "sub",
+        "ref": "whoa",
+        "hyp": "low"
+       }
+      ],
+      "ref_norm": "warning wind speed is whoa",
+      "hyp_norm": "morning when speed is low",
+      "avg_logprob": -0.5824,
+      "transcribe_seconds": 1.216
+     }
+    },
+    {
+     "cue": "c09",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "Gotcha! Now, let's light it up!",
+     "file": "out/audio/voice/c09.wav",
+     "sha256": "b0206119d4aeb18729e8751423f9b0049af1cdc10547a84859ad3618670ca385",
+     "duration_s": 2.123,
+     "active_s": 2.024,
+     "peak_dbfs": -6.32,
+     "rms_dbfs": -19.23,
+     "crest_db": 12.92,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 403.1,
+     "median_f0_hz": 184.2,
+     "f0_iqr_hz": 25.3,
+     "voiced_frame_fraction": 0.887,
+     "leading_silence_s": 0.029,
+     "trailing_silence_s": 0.071,
+     "words": 6,
+     "words_per_min": 177.9,
+     "asr": {
+      "transcript": "Gotcha, now, let's light it up.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "gotcha now lets light it up",
+      "hyp_norm": "gotcha now lets light it up",
+      "avg_logprob": -0.4188,
+      "transcribe_seconds": 1.428
+     }
+    },
+    {
+     "cue": "c10",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "Whoa.",
+     "file": "out/audio/voice/c10.wav",
+     "sha256": "9947037ec992d468d12dd218f0688cfe353d32a404ad7b5bfde3af209aec98cd",
+     "duration_s": 0.446,
+     "active_s": 0.376,
+     "peak_dbfs": -9.98,
+     "rms_dbfs": -20.28,
+     "crest_db": 10.3,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 323.2,
+     "median_f0_hz": 194.5,
+     "f0_iqr_hz": 16.1,
+     "voiced_frame_fraction": 1.0,
+     "leading_silence_s": 0.03,
+     "trailing_silence_s": 0.04,
+     "words": 1,
+     "words_per_min": 159.6,
+     "asr": {
+      "transcript": "Will",
+      "wer": 1.0,
+      "substitutions": 1,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [
+       {
+        "op": "sub",
+        "ref": "whoa",
+        "hyp": "will"
+       }
+      ],
+      "ref_norm": "whoa",
+      "hyp_norm": "will",
+      "avg_logprob": -0.9089,
+      "transcribe_seconds": 1.138
+     }
+    },
+    {
+     "cue": "c11",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "You lost a star, didn't you?",
+     "file": "out/audio/voice/c11.wav",
+     "sha256": "044a1ced5c6fca756d6f6295a8ab4f92681677f1377a2fa02dd0662811326a9f",
+     "duration_s": 1.864,
+     "active_s": 1.766,
+     "peak_dbfs": -9.31,
+     "rms_dbfs": -19.23,
+     "crest_db": 9.92,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 357.2,
+     "median_f0_hz": 185.9,
+     "f0_iqr_hz": 23.6,
+     "voiced_frame_fraction": 0.788,
+     "leading_silence_s": 0.03,
+     "trailing_silence_s": 0.069,
+     "words": 6,
+     "words_per_min": 203.9,
+     "asr": {
+      "transcript": "You lost a start, didn't you?",
+      "wer": 0.1667,
+      "substitutions": 1,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [
+       {
+        "op": "sub",
+        "ref": "star",
+        "hyp": "start"
+       }
+      ],
+      "ref_norm": "you lost a star didnt you",
+      "hyp_norm": "you lost a start didnt you",
+      "avg_logprob": -0.49,
+      "transcribe_seconds": 1.451
+     }
+    },
+    {
+     "cue": "c12",
+     "speaker": "pip",
+     "provider": "flite",
+     "voice": "kal",
+     "text": "Analysis: that is not a star. That is a whale. In the sky. I have several questions.",
+     "file": "out/audio/voice/c12.wav",
+     "sha256": "4fc9f2ff1e64d00d0f6eec6d90c4f4102050ef376f292f2d88f1316d4e82d49e",
+     "duration_s": 5.661,
+     "active_s": 5.559,
+     "peak_dbfs": -3.51,
+     "rms_dbfs": -19.26,
+     "crest_db": 15.76,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 799.1,
+     "median_f0_hz": 121.0,
+     "f0_iqr_hz": 200.7,
+     "voiced_frame_fraction": 0.506,
+     "leading_silence_s": 0.028,
+     "trailing_silence_s": 0.073,
+     "words": 17,
+     "words_per_min": 183.5,
+     "asr": {
+      "transcript": "Analysis that is not a star that is whale in the sky. I have several questions",
+      "wer": 0.0588,
+      "substitutions": 0,
+      "deletions": 1,
+      "insertions": 0,
+      "errors": [
+       {
+        "op": "del",
+        "ref": "a"
+       }
+      ],
+      "ref_norm": "analysis that is not a star that is a whale in the sky i have several questions",
+      "hyp_norm": "analysis that is not a star that is whale in the sky i have several questions",
+      "avg_logprob": -0.3234,
+      "transcribe_seconds": 1.5
+     }
+    },
+    {
+     "cue": "c13",
+     "speaker": "mira",
+     "provider": "flite",
+     "voice": "slt",
+     "text": "We'll keep it shining for you. Promise.",
+     "file": "out/audio/voice/c13.wav",
+     "sha256": "fb988784d280d10bc3526e422e98ec7c28f449cec48c051dbcb0142456c7f7b5",
+     "duration_s": 2.327,
+     "active_s": 2.222,
+     "peak_dbfs": -8.08,
+     "rms_dbfs": -19.18,
+     "crest_db": 11.1,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 384.1,
+     "median_f0_hz": 192.5,
+     "f0_iqr_hz": 35.7,
+     "voiced_frame_fraction": 0.776,
+     "leading_silence_s": 0.031,
+     "trailing_silence_s": 0.073,
+     "words": 7,
+     "words_per_min": 189.0,
+     "asr": {
+      "transcript": "We'll keep it shining for you, promise.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "well keep it shining for you promise",
+      "hyp_norm": "well keep it shining for you promise",
+      "avg_logprob": -0.3266,
+      "transcribe_seconds": 1.427
+     }
+    },
+    {
+     "cue": "c14",
+     "speaker": "narrator",
+     "provider": "flite",
+     "voice": "awb",
+     "text": "And from that night on, the light never went out again.",
+     "file": "out/audio/voice/c14.wav",
+     "sha256": "1af02d611a1b3146f5a4d3ed67fe7cdec4a455611575db46869b9044d533b319",
+     "duration_s": 3.113,
+     "active_s": 3.026,
+     "peak_dbfs": -4.82,
+     "rms_dbfs": -19.16,
+     "crest_db": 14.34,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 295.6,
+     "median_f0_hz": 114.8,
+     "f0_iqr_hz": 12.6,
+     "voiced_frame_fraction": 0.825,
+     "leading_silence_s": 0.028,
+     "trailing_silence_s": 0.058,
+     "words": 11,
+     "words_per_min": 218.1,
+     "asr": {
+      "transcript": "And from that night on, the light never went out again.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "and from that night on the light never went out again",
+      "hyp_norm": "and from that night on the light never went out again",
+      "avg_logprob": -0.2642,
+      "transcribe_seconds": 1.562
+     }
+    }
+   ],
+   "summary": {
+    "cues": 14,
+    "aggregate": {
+     "wer": 0.0826,
+     "substitutions": 7,
+     "deletions": 2,
+     "insertions": 0,
+     "ref_words": 109
+    },
+    "exact_matches": 8,
+    "by_speaker": {
+     "narrator": {
+      "provider": "flite",
+      "voice": "awb",
+      "cues": 2,
+      "aggregate": {
+       "wer": 0.0,
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "ref_words": 25
+      },
+      "mean_wer": 0.0
+     },
+     "mira": {
+      "provider": "flite",
+      "voice": "slt",
+      "cues": 8,
+      "aggregate": {
+       "wer": 0.102,
+       "substitutions": 4,
+       "deletions": 1,
+       "insertions": 0,
+       "ref_words": 49
+      },
+      "mean_wer": 0.2097
+     },
+     "pip": {
+      "provider": "flite",
+      "voice": "kal",
+      "cues": 4,
+      "aggregate": {
+       "wer": 0.1143,
+       "substitutions": 3,
+       "deletions": 1,
+       "insertions": 0,
+       "ref_words": 35
+      },
+      "mean_wer": 0.1647
+     }
+    }
+   }
+  },
+  "signal": {
+   "cues": [
+    {
+     "cue": "c01",
+     "speaker": "operator",
+     "provider": "kokoro",
+     "voice": {
+      "provider": "kokoro",
+      "voice": "af_heart:0.78,bf_emma:0.22",
+      "speed": 1
+     },
+     "text": "Relay Station Nine. Listening on all bands.",
+     "file": "out/signal/audio/voice/c01.wav",
+     "sha256": "968cf265f5b6e9f41748c4768e07d7eaf065c7ddb996c2ad27b642fd31333260",
+     "duration_s": 2.869,
+     "active_s": 2.759,
+     "peak_dbfs": -5.78,
+     "rms_dbfs": -19.23,
+     "crest_db": 13.44,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 754.6,
+     "median_f0_hz": 195.6,
+     "f0_iqr_hz": 37.4,
+     "voiced_frame_fraction": 0.715,
+     "leading_silence_s": 0.03,
+     "trailing_silence_s": 0.08,
+     "words": 7,
+     "words_per_min": 152.2,
+     "asr": {
+      "transcript": "Relay Station 9, listening on all bands.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "relay station nine listening on all bands",
+      "hyp_norm": "relay station nine listening on all bands",
+      "avg_logprob": -0.3872,
+      "transcribe_seconds": 1.462
+     }
+    },
+    {
+     "cue": "c02",
+     "speaker": "operator",
+     "provider": "kokoro",
+     "voice": {
+      "provider": "kokoro",
+      "voice": "af_heart:0.78,bf_emma:0.22",
+      "speed": 1
+     },
+     "text": "That's not static. That's a voice.",
+     "file": "out/signal/audio/voice/c02.wav",
+     "sha256": "ebf75509f9028109892bfe94e6fbd95fee82a09686fedd29e576be3e3afa2d3a",
+     "duration_s": 2.05,
+     "active_s": 1.948,
+     "peak_dbfs": -4.31,
+     "rms_dbfs": -19.42,
+     "crest_db": 15.11,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 740.4,
+     "median_f0_hz": 194.7,
+     "f0_iqr_hz": 41.8,
+     "voiced_frame_fraction": 0.622,
+     "leading_silence_s": 0.032,
+     "trailing_silence_s": 0.07,
+     "words": 6,
+     "words_per_min": 184.8,
+     "asr": {
+      "transcript": "That's not static, that's a voice.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "thats not static thats a voice",
+      "hyp_norm": "thats not static thats a voice",
+      "avg_logprob": -0.1907,
+      "transcribe_seconds": 1.422
+     }
+    },
+    {
+     "cue": "c03",
+     "speaker": "distant",
+     "provider": "piper",
+     "voice": {
+      "provider": "piper",
+      "voice": "en_US-ryan-high",
+      "lengthScale": 1,
+      "noiseScale": 0.5,
+      "noiseWScale": 0.6
+     },
+     "text": "Is anyone still listening?",
+     "file": "out/signal/audio/voice/c03.wav",
+     "sha256": "965a3795730c248a9a7dbe3e0e56276153842f5187e6975c2ebba6a477e2995d",
+     "duration_s": 1.416,
+     "active_s": 1.416,
+     "peak_dbfs": -4.55,
+     "rms_dbfs": -19.23,
+     "crest_db": 14.68,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 966.0,
+     "median_f0_hz": 207.8,
+     "f0_iqr_hz": 59.8,
+     "voiced_frame_fraction": 0.725,
+     "leading_silence_s": 0.0,
+     "trailing_silence_s": 0.0,
+     "words": 4,
+     "words_per_min": 169.5,
+     "asr": {
+      "transcript": "Is anyone still listening?",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "is anyone still listening",
+      "hyp_norm": "is anyone still listening",
+      "avg_logprob": -0.4433,
+      "transcribe_seconds": 1.281
+     }
+    },
+    {
+     "cue": "c04",
+     "speaker": "distant",
+     "provider": "piper",
+     "voice": {
+      "provider": "piper",
+      "voice": "en_US-ryan-high",
+      "lengthScale": 1,
+      "noiseScale": 0.5,
+      "noiseWScale": 0.6
+     },
+     "text": "We kept the light on. For thirty years, we kept it on.",
+     "file": "out/signal/audio/voice/c04.wav",
+     "sha256": "4e94545e2463cbaee460e0ea15a52651b0fa0d4133a9a35385bd96109a4acf8c",
+     "duration_s": 2.743,
+     "active_s": 2.741,
+     "peak_dbfs": -4.13,
+     "rms_dbfs": -19.18,
+     "crest_db": 15.05,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 893.3,
+     "median_f0_hz": 186.5,
+     "f0_iqr_hz": 60.1,
+     "voiced_frame_fraction": 0.613,
+     "leading_silence_s": 0.002,
+     "trailing_silence_s": 0.0,
+     "words": 12,
+     "words_per_min": 262.7,
+     "asr": {
+      "transcript": "We kept the light on. For 30 years, we kept it on.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "we kept the light on for thirty years we kept it on",
+      "hyp_norm": "we kept the light on for thirty years we kept it on",
+      "avg_logprob": -0.364,
+      "transcribe_seconds": 1.415
+     }
+    },
+    {
+     "cue": "c05",
+     "speaker": "operator",
+     "provider": "kokoro",
+     "voice": {
+      "provider": "kokoro",
+      "voice": "af_heart:0.78,bf_emma:0.22",
+      "speed": 1
+     },
+     "text": "Then we'll answer.",
+     "file": "out/signal/audio/voice/c05.wav",
+     "sha256": "0eabba66d1662ef13ab408429e55d6e5afcce54f2992edabd00907ffb1d01910",
+     "duration_s": 1.045,
+     "active_s": 0.956,
+     "peak_dbfs": -6.7,
+     "rms_dbfs": -19.5,
+     "crest_db": 12.79,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 795.5,
+     "median_f0_hz": 211.2,
+     "f0_iqr_hz": 45.8,
+     "voiced_frame_fraction": 0.745,
+     "leading_silence_s": 0.031,
+     "trailing_silence_s": 0.058,
+     "words": 3,
+     "words_per_min": 188.3,
+     "asr": {
+      "transcript": "Then we'll answer.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "then well answer",
+      "hyp_norm": "then well answer",
+      "avg_logprob": -0.4598,
+      "transcribe_seconds": 1.307
+     }
+    },
+    {
+     "cue": "c06",
+     "speaker": "operator",
+     "provider": "kokoro",
+     "voice": {
+      "provider": "kokoro",
+      "voice": "af_heart:0.78,bf_emma:0.22",
+      "speed": 1
+     },
+     "text": "Signal received.",
+     "file": "out/signal/audio/voice/c06.wav",
+     "sha256": "1b45a2b448e78c0b6e286f53a774f63e135f62050a7ec23093b685a149b1fcc8",
+     "duration_s": 1.13,
+     "active_s": 1.04,
+     "peak_dbfs": -5.22,
+     "rms_dbfs": -19.52,
+     "crest_db": 14.3,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 794.8,
+     "median_f0_hz": 209.5,
+     "f0_iqr_hz": 56.5,
+     "voiced_frame_fraction": 0.686,
+     "leading_silence_s": 0.026,
+     "trailing_silence_s": 0.064,
+     "words": 2,
+     "words_per_min": 115.4,
+     "asr": {
+      "transcript": "Signal received.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "signal received",
+      "hyp_norm": "signal received",
+      "avg_logprob": -0.6338,
+      "transcribe_seconds": 1.396
+     }
+    },
+    {
+     "cue": "c07",
+     "speaker": "narrator",
+     "provider": "piper",
+     "voice": {
+      "provider": "piper",
+      "voice": "en_US-lessac-high",
+      "lengthScale": 1.03,
+      "noiseScale": 0.5,
+      "noiseWScale": 0.6
+     },
+     "text": "Some signals are worth the wait.",
+     "file": "out/signal/audio/voice/c07.wav",
+     "sha256": "c92b356b28b0dd6dd053db87babf2b8082b9009cc0410131e996fb45a5285399",
+     "duration_s": 1.742,
+     "active_s": 1.693,
+     "peak_dbfs": -6.18,
+     "rms_dbfs": -19.27,
+     "crest_db": 13.09,
+     "clipped_samples": 0,
+     "spectral_centroid_hz": 986.1,
+     "median_f0_hz": 150.6,
+     "f0_iqr_hz": 53.9,
+     "voiced_frame_fraction": 0.732,
+     "leading_silence_s": 0.0,
+     "trailing_silence_s": 0.048,
+     "words": 6,
+     "words_per_min": 212.6,
+     "asr": {
+      "transcript": "Some signals are worth the wait.",
+      "wer": 0.0,
+      "substitutions": 0,
+      "deletions": 0,
+      "insertions": 0,
+      "errors": [],
+      "ref_norm": "some signals are worth the wait",
+      "hyp_norm": "some signals are worth the wait",
+      "avg_logprob": -0.4938,
+      "transcribe_seconds": 1.446
+     }
+    }
+   ],
+   "summary": {
+    "cues": 7,
+    "aggregate": {
+     "wer": 0.0,
+     "substitutions": 0,
+     "deletions": 0,
+     "insertions": 0,
+     "ref_words": 40
+    },
+    "exact_matches": 7,
+    "by_speaker": {
+     "operator": {
+      "provider": "kokoro",
+      "voice": {
+       "provider": "kokoro",
+       "voice": "af_heart:0.78,bf_emma:0.22",
+       "speed": 1
+      },
+      "cues": 4,
+      "aggregate": {
+       "wer": 0.0,
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "ref_words": 18
+      },
+      "mean_wer": 0.0
+     },
+     "distant": {
+      "provider": "piper",
+      "voice": {
+       "provider": "piper",
+       "voice": "en_US-ryan-high",
+       "lengthScale": 1,
+       "noiseScale": 0.5,
+       "noiseWScale": 0.6
+      },
+      "cues": 2,
+      "aggregate": {
+       "wer": 0.0,
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "ref_words": 16
+      },
+      "mean_wer": 0.0
+     },
+     "narrator": {
+      "provider": "piper",
+      "voice": {
+       "provider": "piper",
+       "voice": "en_US-lessac-high",
+       "lengthScale": 1.03,
+       "noiseScale": 0.5,
+       "noiseWScale": 0.6
+      },
+      "cues": 1,
+      "aggregate": {
+       "wer": 0.0,
+       "substitutions": 0,
+       "deletions": 0,
+       "insertions": 0,
+       "ref_words": 6
+      },
+      "mean_wer": 0.0
+     }
+    }
+   }
+  }
+ },
+ "provider_summary": {
+  "flite": {
+   "voices_tested": 5,
+   "mean_wer_take_a": 0.1286,
+   "mean_wer_take_b": 0.1286,
+   "min_wer": 0.0,
+   "max_wer": 0.2857,
+   "mean_wall_seconds": 1.19,
+   "mean_rtf": 0.241,
+   "mean_peak_rss_mb": 98.4,
+   "mean_median_f0_hz": 117.0,
+   "mean_spectral_centroid_hz": 490.4,
+   "byte_deterministic_voices": "5/5",
+   "word_alignment": "per-word synthesis (exact)"
+  },
+  "piper": {
+   "voices_tested": 3,
+   "mean_wer_take_a": 0.0,
+   "mean_wer_take_b": 0.0476,
+   "min_wer": 0.0,
+   "max_wer": 0.1429,
+   "mean_wall_seconds": 4.261,
+   "mean_rtf": 0.961,
+   "mean_peak_rss_mb": 266.3,
+   "mean_median_f0_hz": 171.6,
+   "mean_spectral_centroid_hz": 594.0,
+   "byte_deterministic_voices": "0/3",
+   "word_alignment": "syllable heuristic"
+  },
+  "kokoro": {
+   "voices_tested": 4,
+   "mean_wer_take_a": 0.0,
+   "mean_wer_take_b": 0.0,
+   "min_wer": 0.0,
+   "max_wer": 0.0,
+   "mean_wall_seconds": 7.661,
+   "mean_rtf": 1.604,
+   "mean_peak_rss_mb": 517.6,
+   "mean_median_f0_hz": 165.5,
+   "mean_spectral_centroid_hz": 563.3,
+   "byte_deterministic_voices": "0/4",
+   "word_alignment": "syllable heuristic"
+  }
+ },
+ "catalogue": {
+  "flite": {
+   "voices_total": 5,
+   "languages": [
+    "en-GB",
+    "en-US"
+   ],
+   "voice_list": [
+    "awb",
+    "rms",
+    "slt",
+    "kal",
+    "kal16"
+   ],
+   "engine_rate_hz": 16000,
+   "license": "Flite (BSD-like, CMU) \u2014 bundled with ffmpeg",
+   "runtime": "ffmpeg -f lavfi -i flite=... (no extra Python package)",
+   "word_alignment": "per-word synthesis",
+   "offline": true,
+   "download_mb": 0,
+   "notes": "1990s unit-selection/diphone synthesis; robotic prosody; legacy default of The Last Light."
+  },
+  "piper": {
+   "voices_total": 189,
+   "languages_total": 63,
+   "installed_voices": [
+    "en_US-lessac-high",
+    "en_US-libritts_r-medium",
+    "en_US-ryan-high"
+   ],
+   "engine_rate_hz": 22050,
+   "license": "piper-tts MIT; individual voice datasets vary (see voice MODEL_CARD)",
+   "runtime": "piper-tts 1.9.2 in .tools/py314 (Python 3.14 venv)",
+   "word_alignment": "syllable heuristic in lumen/audio/voice.py (engine returns audio only)",
+   "offline": true,
+   "models": {
+    "en_US-lessac-high": {
+     "model": {
+      "path": ".tools/voices/piper/en_US-lessac-high.onnx",
+      "exists": true,
+      "bytes": 113895201,
+      "mb": 108.6,
+      "sha256": "4cabf7c3a638017137f34a1516522032d4fe3f38228a843cc9b764ddcbcd9e09"
+     },
+     "config_bytes": 4883,
+     "num_speakers": 1,
+     "audio_sample_rate": 22050,
+     "espeak_voice": "en-us",
+     "inference_noise_scale": 0.667,
+     "inference_noise_w": 0.8
+    },
+    "en_US-libritts_r-medium": {
+     "model": {
+      "path": ".tools/voices/piper/en_US-libritts_r-medium.onnx",
+      "exists": true,
+      "bytes": 78580914,
+      "mb": 74.9,
+      "sha256": "10bb85e071d616fcf4071f369f1799d0491492ab3c5d552ec19fb548fac13195"
+     },
+     "config_bytes": 20123,
+     "num_speakers": 904,
+     "audio_sample_rate": 22050,
+     "espeak_voice": "en-us",
+     "inference_noise_scale": 0.333,
+     "inference_noise_w": 0.333
+    },
+    "en_US-ryan-high": {
+     "model": {
+      "path": ".tools/voices/piper/en_US-ryan-high.onnx",
+      "exists": true,
+      "bytes": 120786792,
+      "mb": 115.2,
+      "sha256": "b3990d7606e183ec8dbfba70a4607074f162de1a0c412e0180d1ff60bb154eca"
+     },
+     "config_bytes": 4166,
+     "num_speakers": 1,
+     "audio_sample_rate": 22050,
+     "espeak_voice": "en-us",
+     "inference_noise_scale": 0.667,
+     "inference_noise_w": 0.8
+    }
+   },
+   "notes": "VITS end-to-end ONNX; many languages/voices; default decoding samples noise (use noiseScale=0 to pin)."
+  },
+  "kokoro": {
+   "voices_total": 54,
+   "languages_total": 8,
+   "languages": [
+    "en-US",
+    "en-GB",
+    "es",
+    "fr",
+    "hi",
+    "it",
+    "ja",
+    "pt-BR",
+    "zh"
+   ],
+   "installed": "all 54 voices bundled in voices-v1.0.bin; linear blends of voice embeddings supported",
+   "engine_rate_hz": 24000,
+   "license": "Apache-2.0 (Kokoro-82M model, voices and kokoro-onnx package)",
+   "runtime": "kokoro-onnx 0.6.1 in .tools/py310 (Python 3.10 venv)",
+   "word_alignment": "syllable heuristic in lumen/audio/voice.py (engine returns audio only)",
+   "offline": true,
+   "models": {
+    "kokoro-v1.0.onnx": {
+     "path": ".tools/voices/kokoro/kokoro-v1.0.onnx",
+     "exists": true,
+     "bytes": 325505369,
+     "mb": 310.4,
+     "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+    },
+    "voices-v1.0.bin": {
+     "path": ".tools/voices/kokoro/voices-v1.0.bin",
+     "exists": true,
+     "bytes": 28214398,
+     "mb": 26.9,
+     "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    }
+   },
+   "notes": "82M-parameter open-weight model; fast on CPU; stochastic durations/noise per call (content cache pins takes)."
+  },
+  "asr_qa": {
+   "engine": "faster-whisper 1.2.1 / CTranslate2 int8, CPU",
+   "model": "base.en",
+   "runtime": ".tools/py310 (Python 3.10 venv)",
+   "license": "MIT (faster-whisper); Whisper model weights MIT (OpenAI)",
+   "model_cache": ".tools/voices/whisper",
+   "decode": "beam_size=5, language=en, vad_filter=False"
+  }
+ },
+ "asr": {
+  "model": "base.en",
+  "load_seconds": 0.89,
+  "wall_seconds": 71.99,
+  "files_transcribed": 47,
+  "total_audio_seconds": 172.9,
+  "mean_transcribe_seconds": 1.498
+ },
+ "totals": {
+  "raw_takes": 26,
+  "raw_audio_seconds": 122.33,
+  "experiment_wall_seconds": 187.5
+ }
+}

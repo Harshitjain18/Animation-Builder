@@ -1,0 +1,831 @@
+{
+ "generatedBy": "experiments/exp_render_v2_bench.mjs",
+ "timestamp": "2026-12-22T19:26:25.221Z",
+ "note": "All runs executed sequentially on the same machine. wall_seconds is measured around the whole CLI process (node startup, per-worker bundle build, Chrome launch, capture and encode). engine_capture_seconds is the engine-reported capture span (for sink=stream the engine reports the span through ffmpeg finish, so capture_effective_fps for streaming includes encoding). total_effective_fps = frames / wall_seconds is comparable across all conditions. decoded_frames_sha256 is the SHA-256 of ffmpeg framemd5 output (MD5 of every decoded frame), so it compares the actual picture content independent of container bytes.",
+ "environment": {
+  "platform": "Linux 7.0.0-44-generic x64",
+  "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+  "cpu_count": 8,
+  "mem_total_gb": 3.3,
+  "node": "v23.11.0",
+  "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2+esm5 Copyright (c) 2000-2025 the FFmpeg developers",
+  "chrome": "Google Chrome 158.0.8127.107"
+ },
+ "project": "the_last_light",
+ "slice": {
+  "from": 8.5,
+  "to": 10.5,
+  "frames": 48,
+  "fps": 24,
+  "shots": [
+   "stormWide: frames 204-215 (8.50-8.96s)",
+   "lampRoomTalk: frames 216-251 (9.00-10.46s)"
+  ],
+  "format": "jpeg q95, subtitles off, video only (no mux)",
+  "resolution": "1920x1080"
+ },
+ "conditions": [
+  "legacy-file-1w",
+  "legacy-file-2w",
+  "legacy-file-3w",
+  "v2-file-1w",
+  "v2-file-2w",
+  "v2-file-3w",
+  "v2-stream-1w",
+  "v2-stream-2w",
+  "v2-stream-3w",
+  "v2-file-2w-repeat"
+ ],
+ "runs": [
+  {
+   "id": "legacy-file-1w",
+   "engine": "legacy",
+   "sink": "file",
+   "workers": 1,
+   "repeat": 1,
+   "scheduler": "static-chunks",
+   "wall_seconds": 21.58,
+   "engine_capture_seconds": 16.95,
+   "non_capture_seconds": 4.63,
+   "capture_effective_fps": 2.83,
+   "total_effective_fps": 2.22,
+   "frame_ms_per_worker_avg": 353.1,
+   "worker_stats": {
+    "count": 1,
+    "frames_per_worker": [
+     48
+    ],
+    "min_frames": 48,
+    "max_frames": 48,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     322
+    ],
+    "mean_avg_ms_per_frame": 322,
+    "p95_ms_per_worker": [
+     443.4
+    ]
+   },
+   "frames_on_disk": 48,
+   "frames_disk_bytes": 12093846,
+   "frames_disk_mb": 11.53,
+   "frame_files_sha256": "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757",
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/legacy-file-1w/legacy-file-1w.mp4"
+  },
+  {
+   "id": "legacy-file-2w",
+   "engine": "legacy",
+   "sink": "file",
+   "workers": 2,
+   "repeat": 1,
+   "scheduler": "static-chunks",
+   "wall_seconds": 17.59,
+   "engine_capture_seconds": 12.66,
+   "non_capture_seconds": 4.93,
+   "capture_effective_fps": 3.79,
+   "total_effective_fps": 2.73,
+   "frame_ms_per_worker_avg": 527.5,
+   "worker_stats": {
+    "count": 2,
+    "frames_per_worker": [
+     24,
+     24
+    ],
+    "min_frames": 24,
+    "max_frames": 24,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     343.3,
+     453.6
+    ],
+    "mean_avg_ms_per_frame": 398.4,
+    "p95_ms_per_worker": [
+     592.8,
+     561.6
+    ]
+   },
+   "frames_on_disk": 48,
+   "frames_disk_bytes": 12093846,
+   "frames_disk_mb": 11.53,
+   "frame_files_sha256": "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757",
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/legacy-file-2w/legacy-file-2w.mp4"
+  },
+  {
+   "id": "legacy-file-3w",
+   "engine": "legacy",
+   "sink": "file",
+   "workers": 3,
+   "repeat": 1,
+   "scheduler": "static-chunks",
+   "wall_seconds": 15.92,
+   "engine_capture_seconds": 11.32,
+   "non_capture_seconds": 4.6,
+   "capture_effective_fps": 4.24,
+   "total_effective_fps": 3.01,
+   "frame_ms_per_worker_avg": 707.5,
+   "worker_stats": {
+    "count": 3,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ],
+    "min_frames": 16,
+    "max_frames": 16,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     388.9,
+     560.7,
+     559.4
+    ],
+    "mean_avg_ms_per_frame": 503,
+    "p95_ms_per_worker": [
+     652.1,
+     730,
+     771.7
+    ]
+   },
+   "frames_on_disk": 48,
+   "frames_disk_bytes": 12093846,
+   "frames_disk_mb": 11.53,
+   "frame_files_sha256": "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757",
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/legacy-file-3w/legacy-file-3w.mp4"
+  },
+  {
+   "id": "v2-file-1w",
+   "engine": "v2",
+   "sink": "file",
+   "workers": 1,
+   "repeat": 1,
+   "scheduler": "dynamic-queue",
+   "wall_seconds": 20.41,
+   "engine_capture_seconds": 15.73,
+   "non_capture_seconds": 4.68,
+   "capture_effective_fps": 3.05,
+   "total_effective_fps": 2.35,
+   "frame_ms_per_worker_avg": 327.7,
+   "worker_stats": {
+    "count": 1,
+    "frames_per_worker": [
+     48
+    ],
+    "min_frames": 48,
+    "max_frames": 48,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     297.2
+    ],
+    "mean_avg_ms_per_frame": 297.2,
+    "p95_ms_per_worker": [
+     444.2
+    ]
+   },
+   "frames_on_disk": 48,
+   "frames_disk_bytes": 12093846,
+   "frames_disk_mb": 11.53,
+   "frame_files_sha256": "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757",
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/v2-file-1w/v2-file-1w.mp4"
+  },
+  {
+   "id": "v2-file-2w",
+   "engine": "v2",
+   "sink": "file",
+   "workers": 2,
+   "repeat": 1,
+   "scheduler": "dynamic-queue",
+   "wall_seconds": 15.76,
+   "engine_capture_seconds": 11.04,
+   "non_capture_seconds": 4.72,
+   "capture_effective_fps": 4.35,
+   "total_effective_fps": 3.05,
+   "frame_ms_per_worker_avg": 460,
+   "worker_stats": {
+    "count": 2,
+    "frames_per_worker": [
+     24,
+     24
+    ],
+    "min_frames": 24,
+    "max_frames": 24,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     378.7,
+     378.5
+    ],
+    "mean_avg_ms_per_frame": 378.6,
+    "p95_ms_per_worker": [
+     487.4,
+     504.8
+    ]
+   },
+   "frames_on_disk": 48,
+   "frames_disk_bytes": 12093846,
+   "frames_disk_mb": 11.53,
+   "frame_files_sha256": "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757",
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/v2-file-2w/v2-file-2w.mp4"
+  },
+  {
+   "id": "v2-file-3w",
+   "engine": "v2",
+   "sink": "file",
+   "workers": 3,
+   "repeat": 1,
+   "scheduler": "dynamic-queue",
+   "wall_seconds": 15.07,
+   "engine_capture_seconds": 9.8,
+   "non_capture_seconds": 5.27,
+   "capture_effective_fps": 4.9,
+   "total_effective_fps": 3.19,
+   "frame_ms_per_worker_avg": 612.5,
+   "worker_stats": {
+    "count": 3,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ],
+    "min_frames": 16,
+    "max_frames": 16,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     483,
+     478.5,
+     474.3
+    ],
+    "mean_avg_ms_per_frame": 478.6,
+    "p95_ms_per_worker": [
+     726.8,
+     682.2,
+     677.6
+    ]
+   },
+   "frames_on_disk": 48,
+   "frames_disk_bytes": 12093846,
+   "frames_disk_mb": 11.53,
+   "frame_files_sha256": "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757",
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/v2-file-3w/v2-file-3w.mp4"
+  },
+  {
+   "id": "v2-stream-1w",
+   "engine": "v2",
+   "sink": "stream",
+   "workers": 1,
+   "repeat": 1,
+   "scheduler": "dynamic-queue",
+   "wall_seconds": 21.62,
+   "engine_capture_seconds": 20.65,
+   "non_capture_seconds": 0.97,
+   "capture_effective_fps": 2.32,
+   "total_effective_fps": 2.22,
+   "frame_ms_per_worker_avg": 430.2,
+   "worker_stats": {
+    "count": 1,
+    "frames_per_worker": [
+     48
+    ],
+    "min_frames": 48,
+    "max_frames": 48,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     330.2
+    ],
+    "mean_avg_ms_per_frame": 330.2,
+    "p95_ms_per_worker": [
+     490.1
+    ]
+   },
+   "frames_on_disk": 0,
+   "frames_disk_bytes": 0,
+   "frames_disk_mb": 0,
+   "frame_files_sha256": null,
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/v2-stream-1w/v2-stream-1w.mp4"
+  },
+  {
+   "id": "v2-stream-2w",
+   "engine": "v2",
+   "sink": "stream",
+   "workers": 2,
+   "repeat": 1,
+   "scheduler": "dynamic-queue",
+   "wall_seconds": 15.87,
+   "engine_capture_seconds": 14.85,
+   "non_capture_seconds": 1.02,
+   "capture_effective_fps": 3.23,
+   "total_effective_fps": 3.02,
+   "frame_ms_per_worker_avg": 618.8,
+   "worker_stats": {
+    "count": 2,
+    "frames_per_worker": [
+     25,
+     23
+    ],
+    "min_frames": 23,
+    "max_frames": 25,
+    "imbalance_frames": 2,
+    "avg_ms_per_frame_per_worker": [
+     382.3,
+     409
+    ],
+    "mean_avg_ms_per_frame": 395.7,
+    "p95_ms_per_worker": [
+     576.7,
+     559.5
+    ]
+   },
+   "frames_on_disk": 0,
+   "frames_disk_bytes": 0,
+   "frames_disk_mb": 0,
+   "frame_files_sha256": null,
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/v2-stream-2w/v2-stream-2w.mp4"
+  },
+  {
+   "id": "v2-stream-3w",
+   "engine": "v2",
+   "sink": "stream",
+   "workers": 3,
+   "repeat": 1,
+   "scheduler": "dynamic-queue",
+   "wall_seconds": 16.46,
+   "engine_capture_seconds": 15.29,
+   "non_capture_seconds": 1.17,
+   "capture_effective_fps": 3.14,
+   "total_effective_fps": 2.92,
+   "frame_ms_per_worker_avg": 955.6,
+   "worker_stats": {
+    "count": 3,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ],
+    "min_frames": 16,
+    "max_frames": 16,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     558.8,
+     542.8,
+     555.9
+    ],
+    "mean_avg_ms_per_frame": 552.5,
+    "p95_ms_per_worker": [
+     943.2,
+     855,
+     810
+    ]
+   },
+   "frames_on_disk": 0,
+   "frames_disk_bytes": 0,
+   "frames_disk_mb": 0,
+   "frame_files_sha256": null,
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/v2-stream-3w/v2-stream-3w.mp4"
+  },
+  {
+   "id": "v2-file-2w-repeat",
+   "engine": "v2",
+   "sink": "file",
+   "workers": 2,
+   "repeat": 2,
+   "scheduler": "dynamic-queue",
+   "wall_seconds": 18.49,
+   "engine_capture_seconds": 13.03,
+   "non_capture_seconds": 5.46,
+   "capture_effective_fps": 3.68,
+   "total_effective_fps": 2.6,
+   "frame_ms_per_worker_avg": 542.9,
+   "worker_stats": {
+    "count": 2,
+    "frames_per_worker": [
+     24,
+     24
+    ],
+    "min_frames": 24,
+    "max_frames": 24,
+    "imbalance_frames": 0,
+    "avg_ms_per_frame_per_worker": [
+     450.8,
+     450.3
+    ],
+    "mean_avg_ms_per_frame": 450.5,
+    "p95_ms_per_worker": [
+     664.6,
+     621.2
+    ]
+   },
+   "frames_on_disk": 48,
+   "frames_disk_bytes": 12093846,
+   "frames_disk_mb": 11.53,
+   "frame_files_sha256": "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757",
+   "mp4_bytes": 1647935,
+   "mp4_sha256": "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031",
+   "decoded_frames_sha256": "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8",
+   "decoded_frames": 48,
+   "codec": "h264",
+   "pix_fmt": "yuvj420p",
+   "size": "1920x1080",
+   "nb_frames": 48,
+   "output": "/home/harshit/Documents/Try/.scratch/render_v2_bench/v2-file-2w-repeat/v2-file-2w-repeat.mp4"
+  }
+ ],
+ "comparison": {
+  "1w": {
+   "legacy_file": {
+    "wall": 21.58,
+    "capture": 16.95,
+    "cap_fps": 2.83,
+    "total_fps": 2.22,
+    "imbalance": 0,
+    "frames_per_worker": [
+     48
+    ]
+   },
+   "v2_file": {
+    "wall": 20.41,
+    "capture": 15.73,
+    "cap_fps": 3.05,
+    "total_fps": 2.35,
+    "imbalance": 0,
+    "frames_per_worker": [
+     48
+    ]
+   },
+   "v2_stream": {
+    "wall": 21.62,
+    "capture": 20.65,
+    "cap_fps": 2.32,
+    "total_fps": 2.22,
+    "imbalance": 0,
+    "frames_per_worker": [
+     48
+    ]
+   },
+   "v2_file_wall_speedup_vs_legacy": 1.06,
+   "v2_stream_wall_speedup_vs_legacy": 1,
+   "both_wall_speedup_vs_legacy": 1
+  },
+  "2w": {
+   "legacy_file": {
+    "wall": 17.59,
+    "capture": 12.66,
+    "cap_fps": 3.79,
+    "total_fps": 2.73,
+    "imbalance": 0,
+    "frames_per_worker": [
+     24,
+     24
+    ]
+   },
+   "v2_file": {
+    "wall": 15.76,
+    "capture": 11.04,
+    "cap_fps": 4.35,
+    "total_fps": 3.05,
+    "imbalance": 0,
+    "frames_per_worker": [
+     24,
+     24
+    ]
+   },
+   "v2_stream": {
+    "wall": 15.87,
+    "capture": 14.85,
+    "cap_fps": 3.23,
+    "total_fps": 3.02,
+    "imbalance": 2,
+    "frames_per_worker": [
+     25,
+     23
+    ]
+   },
+   "v2_file_wall_speedup_vs_legacy": 1.12,
+   "v2_stream_wall_speedup_vs_legacy": 1.11,
+   "both_wall_speedup_vs_legacy": 1.11
+  },
+  "3w": {
+   "legacy_file": {
+    "wall": 15.92,
+    "capture": 11.32,
+    "cap_fps": 4.24,
+    "total_fps": 3.01,
+    "imbalance": 0,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ]
+   },
+   "v2_file": {
+    "wall": 15.07,
+    "capture": 9.8,
+    "cap_fps": 4.9,
+    "total_fps": 3.19,
+    "imbalance": 0,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ]
+   },
+   "v2_stream": {
+    "wall": 16.46,
+    "capture": 15.29,
+    "cap_fps": 3.14,
+    "total_fps": 2.92,
+    "imbalance": 0,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ]
+   },
+   "v2_file_wall_speedup_vs_legacy": 1.06,
+   "v2_stream_wall_speedup_vs_legacy": 0.97,
+   "both_wall_speedup_vs_legacy": 0.97
+  }
+ },
+ "scaling": {
+  "legacy_file": [
+   {
+    "workers": 1,
+    "id": "legacy-file-1w",
+    "wall_seconds": 21.58,
+    "capture_seconds": 16.95,
+    "capture_effective_fps": 2.83,
+    "total_effective_fps": 2.22,
+    "frames_per_worker": [
+     48
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 322,
+    "capture_speedup_vs_1w": 1,
+    "total_speedup_vs_1w": 1
+   },
+   {
+    "workers": 2,
+    "id": "legacy-file-2w",
+    "wall_seconds": 17.59,
+    "capture_seconds": 12.66,
+    "capture_effective_fps": 3.79,
+    "total_effective_fps": 2.73,
+    "frames_per_worker": [
+     24,
+     24
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 398.4,
+    "capture_speedup_vs_1w": 1.34,
+    "total_speedup_vs_1w": 1.23
+   },
+   {
+    "workers": 3,
+    "id": "legacy-file-3w",
+    "wall_seconds": 15.92,
+    "capture_seconds": 11.32,
+    "capture_effective_fps": 4.24,
+    "total_effective_fps": 3.01,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 503,
+    "capture_speedup_vs_1w": 1.5,
+    "total_speedup_vs_1w": 1.36
+   }
+  ],
+  "v2_file": [
+   {
+    "workers": 1,
+    "id": "v2-file-1w",
+    "wall_seconds": 20.41,
+    "capture_seconds": 15.73,
+    "capture_effective_fps": 3.05,
+    "total_effective_fps": 2.35,
+    "frames_per_worker": [
+     48
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 297.2,
+    "capture_speedup_vs_1w": 1,
+    "total_speedup_vs_1w": 1
+   },
+   {
+    "workers": 2,
+    "id": "v2-file-2w",
+    "wall_seconds": 15.76,
+    "capture_seconds": 11.04,
+    "capture_effective_fps": 4.35,
+    "total_effective_fps": 3.05,
+    "frames_per_worker": [
+     24,
+     24
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 378.6,
+    "capture_speedup_vs_1w": 1.43,
+    "total_speedup_vs_1w": 1.3
+   },
+   {
+    "workers": 3,
+    "id": "v2-file-3w",
+    "wall_seconds": 15.07,
+    "capture_seconds": 9.8,
+    "capture_effective_fps": 4.9,
+    "total_effective_fps": 3.19,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 478.6,
+    "capture_speedup_vs_1w": 1.61,
+    "total_speedup_vs_1w": 1.36
+   }
+  ],
+  "v2_stream": [
+   {
+    "workers": 1,
+    "id": "v2-stream-1w",
+    "wall_seconds": 21.62,
+    "capture_seconds": 20.65,
+    "capture_effective_fps": 2.32,
+    "total_effective_fps": 2.22,
+    "frames_per_worker": [
+     48
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 330.2,
+    "capture_speedup_vs_1w": 1,
+    "total_speedup_vs_1w": 1
+   },
+   {
+    "workers": 2,
+    "id": "v2-stream-2w",
+    "wall_seconds": 15.87,
+    "capture_seconds": 14.85,
+    "capture_effective_fps": 3.23,
+    "total_effective_fps": 3.02,
+    "frames_per_worker": [
+     25,
+     23
+    ],
+    "imbalance_frames": 2,
+    "mean_avg_ms_per_frame": 395.7,
+    "capture_speedup_vs_1w": 1.39,
+    "total_speedup_vs_1w": 1.36
+   },
+   {
+    "workers": 3,
+    "id": "v2-stream-3w",
+    "wall_seconds": 16.46,
+    "capture_seconds": 15.29,
+    "capture_effective_fps": 3.14,
+    "total_effective_fps": 2.92,
+    "frames_per_worker": [
+     16,
+     16,
+     16
+    ],
+    "imbalance_frames": 0,
+    "mean_avg_ms_per_frame": 552.5,
+    "capture_speedup_vs_1w": 1.35,
+    "total_speedup_vs_1w": 1.32
+   }
+  ]
+ },
+ "equivalence": {
+  "frame_jpegs_identical_across_all_file_runs": true,
+  "distinct_frame_hashes": [
+   "605cfb69a6886364926556c8c86f96b14e1d1df6af8a684a535268a20980a757"
+  ],
+  "decoded_video_identical_across_all_runs": true,
+  "distinct_decoded_hashes": [
+   "ea8806b503be36de26ac1c239be81e2bc797deb7b7272df48c436cba6118d4c8"
+  ],
+  "mp4_file_identical_across_all_runs": true,
+  "distinct_mp4_hashes": [
+   "914b103eb84cb90157799a329a26a7df9b95f26feb793da67746396d48cd3031"
+  ],
+  "legacy_vs_v2_file_2w": {
+   "frames_identical": true,
+   "decoded_identical": true,
+   "mp4_identical": true,
+   "size_legacy_bytes": 1647935,
+   "size_v2_bytes": 1647935
+  },
+  "v2_file_vs_v2_stream_2w": {
+   "decoded_identical": true,
+   "mp4_identical": true,
+   "size_file_bytes": 1647935,
+   "size_stream_bytes": 1647935,
+   "disk_frames_mb_file": 11.53,
+   "disk_frames_mb_stream": 0
+  },
+  "v2_repeat_2w": {
+   "mp4_identical": true,
+   "frames_identical": true,
+   "decoded_identical": true
+  }
+ },
+ "reference_full_film_runs": {
+  "the_last_light_legacy_full": {
+   "source": "out/reports/render_final.json",
+   "engine": "legacy (tools/render.js)",
+   "scheduler": "static-chunks",
+   "sink": "file",
+   "frames": 1884,
+   "workers": 2,
+   "resolution": "1920x1080",
+   "capture_seconds": 450.25,
+   "capture_effective_fps": 4.18,
+   "subtitles": true,
+   "output": "out/the_last_light.mp4"
+  },
+  "signal_v2_full": {
+   "source": "out/signal/reports/render.json",
+   "engine": "v2 (lumen/render/engine.js)",
+   "scheduler": "dynamic-queue",
+   "sink": "file",
+   "frames": 732,
+   "workers": 2,
+   "resolution": "1280x720",
+   "capture_seconds": 80.55,
+   "capture_effective_fps": 9.09,
+   "subtitles": true,
+   "output": "out/signal/signal.mp4"
+  }
+ }
+}

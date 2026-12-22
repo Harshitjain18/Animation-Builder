@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Studio — The Last Light</title>
+<style>
+  :root {
+    --bg: #05070f; --panel: #0b1120; --panel2: #0e1629; --line: rgba(148, 177, 224, .14);
+    --text: #e9eefb; --muted: #8595b5; --gold: #ffd58a; --gold2: #f2b35c; --cyan: #6ee7ff;
+    --violet: #9d8cff; --red: #ff7b7b; --green: #7ee2a8;
+    --font: 'Lato', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --serif: 'C059', 'Liberation Serif', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow: hidden; }
+  body { background:
+      radial-gradient(1200px 600px at 18% -10%, rgba(80, 110, 220, .20), transparent 60%),
+      radial-gradient(900px 500px at 92% 0%, rgba(255, 180, 90, .10), transparent 60%),
+      linear-gradient(180deg, #070b16 0%, #04060d 100%); }
+  #app { display: flex; flex-direction: column; height: 100vh; min-height: 560px; }
+  header { display: flex; align-items: center; gap: 22px; padding: 14px 26px 12px; border-bottom: 1px solid var(--line); flex: none; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px;
+    background: linear-gradient(145deg, rgba(255, 213, 138, .22), rgba(110, 231, 255, .10)); border: 1px solid rgba(255, 213, 138, .45);
+    color: var(--gold); font-size: 19px; text-shadow: 0 0 14px rgba(255, 210, 130, .8); }
+  .brand .name { font-weight: 800; letter-spacing: 2.4px; font-size: 15px; }
+  .brand .name span { color: var(--gold); font-weight: 600; }
+  .brand .tag { font-size: 11px; color: var(--muted); letter-spacing: 1.6px; text-transform: uppercase; margin-top: 2px; }
+  .hdr-title { font-family: var(--serif); font-size: 21px; font-weight: 700; letter-spacing: 1.4px; white-space: nowrap; }
+  .hdr-title span { font-family: var(--font); font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: .3px; margin-left: 10px; }
+  .badges { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .badge { font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: #b9c7e2; padding: 5px 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .025); white-space: nowrap; }
+  .badge b { color: var(--gold); font-weight: 700; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 308px; gap: 16px; padding: 14px 22px 16px; }
+  .viewer { min-width: 0; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .screen { position: relative; flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; background: #000;
+    border: 1px solid rgba(255, 213, 138, .22); box-shadow: 0 18px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .6) inset, 0 0 44px rgba(255, 200, 110, .06); }
+  #stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #stage svg { width: 100%; height: 100%; display: block; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); letter-spacing: 2px; font-size: 13px; text-transform: uppercase; background: #03050c; z-index: 3; }
+  #loading.hide { display: none; }
+  .corner { position: absolute; z-index: 2; font-size: 11px; letter-spacing: 1.2px; color: rgba(255, 255, 255, .62); background: rgba(4, 7, 15, .55);
+    backdrop-filter: blur(6px); padding: 5px 9px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, .08); pointer-events: none; }
+  .corner.tl { left: 10px; top: 10px; } .corner.tr { right: 10px; top: 10px; font-variant-numeric: tabular-nums; }
+  .corner.br { right: 10px; bottom: 10px; color: var(--gold); border-color: rgba(255, 213, 138, .25); }
+  .transport { display: flex; align-items: center; gap: 10px; flex: none; padding: 0 2px; }
+  .btn { appearance: none; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--text);
+    height: 36px; padding: 0 12px; border-radius: 9px; cursor: pointer; font-family: var(--font); font-size: 12.5px; font-weight: 600;
+    letter-spacing: .3px; display: inline-flex; align-items: center; gap: 7px; transition: all .15s ease; white-space: nowrap; }
+  .btn:hover { background: rgba(255, 213, 138, .10); border-color: rgba(255, 213, 138, .4); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { width: 46px; justify-content: center; background: linear-gradient(160deg, #ffe2a8, #e9a64e); color: #24180a; border-color: transparent; font-size: 15px; box-shadow: 0 4px 18px rgba(240, 170, 80, .32); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.on { border-color: rgba(110, 231, 255, .5); color: var(--cyan); background: rgba(110, 231, 255, .08); }
+  .timecode { font-variant-numeric: tabular-nums; font-size: 13px; letter-spacing: .4px; color: #cdd8ee; margin-left: 4px; white-space: nowrap; }
+  .timecode b { color: var(--gold); font-weight: 700; }
+  .timecode span { color: var(--muted); }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { appearance: none; border: 0; background: transparent; color: var(--muted); height: 34px; padding: 0 9px; cursor: pointer; font: 600 11.5px var(--font); }
+  .seg button.active { background: rgba(255, 213, 138, .14); color: var(--gold); }
+  .timeline-wrap { position: relative; flex: none; height: 112px; border-radius: 12px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(14, 22, 41, .92), rgba(8, 12, 24, .92)); overflow: hidden; cursor: pointer; user-select: none; }
+  #tlCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--gold); box-shadow: 0 0 12px rgba(255, 213, 138, .9); pointer-events: none; will-change: left; }
+  #playhead::before { content: ''; position: absolute; left: -5px; top: -1px; border: 6px solid transparent; border-top-color: var(--gold); }
+  .tl-legend { position: absolute; right: 10px; bottom: 6px; display: flex; gap: 10px; font-size: 10px; color: var(--muted); letter-spacing: .4px; pointer-events: none; }
+  .tl-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .chips { display: flex; gap: 7px; flex-wrap: wrap; flex: none; }
+  .chip { border: 1px solid var(--line); background: rgba(255, 255, 255, .025); border-radius: 9px; padding: 6px 10px; cursor: pointer;
+    font-size: 11.5px; color: #b7c4de; display: flex; align-items: center; gap: 7px; transition: all .15s ease; }
+  .chip i { font-style: normal; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chip:hover { border-color: rgba(255, 213, 138, .35); color: var(--text); }
+  .chip.active { border-color: rgba(255, 213, 138, .65); background: rgba(255, 213, 138, .10); color: var(--gold); }
+  .chip.active i { color: var(--gold); }
+  aside { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px; scrollbar-width: thin; scrollbar-color: #253355 transparent; }
+  .card { background: linear-gradient(180deg, rgba(14, 22, 41, .92), rgba(9, 14, 27, .92)); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; }
+  .card h3 { margin: 0 0 10px; font-size: 10.5px; letter-spacing: 1.7px; text-transform: uppercase; color: var(--muted); font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+  .card h3 em { font-style: normal; color: var(--gold); letter-spacing: .6px; font-weight: 600; font-size: 10.5px; }
+  .kv { display: grid; grid-template-columns: 86px 1fr; row-gap: 7px; column-gap: 8px; font-size: 12.5px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; color: #dbe4f6; font-variant-numeric: tabular-nums; word-break: break-word; }
+  .kv dd b { color: var(--gold); font-weight: 700; }
+  .shots { display: flex; flex-direction: column; gap: 5px; }
+  .shot { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+  .shot:hover { background: rgba(255, 255, 255, .035); }
+  .shot.active { background: rgba(255, 213, 138, .09); border-color: rgba(255, 213, 138, .35); }
+  .shot .num { width: 20px; height: 20px; border-radius: 6px; background: rgba(255, 255, 255, .06); display: grid; place-items: center; font-size: 10px; color: var(--muted); flex: none; }
+  .shot.active .num { background: rgba(255, 213, 138, .22); color: var(--gold); }
+  .shot .nm { font-size: 12.5px; font-weight: 600; }
+  .shot .sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .shot .dur { margin-left: auto; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .line-row { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; padding: 6px 0; border-bottom: 1px dashed rgba(148, 177, 224, .12); }
+  .line-row:last-child { border-bottom: 0; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex: none; box-shadow: 0 0 8px currentColor; }
+  .line-row .who { font-weight: 700; font-size: 11.5px; flex: none; width: 62px; }
+  .line-row .txt { color: #c3cfe6; line-height: 1.35; }
+  .line-row .tt { margin-left: auto; color: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; flex: none; padding-left: 6px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .actions .btn { justify-content: center; height: 33px; font-size: 11.5px; padding: 0 8px; }
+  .footnote { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .footnote b { color: #cbd6ec; font-weight: 600; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); background: rgba(10, 16, 30, .95); border: 1px solid rgba(255, 213, 138, .45);
+    color: var(--gold); padding: 9px 16px; border-radius: 999px; font-size: 12.5px; opacity: 0; transition: all .25s ease; pointer-events: none; z-index: 9; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 1120px) { main { grid-template-columns: 1fr; } aside { display: none; } .badges { display: none; } }
+  @media (max-height: 760px) { .timeline-wrap { height: 92px; } header { padding: 9px 20px; } main { padding: 10px 18px 12px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="mark">✦</div>
+      <div><div class="name">LUMEN <span>ENGINE</span></div><div class="tag">code-only film studio</div></div>
+    </div>
+    <div class="hdr-title">The Last Light <span id="hdrScene"></span></div>
+    <div class="badges">
+      <span class="badge"><b>100%</b> SVG frames</span>
+      <span class="badge"><b>0</b> samples, assets, recordings</span>
+      <span class="badge" id="badgeMeta">1920×1080 · 24 fps</span>
+    </div>
+  </header>
+  <main>
+    <section class="viewer">
+      <div class="screen">
+        <div id="stage"></div>
+        <div class="corner tl" id="cornerLabel">—</div>
+        <div class="corner tr" id="cornerTc">00:00.00</div>
+        <div class="corner br" id="cornerShot">—</div>
+        <div id="loading">compiling the film in your browser…</div>
+      </div>
+      <div class="transport">
+        <button class="btn" id="btnStart" title="Restart (Home)">⏮</button>
+        <button class="btn" id="btnPrev" title="Previous shot ( [ )">◀◀</button>
+        <button class="btn primary" id="btnPlay" title="Play / Pause (Space)">▶</button>
+        <button class="btn" id="btnNext" title="Next shot ( ] )">▶▶</button>
+        <div class="timecode"><b id="tcNow">00:00.00</b><span> / 01:18.50</span></div>
+        <div class="spacer"></div>
+        <div class="seg" id="rateSeg" title="Playback speed">
+          <button data-rate="0.5">0.5×</button><button data-rate="1" class="active">1×</button><button data-rate="1.5">1.5×</button>
+        </div>
+        <button class="btn on" id="btnSubs" title="Toggle subtitles (S)">CC Subtitles</button>
+        <button class="btn on" id="btnAudio" title="Toggle sound (M)">♪ Sound</button>
+      </div>
+      <div class="timeline-wrap" id="tlWrap">
+        <canvas id="tlCanvas"></canvas>
+        <div id="playhead" style="left:0"></div>
+        <div class="tl-legend"><span><i style="background:var(--gold)"></i>dialogue</span><span><i style="background:var(--cyan)"></i>SFX / score cues</span><span><i style="background:rgba(160,180,220,.5)"></i>waveform</span></div>
+      </div>
+      <div class="chips" id="chapters"></div>
+    </section>
+    <aside>
+      <div class="card">
+        <h3>Live frame <em id="inspFrame">#0000</em></h3>
+        <dl class="kv">
+          <dt>Scene</dt><dd id="inspScene">—</dd>
+          <dt>Shot</dt><dd id="inspShot">—</dd>
+          <dt>Local time</dt><dd id="inspLocal">—</dd>
+          <dt>SVG markup</dt><dd id="inspSvg">—</dd>
+          <dt>DOM nodes</dt><dd id="inspNodes">—</dd>
+          <dt>Frame time</dt><dd id="inspPerf">—</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>Dialogue in this shot <em id="castHint">lip-synced</em></h3>
+        <div id="lines"></div>
+      </div>
+      <div class="card">
+        <h3>Shot list <em id="shotCount">7 shots</em></h3>
+        <div class="shots" id="shotList"></div>
+      </div>
+      <div class="card">
+        <h3>Frame tools</h3>
+        <div class="actions">
+          <button class="btn" id="btnPng" title="Save the current frame as a 1920×1080 PNG">⤓ Save PNG</button>
+          <button class="btn" id="btnSvg" title="Copy the current frame's SVG markup">⧉ Copy SVG</button>
+        </div>
+        <div class="footnote" style="margin-top:10px">Every frame is a pure function of time: <b>renderFrame(t) → SVG</b>. No canvas 2D drawing, no bitmaps, no external assets.</div>
+      </div>
+      <div class="card">
+        <h3>Shortcuts</h3>
+        <div class="footnote"><b>Space</b> play/pause · <b>←/→</b> ±1s (Shift ±5s) · <b>[ / ]</b> previous / next shot · <b>S</b> subtitles · <b>M</b> mute · <b>Home</b> restart</div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="toast"></div>
+<audio id="audio" src="../out/audio/the_last_light_master.wav" preload="auto"></audio>
+<script src="./studio.bundle.js"></script>
+</body>
+</html>

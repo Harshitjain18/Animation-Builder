@@ -1,0 +1,114 @@
+{
+ "generatedBy": "experiments/exp_font_dependency.py",
+ "note": "Headless Chrome (--headless=new --screenshot) renders the generated HTML through three fontconfig environments. no_lato_c059 = only DejaVu + Liberation Serif installed; no_fonts = empty font directory. Byte differences come from text rasterisation; the non-text control frame is identical in every environment.",
+ "chrome": "Google Chrome 158.0.8127.107",
+ "system_font_matches": {
+  "Lato": "/usr/share/fonts/truetype/lato/Lato-Regular.ttf",
+  "C059": "/usr/share/fonts/opentype/urw-base35/C059-Roman.otf",
+  "Liberation Serif": "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+  "DejaVu Sans": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+ },
+ "rows": [
+  {
+   "label": "subtitle_c01",
+   "t": 2.5,
+   "description": "subtitle text (Lato 600)",
+   "variants": {
+    "no_lato_c059": {
+     "same_shape": true,
+     "identical_bytes": false,
+     "differing_pixels": 86335,
+     "differing_fraction": 0.04164,
+     "mean_abs_diff_all_pixels": 3.2405,
+     "max_channel_diff": 250,
+     "diff_bbox_xyxy": [
+      22,
+      782,
+      1619,
+      1009
+     ]
+    },
+    "no_fonts": {
+     "same_shape": true,
+     "identical_bytes": false,
+     "differing_pixels": 68792,
+     "differing_fraction": 0.03318,
+     "mean_abs_diff_all_pixels": 1.9136,
+     "max_channel_diff": 246,
+     "diff_bbox_xyxy": [
+      445,
+      892,
+      1473,
+      1007
+     ]
+    }
+   }
+  },
+  {
+   "label": "endcard_77",
+   "t": 77.0,
+   "description": "end-card title + credits (Lato 600 / C059 700)",
+   "variants": {
+    "no_lato_c059": {
+     "same_shape": true,
+     "identical_bytes": false,
+     "differing_pixels": 132007,
+     "differing_fraction": 0.06366,
+     "mean_abs_diff_all_pixels": 4.4315,
+     "max_channel_diff": 245,
+     "diff_bbox_xyxy": [
+      390,
+      380,
+      1517,
+      711
+     ]
+    },
+    "no_fonts": {
+     "same_shape": true,
+     "identical_bytes": false,
+     "differing_pixels": 128354,
+     "differing_fraction": 0.0619,
+     "mean_abs_diff_all_pixels": 3.537,
+     "max_channel_diff": 242,
+     "diff_bbox_xyxy": [
+      390,
+      380,
+      1517,
+      711
+     ]
+    }
+   }
+  },
+  {
+   "label": "sky_control_45",
+   "t": 45.0,
+   "description": "control: no text in frame",
+   "variants": {
+    "no_lato_c059": {
+     "same_shape": true,
+     "identical_bytes": true,
+     "differing_pixels": 0,
+     "differing_fraction": 0.0,
+     "mean_abs_diff_all_pixels": 0.0,
+     "max_channel_diff": 0,
+     "diff_bbox_xyxy": null
+    },
+    "no_fonts": {
+     "same_shape": true,
+     "identical_bytes": true,
+     "differing_pixels": 0,
+     "differing_fraction": 0.0,
+     "mean_abs_diff_all_pixels": 0.0,
+     "max_channel_diff": 0,
+     "diff_bbox_xyxy": null
+    }
+   }
+  }
+ ],
+ "summary": {
+  "control_identical_no_lato_c059": true,
+  "control_identical_no_fonts": true,
+  "subtitle_diff_px_no_lato_c059": 86335,
+  "endcard_diff_px_no_lato_c059": 132007
+ }
+}

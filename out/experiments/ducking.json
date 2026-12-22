@@ -1,0 +1,249 @@
+{
+ "generatedBy": "experiments/exp_ducking.py",
+ "note": "A/B on identical stems: raw pre-duck buses (rebuilt from cache with mixer gains) vs ducked stems exported by build_audio.py. RMS over each cue body (start+0.08s .. end-0.05s); pre-master levels (final loudnorm shifts both equally).",
+ "timeline_speech_seconds": 37.58,
+ "timeline_speech_fraction": 0.479,
+ "overall_during_speech": {
+  "voice_dbfs": -17.19,
+  "bed_raw_dbfs": -18.57,
+  "bed_ducked_dbfs": -26.46,
+  "snr_raw_db": 1.38,
+  "snr_ducked_db": 9.28,
+  "snr_gain_db": 7.9
+ },
+ "cues": [
+  {
+   "cue": "c01",
+   "speaker": "narrator",
+   "start": 0.8,
+   "end": 5.79,
+   "voice_dbfs": -15.83,
+   "bed_raw_dbfs": -19.13,
+   "bed_ducked_dbfs": -24.94,
+   "snr_raw_db": 3.3,
+   "snr_ducked_db": 9.11,
+   "duck_reduction_db": 5.81
+  },
+  {
+   "cue": "c02",
+   "speaker": "mira",
+   "start": 10,
+   "end": 12.5,
+   "voice_dbfs": -17.41,
+   "bed_raw_dbfs": -22.76,
+   "bed_ducked_dbfs": -27.81,
+   "snr_raw_db": 5.34,
+   "snr_ducked_db": 10.39,
+   "duck_reduction_db": 5.05
+  },
+  {
+   "cue": "c03",
+   "speaker": "pip",
+   "start": 13.35,
+   "end": 17.01,
+   "voice_dbfs": -17.94,
+   "bed_raw_dbfs": -24.47,
+   "bed_ducked_dbfs": -28.04,
+   "snr_raw_db": 6.53,
+   "snr_ducked_db": 10.1,
+   "duck_reduction_db": 3.57
+  },
+  {
+   "cue": "c04",
+   "speaker": "mira",
+   "start": 18.05,
+   "end": 19.48,
+   "voice_dbfs": -17.52,
+   "bed_raw_dbfs": -23.72,
+   "bed_ducked_dbfs": -27.73,
+   "snr_raw_db": 6.2,
+   "snr_ducked_db": 10.21,
+   "duck_reduction_db": 4.01
+  },
+  {
+   "cue": "c05",
+   "speaker": "pip",
+   "start": 21.05,
+   "end": 24.0,
+   "voice_dbfs": -17.89,
+   "bed_raw_dbfs": -17.0,
+   "bed_ducked_dbfs": -25.66,
+   "snr_raw_db": -0.89,
+   "snr_ducked_db": 7.77,
+   "duck_reduction_db": 8.66
+  },
+  {
+   "cue": "c06",
+   "speaker": "mira",
+   "start": 24.45,
+   "end": 26.73,
+   "voice_dbfs": -17.39,
+   "bed_raw_dbfs": -20.69,
+   "bed_ducked_dbfs": -25.98,
+   "snr_raw_db": 3.29,
+   "snr_ducked_db": 8.59,
+   "duck_reduction_db": 5.3
+  },
+  {
+   "cue": "c07",
+   "speaker": "mira",
+   "start": 29.8,
+   "end": 31.9,
+   "voice_dbfs": -17.25,
+   "bed_raw_dbfs": -18.4,
+   "bed_ducked_dbfs": -26.21,
+   "snr_raw_db": 1.15,
+   "snr_ducked_db": 8.96,
+   "duck_reduction_db": 7.82
+  },
+  {
+   "cue": "c08",
+   "speaker": "pip",
+   "start": 32.45,
+   "end": 34.57,
+   "voice_dbfs": -17.99,
+   "bed_raw_dbfs": -17.14,
+   "bed_ducked_dbfs": -26.35,
+   "snr_raw_db": -0.85,
+   "snr_ducked_db": 8.36,
+   "duck_reduction_db": 9.2
+  },
+  {
+   "cue": "c09",
+   "speaker": "mira",
+   "start": 36,
+   "end": 38.12,
+   "voice_dbfs": -17.33,
+   "bed_raw_dbfs": -19.33,
+   "bed_ducked_dbfs": -27.22,
+   "snr_raw_db": 2.0,
+   "snr_ducked_db": 9.89,
+   "duck_reduction_db": 7.89
+  },
+  {
+   "cue": "c10",
+   "speaker": "mira",
+   "start": 46.75,
+   "end": 47.2,
+   "voice_dbfs": -17.57,
+   "bed_raw_dbfs": -15.88,
+   "bed_ducked_dbfs": -25.23,
+   "snr_raw_db": -1.7,
+   "snr_ducked_db": 7.65,
+   "duck_reduction_db": 9.35
+  },
+  {
+   "cue": "c11",
+   "speaker": "mira",
+   "start": 52.45,
+   "end": 54.31,
+   "voice_dbfs": -17.43,
+   "bed_raw_dbfs": -15.37,
+   "bed_ducked_dbfs": -25.78,
+   "snr_raw_db": -2.06,
+   "snr_ducked_db": 8.35,
+   "duck_reduction_db": 10.42
+  },
+  {
+   "cue": "c12",
+   "speaker": "pip",
+   "start": 55,
+   "end": 60.66,
+   "voice_dbfs": -17.86,
+   "bed_raw_dbfs": -19.83,
+   "bed_ducked_dbfs": -27.39,
+   "snr_raw_db": 1.97,
+   "snr_ducked_db": 9.53,
+   "duck_reduction_db": 7.56
+  },
+  {
+   "cue": "c13",
+   "speaker": "mira",
+   "start": 61.75,
+   "end": 64.08,
+   "voice_dbfs": -17.31,
+   "bed_raw_dbfs": -19.54,
+   "bed_ducked_dbfs": -27.82,
+   "snr_raw_db": 2.22,
+   "snr_ducked_db": 10.5,
+   "duck_reduction_db": 8.28
+  },
+  {
+   "cue": "c14",
+   "speaker": "narrator",
+   "start": 66.9,
+   "end": 70.01,
+   "voice_dbfs": -16.0,
+   "bed_raw_dbfs": -14.66,
+   "bed_ducked_dbfs": -25.71,
+   "snr_raw_db": -1.34,
+   "snr_ducked_db": 9.71,
+   "duck_reduction_db": 11.05
+  }
+ ],
+ "scenes": [
+  {
+   "scene": "storm",
+   "music_raw_dbfs": -20.82,
+   "music_ducked_dbfs": -22.79,
+   "amb_raw_dbfs": -25.1,
+   "amb_ducked_dbfs": -30.08,
+   "sfx_raw_dbfs": -23.99,
+   "sfx_ducked_dbfs": -24.26,
+   "bed_raw_dbfs": -18.18,
+   "bed_ducked_dbfs": -20.04,
+   "bed_reduction_db": 1.86
+  },
+  {
+   "scene": "lamp_room",
+   "music_raw_dbfs": -22.82,
+   "music_ducked_dbfs": -26.24,
+   "amb_raw_dbfs": -31.84,
+   "amb_ducked_dbfs": -32.89,
+   "sfx_raw_dbfs": -26.83,
+   "sfx_ducked_dbfs": -32.81,
+   "bed_raw_dbfs": -20.97,
+   "bed_ducked_dbfs": -24.68,
+   "bed_reduction_db": 3.71
+  },
+  {
+   "scene": "gallery",
+   "music_raw_dbfs": -17.45,
+   "music_ducked_dbfs": -19.23,
+   "amb_raw_dbfs": -27.22,
+   "amb_ducked_dbfs": -29.99,
+   "sfx_raw_dbfs": -25.77,
+   "sfx_ducked_dbfs": -28.42,
+   "bed_raw_dbfs": -16.45,
+   "bed_ducked_dbfs": -18.37,
+   "bed_reduction_db": 1.92
+  },
+  {
+   "scene": "sky",
+   "music_raw_dbfs": -17.39,
+   "music_ducked_dbfs": -18.94,
+   "amb_raw_dbfs": -32.85,
+   "amb_ducked_dbfs": -33.37,
+   "sfx_raw_dbfs": -20.35,
+   "sfx_ducked_dbfs": -20.96,
+   "bed_raw_dbfs": -15.49,
+   "bed_ducked_dbfs": -16.68,
+   "bed_reduction_db": 1.18
+  },
+  {
+   "scene": "dawn",
+   "music_raw_dbfs": -16.85,
+   "music_ducked_dbfs": -18.47,
+   "amb_raw_dbfs": -30.22,
+   "amb_ducked_dbfs": -30.73,
+   "sfx_raw_dbfs": -21.4,
+   "sfx_ducked_dbfs": -23.93,
+   "bed_raw_dbfs": -15.39,
+   "bed_ducked_dbfs": -17.18,
+   "bed_reduction_db": 1.79
+  }
+ ],
+ "mix_report_snr_db": {
+  "mean": 9.2
+ }
+}

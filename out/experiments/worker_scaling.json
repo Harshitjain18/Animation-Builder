@@ -1,0 +1,88 @@
+{
+ "generatedBy": "experiments/exp_worker_scaling.mjs",
+ "timestamp": "2026-12-21T20:09:51.139Z",
+ "slug": "skyReveal 41–43s",
+ "frames": 48,
+ "from": 41,
+ "to": 43,
+ "format": "jpeg q95, 1920x1080, subtitles off",
+ "note": "effective_fps = frames / capture_seconds (capture only, excludes encoding). speedup is relative to the 1-worker run on the same slice. 4 workers on a 3.4 GB RAM machine relies on swap/reclaim and shows diminishing/negative returns.",
+ "rows": [
+  {
+   "workers": 1,
+   "frames": 48,
+   "capture_seconds": 24.77,
+   "effective_fps": 1.94,
+   "speedup_vs_1w": 1,
+   "worker_ms_per_frame_avg": 492.1,
+   "worker_ms_per_frame_per_worker": [
+    492.1
+   ],
+   "worker_frames": [
+    48
+   ],
+   "wall_seconds_including_encode": 30.8,
+   "temp_encode_mb": 1.9
+  },
+  {
+   "workers": 2,
+   "frames": 48,
+   "capture_seconds": 18.45,
+   "effective_fps": 2.6,
+   "speedup_vs_1w": 1.34,
+   "worker_ms_per_frame_avg": 690.5,
+   "worker_ms_per_frame_per_worker": [
+    678.7,
+    702.2
+   ],
+   "worker_frames": [
+    24,
+    24
+   ],
+   "wall_seconds_including_encode": 24.2,
+   "temp_encode_mb": 1.9
+  },
+  {
+   "workers": 3,
+   "frames": 48,
+   "capture_seconds": 16.55,
+   "effective_fps": 2.9,
+   "speedup_vs_1w": 1.49,
+   "worker_ms_per_frame_avg": 895.6,
+   "worker_ms_per_frame_per_worker": [
+    893.3,
+    891.6,
+    902
+   ],
+   "worker_frames": [
+    16,
+    16,
+    16
+   ],
+   "wall_seconds_including_encode": 22.5,
+   "temp_encode_mb": 1.9
+  },
+  {
+   "workers": 4,
+   "frames": 48,
+   "capture_seconds": 18.44,
+   "effective_fps": 2.6,
+   "speedup_vs_1w": 1.34,
+   "worker_ms_per_frame_avg": 1280.2,
+   "worker_ms_per_frame_per_worker": [
+    1263.6,
+    1267.3,
+    1270.5,
+    1319.3
+   ],
+   "worker_frames": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "wall_seconds_including_encode": 25,
+   "temp_encode_mb": 1.9
+  }
+ ]
+}

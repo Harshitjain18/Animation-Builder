@@ -1,0 +1,311 @@
+{
+ "generatedBy": "experiments/exp_av_sync.py",
+ "timestamp": "2026-12-22T01:42:15",
+ "file": "out/the_last_light.mp4",
+ "ffprobe": {
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+   {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuvj420p",
+    "r_frame_rate": "24/1",
+    "avg_frame_rate": "24/1",
+    "bit_rate": "8365656",
+    "nb_frames": "1884",
+    "side_data_list": [
+     {}
+    ]
+   },
+   {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "bit_rate": "306105",
+    "nb_frames": "3681"
+   }
+  ],
+  "format": {
+   "duration": "78.500000",
+   "size": "85144265",
+   "bit_rate": "8677122"
+  }
+ },
+ "video_decode": {
+  "decoded_frames": 1884,
+  "expected_frames": 1884,
+  "decoded_duration_s": 78.5,
+  "mean_luma_min": 0.0009,
+  "mean_luma_max": 0.9267,
+  "mean_luma_overall": 0.2186,
+  "blank_runs": [
+   {
+    "frames": [
+     0,
+     2
+    ],
+    "start_s": 0.0,
+    "end_s": 0.125,
+    "frames_count": 3
+   },
+   {
+    "frames": [
+     210,
+     215
+    ],
+    "start_s": 8.75,
+    "end_s": 9.0,
+    "frames_count": 6
+   },
+   {
+    "frames": [
+     1583,
+     1584
+    ],
+    "start_s": 65.958,
+    "end_s": 66.042,
+    "frames_count": 2
+   },
+   {
+    "frames": [
+     1883,
+     1883
+    ],
+    "start_s": 78.458,
+    "end_s": 78.5,
+    "frames_count": 1
+   }
+  ],
+  "darkest_frames": [
+   {
+    "frame": 4,
+    "t": 0.17,
+    "mean_luma": 0.0009
+   },
+   {
+    "frame": 209,
+    "t": 8.71,
+    "mean_luma": 0.0009
+   },
+   {
+    "frame": 208,
+    "t": 8.67,
+    "mean_luma": 0.0011
+   },
+   {
+    "frame": 3,
+    "t": 0.12,
+    "mean_luma": 0.0013
+   },
+   {
+    "frame": 210,
+    "t": 8.75,
+    "mean_luma": 0.0016
+   }
+  ],
+  "brightest_frames": [
+   {
+    "frame": 983,
+    "t": 40.96,
+    "mean_luma": 0.9267
+   },
+   {
+    "frame": 984,
+    "t": 41.0,
+    "mean_luma": 0.9262
+   },
+   {
+    "frame": 982,
+    "t": 40.92,
+    "mean_luma": 0.9204
+   },
+   {
+    "frame": 985,
+    "t": 41.04,
+    "mean_luma": 0.9194
+   },
+   {
+    "frame": 986,
+    "t": 41.08,
+    "mean_luma": 0.9095
+   }
+  ],
+  "largest_frame_changes": [
+   {
+    "frame": 216,
+    "t": 9.0,
+    "rel_diff": 1.333
+   },
+   {
+    "frame": 696,
+    "t": 29.0,
+    "rel_diff": 0.7
+   },
+   {
+    "frame": 101,
+    "t": 4.208,
+    "rel_diff": 0.69
+   },
+   {
+    "frame": 22,
+    "t": 0.917,
+    "rel_diff": 0.683
+   },
+   {
+    "frame": 492,
+    "t": 20.5,
+    "rel_diff": 0.431
+   },
+   {
+    "frame": 1236,
+    "t": 51.5,
+    "rel_diff": 0.412
+   },
+   {
+    "frame": 26,
+    "t": 1.083,
+    "rel_diff": 0.251
+   },
+   {
+    "frame": 708,
+    "t": 29.5,
+    "rel_diff": 0.243
+   },
+   {
+    "frame": 30,
+    "t": 1.25,
+    "rel_diff": 0.217
+   }
+  ]
+ },
+ "planned_transitions": [
+  {
+   "planned_s": 9.0,
+   "name": "lamp_room",
+   "transition_kind": "hard",
+   "intended_frame": 216,
+   "largest_change_frame": 216,
+   "largest_change_s": 9.0,
+   "largest_change_minus_planned_ms": 0.0,
+   "rel_change_at_peak": 1.333,
+   "window_peak_over_median": 49.2,
+   "boundary_step_rel": 1.333,
+   "luma_at_intended_frame": 0.1154,
+   "luma_one_frame_before": 0.0037,
+   "luma_one_frame_after": 0.1164
+  },
+  {
+   "planned_s": 20.5,
+   "name": "lampRoomLuma",
+   "transition_kind": "hard",
+   "intended_frame": 492,
+   "largest_change_frame": 492,
+   "largest_change_s": 20.5,
+   "largest_change_minus_planned_ms": 0.0,
+   "rel_change_at_peak": 0.431,
+   "window_peak_over_median": 52.1,
+   "boundary_step_rel": 0.431,
+   "luma_at_intended_frame": 0.1967,
+   "luma_one_frame_before": 0.1845,
+   "luma_one_frame_after": 0.1969
+  },
+  {
+   "planned_s": 29.0,
+   "name": "gallery",
+   "transition_kind": "hard",
+   "intended_frame": 696,
+   "largest_change_frame": 696,
+   "largest_change_s": 29.0,
+   "largest_change_minus_planned_ms": 0.0,
+   "rel_change_at_peak": 0.7,
+   "window_peak_over_median": 69.6,
+   "boundary_step_rel": 0.7,
+   "luma_at_intended_frame": 0.135,
+   "luma_one_frame_before": 0.248,
+   "luma_one_frame_after": 0.135
+  },
+  {
+   "planned_s": 41.0,
+   "name": "sky",
+   "transition_kind": "flash",
+   "intended_frame": 984,
+   "largest_change_frame": 977,
+   "largest_change_s": 40.708,
+   "largest_change_minus_planned_ms": -291.7,
+   "rel_change_at_peak": 0.176,
+   "window_peak_over_median": 4.7,
+   "boundary_step_rel": null,
+   "luma_at_intended_frame": 0.9262,
+   "luma_one_frame_before": 0.9267,
+   "luma_one_frame_after": 0.9194
+  },
+  {
+   "planned_s": 51.5,
+   "name": "whaleEncounter",
+   "transition_kind": "hard",
+   "intended_frame": 1236,
+   "largest_change_frame": 1236,
+   "largest_change_s": 51.5,
+   "largest_change_minus_planned_ms": 0.0,
+   "rel_change_at_peak": 0.412,
+   "window_peak_over_median": 102.2,
+   "boundary_step_rel": 0.412,
+   "luma_at_intended_frame": 0.1965,
+   "luma_one_frame_before": 0.2411,
+   "luma_one_frame_after": 0.1964
+  },
+  {
+   "planned_s": 66.0,
+   "name": "dawn",
+   "transition_kind": "fade",
+   "intended_frame": 1584,
+   "largest_change_frame": 1589,
+   "largest_change_s": 66.208,
+   "largest_change_minus_planned_ms": 208.3,
+   "rel_change_at_peak": 0.186,
+   "window_peak_over_median": 1.2,
+   "boundary_step_rel": null,
+   "luma_at_intended_frame": 0.0035,
+   "luma_one_frame_before": 0.0035,
+   "luma_one_frame_after": 0.0059
+  }
+ ],
+ "hard_cuts_all_within_one_frame": true,
+ "designed_transition_notes": {
+  "flash_41s": {
+   "brightest_frame": 983,
+   "brightest_s": 40.958,
+   "brightest_luma": 0.9267,
+   "note": "The last gallery frames ramp into a white ignition flash (peaking at 40.96 s); the 41.0 s sky frame continues the flash and dissolves out of it. The largest frame-to-frame change is therefore on the rising flank (~40.7 s), not at the 41.0 s boundary."
+  },
+  "fade_66s": {
+   "darkest_frame_in_window": 1583,
+   "darkest_s": 65.958,
+   "darkest_luma": 0.0035,
+   "note": "Whale scene fades to black (65.96\u201366.04 s) and the dawn shot fades in; the largest change is on the fade-in flank (~66.21 s)."
+  },
+  "black_runs": "Opening fade-in from black (0\u20130.12 s), deliberate black-out before the lamp-room cut (8.75\u20139.0 s), black dip at the whale\u2192dawn transition (65.96\u201366.04 s), closing fade to black (78.46\u201378.5 s)."
+ },
+ "audio_onsets": {
+  "ignition_boom_band_35_140Hz": {
+   "expected_s": 41.0,
+   "threshold_onset_s": 41.018,
+   "peak_s": 41.349,
+   "bandpeak_abs": 0.2996
+  },
+  "ignition_onset_minus_planned_cut_ms": 18.0,
+  "ignition_onset_minus_flash_peak_ms": 59.6,
+  "ignition_onset_minus_sky_boundary_frame_ms": 18.0,
+  "title_boom_band_30_120Hz_peak_s": 5.592
+ },
+ "audio_duration_s": 78.507,
+ "note": "Video cuts are measured on 160\u00d790 decoded frames (one frame = 41.7 ms). Audio onset uses a 12 ms RMS envelope of a 35\u2013140 Hz band-passed decode, so a threshold crossing is intentionally not sample-exact; +18 ms is within one frame."
+}
