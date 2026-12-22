@@ -15,7 +15,10 @@ export const WEATHERS = ['none', 'rain', 'snow', 'petals'];
 export const HAIR_STYLES = ['long', 'bob', 'short', 'ponytail', 'twin'];
 export const OUTFITS = ['sailor', 'coat', 'hoodie', 'dress', 'shirt'];
 export const EXPRESSIONS = ['neutral', 'soft', 'smile', 'resolve', 'sad', 'surprise', 'angry'];
-export const POSES = ['stand', 'lookUp', 'turn', 'reach', 'run'];
+export const POSES = ['stand', 'lookUp', 'turn', 'reach', 'run', 'walk', 'point', 'bow'];
+export const GESTURES = ['none', 'wave', 'point', 'handOnHip', 'bothArms', 'handToHeart'];
+export const GAZES = ['camera', 'partner', 'left', 'right', 'up', 'down'];
+export const EYES = ['auto', 'half', 'narrow', 'wide', 'closed'];
 export const SYMBOLS = ['snow', 'petal', 'letter', 'star', 'bird', 'lantern'];
 export const ROLES = ['lead', 'support', 'narrator'];
 export const TIMING_KEYS = ['hold', 'anticipation', 'impact', 'smear', 'hitAt'];
@@ -340,6 +343,42 @@ export function normalizeCreativeKit(rawKit) {
           moods[c] = normalizeEnum(ex, EXPRESSIONS, cast[c].expression || 'neutral', 'expression', `${shp}.expressions.${c}`, problems);
         }
       }
+      // Gaze / eyelids / gestures: scalar shot defaults plus per-character maps.
+      // `gaze` and `eyes` also accept a {characterId: value} map directly, matching
+      // how creators think about `expressions`.
+      const gesture = normalizeEnum(shRaw.gesture, GESTURES, 'none', 'gesture', `${shp}.gesture`, problems);
+      const gestures = {};
+      if (shRaw.gestures !== undefined) {
+        if (!isObj(shRaw.gestures)) problems.push(`${shp}.gestures: expected { characterId: gesture }`);
+        else for (const [c, g] of Object.entries(shRaw.gestures)) {
+          if (!cast[c]) { problems.push(`${shp}.gestures: unknown character "${c}"`); continue; }
+          gestures[c] = normalizeEnum(g, GESTURES, 'none', 'gesture', `${shp}.gestures.${c}`, problems);
+        }
+      }
+      let gaze = 'camera';
+      const gazes = {};
+      const readGazeMap = (map, label) => {
+        if (!isObj(map)) { problems.push(`${shp}.${label}: expected { characterId: gaze }`); return; }
+        for (const [c, g] of Object.entries(map)) {
+          if (!cast[c]) { problems.push(`${shp}.${label}: unknown character "${c}"`); continue; }
+          gazes[c] = normalizeEnum(g, GAZES, 'camera', 'gaze', `${shp}.${label}.${c}`, problems);
+        }
+      };
+      if (isObj(shRaw.gaze)) readGazeMap(shRaw.gaze, 'gaze');
+      else gaze = normalizeEnum(shRaw.gaze, GAZES, 'camera', 'gaze', `${shp}.gaze`, problems);
+      if (shRaw.gazes !== undefined) readGazeMap(shRaw.gazes, 'gazes');
+      let eyes = 'auto';
+      const eyeStates = {};
+      const readEyeMap = (map, label) => {
+        if (!isObj(map)) { problems.push(`${shp}.${label}: expected { characterId: eyes }`); return; }
+        for (const [c, e] of Object.entries(map)) {
+          if (!cast[c]) { problems.push(`${shp}.${label}: unknown character "${c}"`); continue; }
+          eyeStates[c] = normalizeEnum(e, EYES, 'auto', 'eyes', `${shp}.${label}.${c}`, problems);
+        }
+      };
+      if (isObj(shRaw.eyes)) readEyeMap(shRaw.eyes, 'eyes');
+      else eyes = normalizeEnum(shRaw.eyes, EYES, 'auto', 'eyes', `${shp}.eyes`, problems);
+      if (shRaw.eyeStates !== undefined) readEyeMap(shRaw.eyeStates, 'eyeStates');
       const pose = normalizeEnum(shRaw.pose, POSES, framing === 'action' ? 'run' : 'stand', 'pose', `${shp}.pose`, problems);
       const symbol = shRaw.symbol === undefined ? undefined : normalizeEnum(shRaw.symbol, SYMBOLS, undefined, 'insert symbol', `${shp}.symbol`, problems);
       const timing = normalizeTiming(shRaw.timing, duration, `${shp}.timing`, problems);
@@ -400,6 +439,7 @@ export function normalizeCreativeKit(rawKit) {
         art: {
           framing, setting, time: shTime, weather: shWeather,
           focus: focus || null, pair, cast: castList, moods, pose,
+          gesture, gestures, gaze, gazes, eyes, eyeStates,
           symbol, card, caption: typeof shRaw.caption === 'string' ? shRaw.caption : undefined,
           ...(timing ? { timing } : {}),
         },

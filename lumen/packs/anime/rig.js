@@ -15,6 +15,16 @@ const MOODS = {
   angry: { eye: 0.7, browY: 4, browRot: 15, blush: 0.1, mouth: 'angry' },
 };
 
+// Legacy TTS visemes (lumen/audio/voice.py VOWELS) mapped onto Rhubarb mouth shapes.
+// A pressed (M/B/P), B clenched teeth, C open, D wide, E round, F puckered,
+// G teeth on lower lip (F/V), H tongue, X idle rest.
+export const RHUBARB_FROM_LEGACY = { A: 'D', E: 'B', O: 'E', U: 'F', F: 'G', M: 'A' };
+const RHUBARB_SHAPES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'X'];
+const GAZE_VEC = {
+  camera: { x: 0, y: 0 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
+  up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
+};
+
 function strSeed(id) {
   let h = 0;
   const s = String(id || 'x');
@@ -49,7 +59,13 @@ export function speechAt(ctx, speaker) {
         }
       }
     }
-    return { talking: amp > 0.07, amp, shape: shape || 'A', cue: c, lt, dur };
+    let outShape = shape || 'C';
+    if (c.visemeSet === 'rhubarb') {
+      if (!RHUBARB_SHAPES.includes(outShape)) outShape = RHUBARB_FROM_LEGACY[outShape] || 'C';
+    } else {
+      outShape = RHUBARB_FROM_LEGACY[outShape] || (RHUBARB_SHAPES.includes(outShape) ? outShape : 'C');
+    }
+    return { talking: amp > 0.07, amp, shape: outShape, cue: c, lt, dur };
   }
   return { talking: false, amp: 0, shape: null, cue: null, lt: 0, dur: 0 };
 }
@@ -63,9 +79,9 @@ export function blinkAt(t, seed = 1, period = 4.2) {
   return 1;
 }
 
-function drawEye(uid, side, mood, blink, cols, look) {
+function drawEye(uid, side, mood, blink, cols, look, lidMode = 'auto') {
   const er = clamp(mood.eye * blink, 0, 1.3);
-  const isc = mood.irisScale || 1;
+  const isc = (mood.irisScale || 1) * (lidMode === 'wide' ? 1.08 : 1);
   const lx = side === 'r' ? look.x : -look.x;
   const ix = lx * 5;
   const iy = look.y * 5;
@@ -78,6 +94,9 @@ function drawEye(uid, side, mood, blink, cols, look) {
       '</g>';
   }
   const r = (v) => f(v, 1);
+  const lowerLid = lidMode === 'narrow'
+    ? path('M -21 25 C -10 31 10 31 21 25', { fill: 'none', stroke: cols.line, 'stroke-width': 3.2, opacity: 0.75, 'stroke-linecap': 'round' })
+    : '';
   return `<g transform="translate(${cx} 14)${mirror}">` +
     `<g transform="scale(1 ${f(er, 3)})">` +
     ellipse(0, 0, 26, 30, { fill: '#fffdf8' }) +
@@ -92,7 +111,7 @@ function drawEye(uid, side, mood, blink, cols, look) {
     path('M -29 -6 C -28 -30 -10 -37 6 -34 C 20 -32 29 -22 31 -8 C 24 -23 10 -29 -3 -29 C -15 -29 -23 -20 -29 -6 Z', { fill: cols.line }) +
     path('M 23 -23 L 36 -31 L 32 -14 Z', { fill: cols.line }) +
     path('M -18 27 C -8 32 8 32 18 27', { fill: 'none', stroke: cols.line, 'stroke-width': 2.2, opacity: 0.4, 'stroke-linecap': 'round' }) +
-    '</g></g>';
+    '</g>' + lowerLid + '</g>';
 }
 
 function drawMouth(expression, speech, cols) {
@@ -101,22 +120,40 @@ function drawMouth(expression, speech, cols) {
   const tongue = '#d96a7e';
   if (speech && speech.talking) {
     const op = 0.55 + 0.45 * clamp(speech.amp, 0, 1);
-    const shape = speech.shape || 'A';
+    const shape = speech.shape || 'C';
     const open = (rx, ry) => {
       const h = ry * op;
       let s = ellipse(0, 78 + h * 0.25, rx, h, { fill: inner, stroke: lip, 'stroke-width': 3 });
       if (h > 6) s += ellipse(0, 80 + h * 0.55, rx * 0.62, h * 0.38, { fill: tongue, opacity: 0.85 });
       return s;
     };
-    if (shape === 'A') return open(17, 15);
-    if (shape === 'E') return open(21, 9);
-    if (shape === 'O') return open(12, 14);
-    if (shape === 'U') return open(8.5, 10);
-    if (shape === 'F') {
-      return path('M -15 70 L 15 70 L 12 84 Q 0 89 -12 84 Z', { fill: inner, stroke: lip, 'stroke-width': 3 }) +
-        rect(-11, 71, 22, 5, { rx: 2, fill: '#fffdf8' });
+    // Rhubarb-style mouth shapes (A-H, X rest).
+    if (shape === 'A') {
+      return path('M -16 78 Q 0 80 16 78', { fill: 'none', stroke: lip, 'stroke-width': 4.2, 'stroke-linecap': 'round' }) +
+        path('M -10 73 Q 0 75 10 73', { fill: 'none', stroke: lip, 'stroke-width': 2, opacity: 0.45, 'stroke-linecap': 'round' });
     }
-    return path('M -15 78 Q 0 83 15 78', { fill: 'none', stroke: lip, 'stroke-width': 4, 'stroke-linecap': 'round' });
+    if (shape === 'B') {
+      const h = 3 + 3 * op;
+      return path(`M -18 ${f(78 - h)} Q 0 ${f(75 - h)} 18 ${f(78 - h)} L 17 ${f(78 + h)} Q 0 ${f(81 + h)} -17 ${f(78 + h)} Z`, { fill: '#fffdf8', stroke: lip, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }) +
+        line(-13, 79, 13, 79, { stroke: lip, 'stroke-width': 1.3, opacity: 0.4 }) +
+        line(-13, 80 + h * 0.35, 13, 80 + h * 0.35, { stroke: lip, 'stroke-width': 1.2, opacity: 0.28 });
+    }
+    if (shape === 'C') return open(15, 11);
+    if (shape === 'D') return open(19, 16);
+    if (shape === 'E') return open(12.5, 14);
+    if (shape === 'F') return open(8.5, 10);
+    if (shape === 'G') {
+      return path('M -14 72 L 14 72 L 11 85 Q 0 89 -11 85 Z', { fill: inner, stroke: lip, 'stroke-width': 3 }) +
+        rect(-10, 72.5, 20, 5, { rx: 1.5, fill: '#fffdf8' });
+    }
+    if (shape === 'H') {
+      const h = 11 + 3 * op;
+      let s = ellipse(0, 78 + h * 0.25, 18, h, { fill: inner, stroke: lip, 'stroke-width': 3 });
+      s += ellipse(0, 75 + h * 0.8, 10, h * 0.42, { fill: tongue, opacity: 0.9 });
+      s += line(-7, 69 + h * 0.9, -1, 74 + h * 0.9, { stroke: '#fffdf8', 'stroke-width': 1.6, opacity: 0.5, 'stroke-linecap': 'round' });
+      return s;
+    }
+    return path('M -13 78 Q 0 81 13 78', { fill: 'none', stroke: lip, 'stroke-width': 3.6, 'stroke-linecap': 'round' });
   }
   switch (expression) {
     case 'smile':
@@ -231,24 +268,78 @@ function torsoOutfit(style, cols) {
   return s;
 }
 
+function reachArm(cols, ang) {
+  const sleeve = 'M -140 236 C -180 200 -220 150 -236 92';
+  return `<g transform="rotate(${f(ang, 2)} -140 236)">` +
+    path(sleeve, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 58, 'stroke-linecap': 'round' }) +
+    path(sleeve, { fill: 'none', stroke: cols.outfit, 'stroke-width': 52, 'stroke-linecap': 'round' }) +
+    circle(-236, 92, 29, { fill: cols.outfitLight, stroke: cols.outfitDark, 'stroke-width': 2 }) +
+    circle(-246, 60, 27, { fill: cols.skin }) +
+    ellipse(-220, 54, 10, 17, { fill: cols.skin, transform: 'rotate(24 -220 54)' }) +
+    '</g>';
+}
+
+function pointArm(cols) {
+  const sleeve = 'M 156 236 C 218 222 276 208 326 202';
+  return path(sleeve, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 56, 'stroke-linecap': 'round' }) +
+    path(sleeve, { fill: 'none', stroke: cols.outfit, 'stroke-width': 50, 'stroke-linecap': 'round' }) +
+    circle(330, 200, 27, { fill: cols.outfitLight, stroke: cols.outfitDark, 'stroke-width': 2 }) +
+    circle(356, 198, 25, { fill: cols.skin }) +
+    path('M 368 188 L 404 184', { fill: 'none', stroke: cols.skin, 'stroke-width': 16, 'stroke-linecap': 'round' });
+}
+
 function armForPose(pose, cols, sway) {
-  if (pose === 'reach') {
-    const ang = sway * 1.6;
-    const sleeve = 'M -140 236 C -180 200 -220 150 -236 92';
-    return `<g transform="rotate(${f(ang, 2)} -140 236)">` +
-      path(sleeve, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 58, 'stroke-linecap': 'round' }) +
-      path(sleeve, { fill: 'none', stroke: cols.outfit, 'stroke-width': 52, 'stroke-linecap': 'round' }) +
-      circle(-236, 92, 29, { fill: cols.outfitLight, stroke: cols.outfitDark, 'stroke-width': 2 }) +
-      circle(-246, 60, 27, { fill: cols.skin }) +
-      ellipse(-220, 54, 10, 17, { fill: cols.skin, transform: 'rotate(24 -220 54)' }) +
-      '</g>';
-  }
+  if (pose === 'reach') return reachArm(cols, sway * 1.6);
+  if (pose === 'point') return pointArm(cols);
   if (pose === 'run') {
     const sleeve = 'M 156 236 C 206 252 224 300 200 340';
     return path(sleeve, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 54, 'stroke-linecap': 'round' }) +
       path(sleeve, { fill: 'none', stroke: cols.outfit, 'stroke-width': 48, 'stroke-linecap': 'round' }) +
       circle(198, 344, 27, { fill: cols.outfitLight, stroke: cols.outfitDark, 'stroke-width': 2 }) +
       circle(186, 376, 26, { fill: cols.skin });
+  }
+  return '';
+}
+
+// Hand/arm gesture layers, drawn over the torso after the pose arm and before the face.
+function gestureLayer(gesture, cols, tg, seed, pose, sway) {
+  if (!gesture || gesture === 'none') return '';
+  if (gesture === 'wave') {
+    const ang = Math.sin(tg * 7.2 + seed * 6.28) * 14;
+    const sleeve = 'M 156 236 C 196 204 230 162 246 108';
+    return `<g transform="rotate(${f(ang, 2)} 156 236)">` +
+      path(sleeve, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 56, 'stroke-linecap': 'round' }) +
+      path(sleeve, { fill: 'none', stroke: cols.outfit, 'stroke-width': 50, 'stroke-linecap': 'round' }) +
+      circle(248, 102, 27, { fill: cols.outfitLight, stroke: cols.outfitDark, 'stroke-width': 2 }) +
+      circle(256, 68, 26, { fill: cols.skin }) +
+      path('M 238 52 L 226 30', { fill: 'none', stroke: cols.skin, 'stroke-width': 10, 'stroke-linecap': 'round' }) +
+      path('M 256 46 L 256 22', { fill: 'none', stroke: cols.skin, 'stroke-width': 10, 'stroke-linecap': 'round' }) +
+      path('M 274 52 L 288 32', { fill: 'none', stroke: cols.skin, 'stroke-width': 10, 'stroke-linecap': 'round' }) +
+      '</g>';
+  }
+  if (gesture === 'point') return pose === 'point' ? '' : pointArm(cols);
+  if (gesture === 'handOnHip') {
+    const upper = 'M 156 236 C 208 244 246 282 246 326';
+    const fore = 'M 244 326 C 234 366 198 392 162 398';
+    return path(upper, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 54, 'stroke-linecap': 'round' }) +
+      path(upper, { fill: 'none', stroke: cols.outfit, 'stroke-width': 48, 'stroke-linecap': 'round' }) +
+      path(fore, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 50, 'stroke-linecap': 'round' }) +
+      path(fore, { fill: 'none', stroke: cols.outfit, 'stroke-width': 44, 'stroke-linecap': 'round' }) +
+      circle(150, 400, 25, { fill: cols.skin });
+  }
+  if (gesture === 'bothArms') {
+    const ang = sway * 1.2;
+    return reachArm(cols, ang) + `<g transform="scale(-1 1)">${reachArm(cols, ang)}</g>`;
+  }
+  if (gesture === 'handToHeart') {
+    const upper = 'M 156 236 C 186 294 132 330 62 310';
+    const fore = 'M 62 310 C 44 302 30 294 16 286';
+    return path(upper, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 54, 'stroke-linecap': 'round' }) +
+      path(upper, { fill: 'none', stroke: cols.outfit, 'stroke-width': 48, 'stroke-linecap': 'round' }) +
+      path(fore, { fill: 'none', stroke: cols.outfitDark, 'stroke-width': 46, 'stroke-linecap': 'round' }) +
+      path(fore, { fill: 'none', stroke: cols.outfit, 'stroke-width': 40, 'stroke-linecap': 'round' }) +
+      circle(6, 282, 25, { fill: cols.skin }) +
+      ellipse(-6, 262, 8, 15, { fill: cols.skin, transform: 'rotate(-26 -6 262)' });
   }
   return '';
 }
@@ -264,7 +355,6 @@ export function characterRig(opt) {
   const mood = MOODS[expression] || MOODS.neutral;
   const uid = String(id).replace(/[^A-Za-z0-9_-]/g, '') || 'char';
   const seed = (strSeed(id) % 997) / 997;
-  const blink = blinkAt(tg, seed * 10 + 1.3);
   const speech = opt.speech || { talking: false, amp: 0, shape: null };
 
   const amb = time === 'night' ? 0.1 : time === 'dusk' ? 0.03 : 0;
@@ -293,6 +383,8 @@ export function characterRig(opt) {
   let sway = Math.sin(tg * 1.7 + seed * 6.28) * 2.2;
   if (pose === 'run') sway += 4.2;
   if (pose === 'turn') sway += 2.4;
+  if (pose === 'walk') sway += Math.sin(tg * 4.2 + seed * 6.28 + 0.6) * 3.0;
+  if (pose === 'bow') sway += 6.0 + Math.sin(tg * 3.1 + seed * 5) * 2.2;
   const bob = Math.sin(tg * 1.45 + seed * 4.1) * 2.2;
 
   const windup = clamp(Number(opt.windup) || 0, 0, 1);
@@ -303,18 +395,43 @@ export function characterRig(opt) {
   else if (pose === 'turn') { rot = 3.2; dx = -6; }
   else if (pose === 'run') { rot = 7; dx = 10; dy = -4; }
   else if (pose === 'reach') { rot = -2; dx = -4; }
+  else if (pose === 'walk') {
+    const ph = tg * 4.2 + seed * 6.28;
+    rot = 2.4 * Math.sin(ph);
+    dx = 6 * Math.sin(tg * 2.1 + seed * 4.1);
+    dy = -4 * Math.abs(Math.sin(ph));
+  } else if (pose === 'bow') { rot = 4; dy = 18; }
   if (drive !== 0 || windup !== 0) {
     // Anticipation pulls opposite the action; the drive follows through into contact.
     const vec = pose === 'run' ? { x: 20, y: -4, r: 3 }
       : pose === 'reach' ? { x: -8, y: -2, r: -2 }
       : pose === 'turn' ? { x: -10, y: 0, r: 2 }
+      : pose === 'walk' ? { x: 8, y: -2, r: 1.5 }
+      : pose === 'bow' ? { x: 0, y: 16, r: 3 }
       : { x: 0, y: -2, r: 1 };
     const k = drive - windup;
     dx += vec.x * k;
     dy += vec.y * k + 4 * windup;
     rot += vec.r * k + 2 * windup;
   }
-  const look = pose === 'lookUp' ? { x: 0, y: -1 } : pose === 'turn' ? { x: 1, y: 0 } : { x: 0, y: 0 };
+  // Gaze: optional world-space direction override ('partner' is resolved in shots.js).
+  const gaze = opt.gaze && GAZE_VEC[opt.gaze] ? opt.gaze : 'camera';
+  const gv = GAZE_VEC[gaze];
+  let look;
+  if (gaze !== 'camera') {
+    look = { x: flip ? -gv.x : gv.x, y: gv.y };
+    dx += gv.x * 4;
+    dy += gv.y * 3;
+    rot += gv.x * 1.2 + gv.y * 1.2;
+  } else {
+    look = pose === 'lookUp' ? { x: 0, y: -1 } : pose === 'turn' ? { x: 1, y: 0 } : { x: 0, y: 0 };
+  }
+  // Eyelid state: auto follows the blinking/mood rig; others override openness.
+  const eyeMode = ['auto', 'half', 'narrow', 'wide', 'closed'].includes(opt.eyes) ? opt.eyes : 'auto';
+  const blinkMul = eyeMode === 'half' ? 0.55 : eyeMode === 'narrow' ? 0.42 : eyeMode === 'wide' ? 1.2 : 1;
+  const blink = eyeMode === 'closed' ? 0 : blinkAt(tg, seed * 10 + 1.3) * blinkMul;
+  const browLid = eyeMode === 'half' ? 1 : eyeMode === 'narrow' ? 2 : eyeMode === 'closed' ? 1 : 0;
+  const browWide = eyeMode === 'wide' ? -3 : 0;
   const hairStyle = char.hair || 'long';
   const outfit = char.outfit || 'sailor';
 
@@ -350,6 +467,8 @@ export function characterRig(opt) {
   // ---- torso + arms
   s += torsoOutfit(outfit, cols);
   s += armForPose(pose, cols, sway);
+  const gesture = opt.gesture || 'none';
+  if (gesture !== 'none') s += gestureLayer(gesture, cols, tg, seed, pose, sway);
 
   // ---- face
   s += ellipse(-95, 12, 14, 22, { fill: cols.skin }) + ellipse(95, 12, 14, 22, { fill: cols.skin });
@@ -370,14 +489,15 @@ export function characterRig(opt) {
   // nose
   s += path('M 2 46 L 5 55 L -1 57', { fill: 'none', stroke: cols.skinDeep, 'stroke-width': 2, opacity: 0.55, 'stroke-linecap': 'round' });
   // eyes
-  s += drawEye(uid, 'l', mood, blink, cols, look);
-  s += drawEye(uid, 'r', mood, blink, cols, look);
+  s += drawEye(uid, 'l', mood, blink, cols, look, eyeMode);
+  s += drawEye(uid, 'r', mood, blink, cols, look, eyeMode);
   // brows
   const browPath = 'M -24 0 C -10 -6 10 -6 24 0';
   const browCol = mix(cols.hair, cols.line, 0.35);
-  s += `<g transform="translate(-42 ${f(-44 + mood.browY, 1)}) rotate(${f(mood.browRot, 1)})">` +
+  const browY = -44 + mood.browY + browLid + browWide;
+  s += `<g transform="translate(-42 ${f(browY, 1)}) rotate(${f(mood.browRot, 1)})">` +
     path(browPath, { fill: 'none', stroke: browCol, 'stroke-width': 5, 'stroke-linecap': 'round' }) + '</g>';
-  s += `<g transform="translate(42 ${f(-44 + mood.browY, 1)}) rotate(${f(-mood.browRot, 1)})">` +
+  s += `<g transform="translate(42 ${f(browY, 1)}) rotate(${f(-mood.browRot, 1)})">` +
     path(browPath, { fill: 'none', stroke: browCol, 'stroke-width': 5, 'stroke-linecap': 'round' }) + '</g>';
   // mouth
   s += drawMouth(expression, speech, cols);

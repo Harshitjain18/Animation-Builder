@@ -83,6 +83,21 @@ function stageCharacters(art, cast, framing) {
   return list;
 }
 
+// Per-character acting lookup: maps (gestures/gazes/eyeStates) win over the scalar
+// shot default (gesture/gaze/eyes), which may itself be a { characterId: value } map.
+function pickCharArt(art, id, maps, singles, fallback) {
+  for (const k of maps) {
+    const m = art[k];
+    if (m && typeof m === 'object' && !Array.isArray(m) && typeof m[id] === 'string') return m[id];
+  }
+  for (const k of singles) {
+    const v = art[k];
+    if (typeof v === 'string') return v;
+    if (v && typeof v === 'object' && !Array.isArray(v) && typeof v[id] === 'string') return v[id];
+  }
+  return fallback;
+}
+
 function speedLines(t, seed) {
   let s = '';
   for (let i = 0; i < 46; i++) {
@@ -243,9 +258,16 @@ export function makeAnimeShot(cast) {
         if (!prof) continue;
         const expr = art.moods?.[pl.id] || prof.expression || 'neutral';
         const speech = speechAt(ctx, pl.id);
+        const gesture = pickCharArt(art, pl.id, ['gestures'], ['gesture'], 'none');
+        let gaze = pickCharArt(art, pl.id, ['gazes'], ['gaze'], 'camera');
+        if (gaze === 'partner') {
+          const other = slip.find((s2) => s2.id !== pl.id);
+          gaze = other ? (other.x >= pl.x ? 'right' : 'left') : 'camera';
+        }
+        const eyes = pickCharArt(art, pl.id, ['eyeStates'], ['eyes'], 'auto');
         const rigOpt = {
           id: pl.id, char: prof, palette: p, time, t, tg: animT, x: pl.x, y: pl.y, scale: pl.scale,
-          flip: pl.flip, expression: expr, pose, speech,
+          flip: pl.flip, expression: expr, pose, gesture, gaze, eyes, speech,
           windup: tm.active ? tm.windup : 0, drive: tm.active ? tm.drive : 0,
         };
         if (tm.smearU > 0 && pl.id === primaryId) {
