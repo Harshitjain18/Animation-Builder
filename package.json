@@ -24,7 +24,8 @@
     "graph": "node tools/graph.js",
     "build:afterglow": "node bin/lumen build afterglow",
     "check:afterglow": "node bin/lumen check afterglow",
-    "new": "node bin/lumen new"
+    "new": "node bin/lumen new",
+    "audit": "node tools/audit.js"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

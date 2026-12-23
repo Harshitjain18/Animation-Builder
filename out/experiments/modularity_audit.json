@@ -1,0 +1,89 @@
+{
+  "generatedBy": "tools/audit.js",
+  "scope": "lumen/packs/anime/**/*.js",
+  "thresholds": {
+    "maxPackLines": 220,
+    "repoAdvisoryLines": 400
+  },
+  "pack": {
+    "files": 53,
+    "lines": 3287,
+    "maxFile": {
+      "file": "lumen/packs/anime/rig/character.js",
+      "lines": 175,
+      "exports": [
+        "characterRig"
+      ],
+      "imports": [
+        "../../../core/svg.js",
+        "./constants.js",
+        "./acting.js",
+        "./eyes.js",
+        "./mouth.js",
+        "./hair.js",
+        "./outfits/index.js",
+        "./arms.js",
+        "./back.js",
+        "./appearance.js"
+      ]
+    },
+    "checks": {
+      "size": 0,
+      "purity": 0,
+      "imports": 0,
+      "cycles": 0
+    },
+    "violations": []
+  },
+  "repoAdvisory": {
+    "threshold": 400,
+    "largeFiles": [
+      {
+        "file": "experiments/exp_phase2_craft.mjs",
+        "lines": 1259
+      },
+      {
+        "file": "lumen/cli.js",
+        "lines": 751
+      },
+      {
+        "file": "experiments/exp_voice_bakeoff.py",
+        "lines": 736
+      },
+      {
+        "file": "lumen/creative/kit.js",
+        "lines": 585
+      },
+      {
+        "file": "lumen/audio/dsp/sfx.py",
+        "lines": 550
+      },
+      {
+        "file": "lumen/audio/voice.py",
+        "lines": 515
+      },
+      {
+        "file": "projects/signal/art/radio_room.js",
+        "lines": 500
+      },
+      {
+        "file": "experiments/exp_creative_layer.mjs",
+        "lines": 487
+      },
+      {
+        "file": "experiments/exp_phase3_episode.mjs",
+        "lines": 419
+      },
+      {
+        "file": "lumen/audio/dsp/synth.py",
+        "lines": 417
+      }
+    ],
+    "note": "Enforced scope is lumen/packs/anime only. Non-pack files above the advisory threshold are evaluated separately; reference/frozen project art and one-off experiment scripts are intentionally left intact; lumen/creative/kit.js and lumen/cli.js are the next split candidates if they grow further."
+  },
+  "ok": true,
+  "evidence": {
+    "script": "experiments/exp_modularity_audit.mjs",
+    "source": "tools/audit.js"
+  }
+}
