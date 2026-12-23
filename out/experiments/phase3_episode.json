@@ -1,0 +1,906 @@
+{
+ "generatedBy": "experiments/exp_phase3_episode.mjs",
+ "timestamp": "2026-12-23T19:14:21.872Z",
+ "environment": {
+  "platform": "Linux 7.0.0-44-generic x64",
+  "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+  "cpu_count": 8,
+  "mem_total_gb": 3.6,
+  "node": "v23.11.0",
+  "python": "Python 3.14.4",
+  "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2+esm5 Copyright (c) 2000-2025 the FFmpeg developers",
+  "chrome": "Google Chrome 158.0.8127.107"
+ },
+ "episode_compiler": {
+  "files": {
+   "series_bible": "series/paper_lanterns/bible.mjs",
+   "episode_source": "projects/paper_lanterns_ep1/episode.mjs",
+   "project_wrapper": "projects/paper_lanterns_ep1/project.mjs",
+   "readme": "projects/paper_lanterns_ep1/README.md"
+  },
+  "series_bible": {
+   "slug": "paper_lanterns",
+   "title": "Paper Lanterns",
+   "cast": [
+    "hina",
+    "narrator",
+    "sora"
+   ],
+   "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24
+   },
+   "style": {
+    "vignette": 0.44
+   },
+   "delivery": {
+    "stillsSubtitles": false
+   },
+   "score": {
+    "pack": "preset:anime",
+    "config": {
+     "tempo": 84,
+     "key": "A"
+    }
+   }
+  },
+  "episode_descriptor": {
+   "version": 1,
+   "series": "paper_lanterns",
+   "targetDuration": 180,
+   "totalDuration": 180,
+   "segments": 8,
+   "declared_segment_durations": [
+    {
+     "id": "title",
+     "kind": "title",
+     "duration": 3,
+     "declaredDuration": null,
+     "scene_range": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "op",
+     "kind": "op",
+     "duration": 18,
+     "declaredDuration": 18,
+     "scene_range": [
+      1,
+      1
+     ]
+    },
+    {
+     "id": "act1",
+     "kind": "act",
+     "duration": 52,
+     "declaredDuration": 52,
+     "scene_range": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "interlude",
+     "kind": "interlude",
+     "duration": 8,
+     "declaredDuration": 8,
+     "scene_range": [
+      7,
+      7
+     ]
+    },
+    {
+     "id": "act2",
+     "kind": "act",
+     "duration": 73,
+     "declaredDuration": 73,
+     "scene_range": [
+      8,
+      12
+     ]
+    },
+    {
+     "id": "ed",
+     "kind": "ed",
+     "duration": 14,
+     "declaredDuration": 14,
+     "scene_range": [
+      13,
+      13
+     ]
+    },
+    {
+     "id": "preview",
+     "kind": "preview",
+     "duration": 8,
+     "declaredDuration": 8,
+     "scene_range": [
+      14,
+      14
+     ]
+    },
+    {
+     "id": "end_card",
+     "kind": "credits",
+     "duration": 4,
+     "declaredDuration": null,
+     "scene_range": [
+      15,
+      15
+     ]
+    }
+   ]
+  },
+  "report": {
+   "path": "out/paper_lanterns_ep1/reports/episode.json",
+   "generatedBy": "lumen/creative/episode.js",
+   "slug": "paper_lanterns_ep1",
+   "title": "Paper Lanterns — Episode One",
+   "series": "paper_lanterns",
+   "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24
+   },
+   "duration": 180,
+   "frames": 4320,
+   "targetDuration": 180,
+   "scenes": 16,
+   "shots": 40,
+   "cues": 30,
+   "sfxEvents": 27,
+   "chapters": 16,
+   "segments": [
+    {
+     "id": "title",
+     "title": "Paper Lanterns",
+     "kind": "title",
+     "start": 0,
+     "end": 3,
+     "duration": 3,
+     "scenes": 1,
+     "shots": 1,
+     "cues": 0
+    },
+    {
+     "id": "op",
+     "title": "Opening — The Last Train",
+     "kind": "op",
+     "start": 3,
+     "end": 21,
+     "duration": 18,
+     "scenes": 1,
+     "shots": 4,
+     "cues": 4
+    },
+    {
+     "id": "act1",
+     "title": "Act One — The Shrine in the Storm",
+     "kind": "act",
+     "start": 21,
+     "end": 73,
+     "duration": 52,
+     "scenes": 5,
+     "shots": 12,
+     "cues": 9
+    },
+    {
+     "id": "interlude",
+     "title": "Interlude — A Small Light",
+     "kind": "interlude",
+     "start": 73,
+     "end": 81,
+     "duration": 8,
+     "scenes": 1,
+     "shots": 2,
+     "cues": 0
+    },
+    {
+     "id": "act2",
+     "title": "Act Two — The Lantern Sea",
+     "kind": "act",
+     "start": 81,
+     "end": 154,
+     "duration": 73,
+     "scenes": 5,
+     "shots": 15,
+     "cues": 14
+    },
+    {
+     "id": "ed",
+     "title": "Ending — A New Morning",
+     "kind": "ed",
+     "start": 154,
+     "end": 168,
+     "duration": 14,
+     "scenes": 1,
+     "shots": 3,
+     "cues": 2
+    },
+    {
+     "id": "preview",
+     "title": "Next Episode Preview",
+     "kind": "preview",
+     "start": 168,
+     "end": 176,
+     "duration": 8,
+     "scenes": 1,
+     "shots": 2,
+     "cues": 1
+    },
+    {
+     "id": "end_card",
+     "title": "To Be Continued",
+     "kind": "credits",
+     "start": 176,
+     "end": 180,
+     "duration": 4,
+     "scenes": 1,
+     "shots": 1,
+     "cues": 0
+    }
+   ],
+   "matches_file_on_disk": true
+  },
+  "assertions": {
+   "contiguous_segments_start_at_0_end_at_duration": true,
+   "segment_duration_sum_equals_total": true,
+   "sum_of_declared_segment_durations": 180,
+   "layout_problems": [],
+   "frames_equals_duration_times_fps": true,
+   "scene_count_matches_report": true,
+   "chapter_count_matches_scenes": true,
+   "title_and_end_cards": true,
+   "first_segment_kind_title": true,
+   "last_segment_kind_credits": true,
+   "series_cast_merged_into_timeline": true,
+   "provider_counts": {
+    "piper": 16,
+    "kokoro": 14
+   },
+   "dialogue_words": 117,
+   "sfx_events_match_timeline": true,
+   "cues_match_timeline": true
+  }
+ },
+ "mux_guard_tiny_real_mux": {
+  "command": "node bin/lumen render afterglow --from 0 --to 0.12 --out out/experiments/.phase3_mux_tmp/mux_guard_tiny.mp4 --no-subs --workers 1 --stats out/experiments/.phase3_mux_tmp/mux_guard_tiny_stats.json",
+  "exit_code": 0,
+  "wall_seconds": 2,
+  "requested": {
+   "from": 0,
+   "to": 0.12,
+   "fps": 24,
+   "expected_frames": 3,
+   "source": "afterglow (19.8 s master audio)"
+  },
+  "stats": {
+   "frames": 3,
+   "fps": 24,
+   "from": 0,
+   "to": 0.12,
+   "sink": "file",
+   "workers": 1,
+   "mux_audio_guard": {
+    "audio_duration_s": 19.8,
+    "pad_seconds": 0.006
+   },
+   "output": "out/experiments/.phase3_mux_tmp/mux_guard_tiny.mp4"
+  },
+  "ffprobe": {
+   "duration_s": 0.125,
+   "size_bytes": 87996,
+   "bit_rate": 5631744,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "width": 1280,
+    "height": 720,
+    "fps": "24/1",
+    "frames": 3
+   },
+   "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2
+   }
+  },
+  "checks": {
+   "audio_guard_present": true,
+   "audio_guard_padded": true,
+   "video_frames_kept": true,
+   "duration_covers_three_frames": true
+  },
+  "note": "Short audio is padded before -shortest so the final video frame is not dropped; output kept in scratch and removed after probing."
+ },
+ "pilot_episode": {
+  "project": {
+   "slug": "paper_lanterns_ep1",
+   "title": "Paper Lanterns — Episode One",
+   "logline": "On the last stormy night of summer, Hina and Sora race for the last train to keep a promise under the paper lanterns."
+  },
+  "observed_cold_build": {
+   "note": "Measured on the single cold build of the pilot on 2026-12-24 with /usr/bin/time -v node bin/lumen build paper_lanterns_ep1 --strict-check --workers 2 --streaming. Not re-run inside this script because freshly synthesized stochastic neural voices would change the shipped pilot hashes. /usr/bin/time elapsed 10:34.79, exit 0; main-process peak RSS excludes Chrome/ffmpeg child processes.",
+   "command": "node bin/lumen build paper_lanterns_ep1 --strict-check --workers 2 --streaming",
+   "wall_seconds": 634.79,
+   "engine_reported_seconds": 633.7,
+   "stage_seconds": {
+    "compile": 0,
+    "voice": 61.08,
+    "audio": 114.17,
+    "studio": 0.09,
+    "srt": 0,
+    "stills": 7.95,
+    "render": 449.8
+   },
+   "main_process_peak_rss_kb": 1875424,
+   "cpu_percent": 379,
+   "user_seconds": 2305.79,
+   "system_seconds": 104.01,
+   "strict_check": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0
+   },
+   "notes": "Cold render with streaming sink: 4320 frames, 2 workers, capture 449.49 s = 9.61 fps effective; worker stats 2166/2154 frames, avg 195.69/196.82 ms, p50 191.43/191.95, p95 281.73/281.31. Cold voice synthesized 30 cues (14 Kokoro, 16 Piper) in 61.08 s; audio 114.17 s."
+  },
+  "strict_check": {
+   "command": "node bin/lumen check paper_lanterns_ep1 --strict",
+   "exit_code": 0,
+   "wall_seconds": 0.8,
+   "verdict": "PASS",
+   "passed": 49,
+   "failed": 0,
+   "skipped": 0
+  },
+  "layout": {
+   "format": {
+    "width": 1920,
+    "height": 1080,
+    "fps": "24/1"
+   },
+   "duration_s": 180,
+   "frames_ffprobe": 4320,
+   "frames_requested": 4320,
+   "frame_count_match": true,
+   "episode_report": {
+    "duration": 180,
+    "frames": 4320,
+    "targetDuration": 180,
+    "scenes": 16,
+    "shots": 40,
+    "cues": 30,
+    "sfxEvents": 27,
+    "chapters": [
+     {
+      "id": "title",
+      "title": "Paper Lanterns",
+      "label": "EXT. TITLE — NIGHT",
+      "start": 0,
+      "end": 3,
+      "duration": 3
+     },
+     {
+      "id": "op_dusk",
+      "title": "Old Quarter at Dusk",
+      "label": "EXT. OP DUSK — DUSK",
+      "start": 3,
+      "end": 21,
+      "duration": 18
+     },
+     {
+      "id": "shrine_gate",
+      "title": "The Hill Shrine",
+      "label": "EXT. SHRINE GATE — NIGHT",
+      "start": 21,
+      "end": 35,
+      "duration": 14
+     },
+     {
+      "id": "shrine_steps",
+      "title": "The Promise",
+      "label": "EXT. SHRINE STEPS — NIGHT",
+      "start": 35,
+      "end": 44,
+      "duration": 9
+     },
+     {
+      "id": "shrine_lantern",
+      "title": "One Paper Lantern",
+      "label": "EXT. SHRINE LANTERN — NIGHT",
+      "start": 44,
+      "end": 55.4,
+      "duration": 11.4
+     },
+     {
+      "id": "shrine_dash",
+      "title": "The Dash",
+      "label": "EXT. SHRINE DASH — NIGHT",
+      "start": 55.4,
+      "end": 63,
+      "duration": 7.6
+     },
+     {
+      "id": "shrine_vow",
+      "title": "To the Station",
+      "label": "EXT. SHRINE VOW — NIGHT",
+      "start": 63,
+      "end": 73,
+      "duration": 10
+     },
+     {
+      "id": "interlude_pond",
+      "title": "A Small Light on the Water",
+      "label": "EXT. INTERLUDE POND — NIGHT",
+      "start": 73,
+      "end": 81,
+      "duration": 8
+     },
+     {
+      "id": "train_platform",
+      "title": "The Last Train",
+      "label": "EXT. TRAIN PLATFORM — NIGHT",
+      "start": 81,
+      "end": 95.39999999999999,
+      "duration": 14.4
+     },
+     {
+      "id": "train_car",
+      "title": "The Last Train — Inside",
+      "label": "INT. TRAIN CAR — NIGHT",
+      "start": 95.39999999999999,
+      "end": 105.8,
+      "duration": 10.4
+     },
+     {
+      "id": "seaside_arrival",
+      "title": "The Shore Before Dawn",
+      "label": "EXT. SEASIDE ARRIVAL — NIGHT",
+      "start": 105.8,
+      "end": 115.2,
+      "duration": 9.4
+     },
+     {
+      "id": "lantern_release",
+      "title": "The Lantern Sea",
+      "label": "EXT. LANTERN RELEASE — DAWN",
+      "start": 115.2,
+      "end": 134.8,
+      "duration": 19.6
+     },
+     {
+      "id": "promise_road",
+      "title": "The Promise Road",
+      "label": "EXT. PROMISE ROAD — NIGHT",
+      "start": 134.8,
+      "end": 154,
+      "duration": 19.2
+     },
+     {
+      "id": "ed_shore",
+      "title": "A New Morning",
+      "label": "EXT. ED SHORE — DAWN",
+      "start": 154,
+      "end": 167.99999999999997,
+      "duration": 14
+     },
+     {
+      "id": "preview_city",
+      "title": "Next Time — The Sky Festival",
+      "label": "EXT. PREVIEW CITY — NIGHT",
+      "start": 167.99999999999997,
+      "end": 175.99999999999997,
+      "duration": 8
+     },
+     {
+      "id": "end_card",
+      "title": "To Be Continued",
+      "label": "EXT. END CARD — NIGHT",
+      "start": 175.99999999999997,
+      "end": 179.99999999999997,
+      "duration": 4
+     }
+    ],
+    "segments": 8
+   }
+  },
+  "artifacts": {
+   "mp4": {
+    "path": "out/paper_lanterns_ep1/paper_lanterns_ep1.mp4",
+    "bytes": 140632239,
+    "sha256": "65735fdcc129d0cebd17ad507542f7dad4b38112cd44e8e90bbd84bee1eef8cd"
+   },
+   "master_wav": {
+    "path": "out/paper_lanterns_ep1/audio/paper_lanterns_ep1_master.wav",
+    "bytes": 51840102,
+    "sha256": "8cc486fd986ac3aec2af92161cdabc9a21bf1c6ff8467150a4039c671c6ba00b"
+   },
+   "poster_png": {
+    "path": "out/paper_lanterns_ep1/poster.png",
+    "bytes": 550535,
+    "sha256": "d156fad0899280f96cd2b1207203b8b8580c94f9714a78aa49edda08849cb5d8"
+   },
+   "poster_jpg": {
+    "path": "out/paper_lanterns_ep1/poster.jpg",
+    "bytes": 79718,
+    "sha256": "d184d7c3901c07cf5e758ad94d66bcccbdd8c0bdfa11d4fe90aa932f8c444f79"
+   },
+   "srt": {
+    "path": "out/paper_lanterns_ep1/paper_lanterns_ep1.srt",
+    "bytes": 1774,
+    "sha256": "4e4b25ec74fd6df8bea0e5a782a93087113a78f5225a442faa33415faff10199",
+    "cues": 30
+   },
+   "studio_bundle": {
+    "path": "out/paper_lanterns_ep1/studio/studio.bundle.js",
+    "bytes": 262375,
+    "sha256": "275965ae2afeab585cb1babf1ee5f8c4e431e9441c3ce6c37ee759a63097c098"
+   },
+   "stills": {
+    "count": 16,
+    "files": [
+     "still_01.65.jpg",
+     "still_101.12.jpg",
+     "still_110.97.jpg",
+     "still_12.90.jpg",
+     "still_125.98.jpg",
+     "still_145.36.jpg",
+     "still_161.70.jpg",
+     "still_172.40.jpg",
+     "still_178.20.jpg",
+     "still_28.70.jpg",
+     "still_39.95.jpg",
+     "still_50.27.jpg",
+     "still_59.58.jpg",
+     "still_68.50.jpg",
+     "still_77.40.jpg",
+     "still_88.92.jpg"
+    ]
+   },
+   "frames_dir": null,
+   "episode_report": {
+    "path": "out/paper_lanterns_ep1/reports/episode.json",
+    "bytes": 4779,
+    "sha256": "52a8418cc47018ed4b1bda92dbf346a1c93e305390f2a9d8d8333d3685ddfd51"
+   }
+  },
+  "ffprobe": {
+   "duration_s": 180,
+   "size_bytes": 140632239,
+   "bit_rate": 6250321,
+   "video": {
+    "codec": "h264",
+    "profile": "High",
+    "width": 1920,
+    "height": 1080,
+    "fps": "24/1",
+    "frames": 4320
+   },
+   "audio": {
+    "codec": "aac",
+    "sample_rate": 48000,
+    "channels": 2
+   }
+  },
+  "render": {
+   "scheduler": "dynamic-queue",
+   "sink": "stream",
+   "workers": 2,
+   "frames": 4320,
+   "fps": 24,
+   "scale": 1,
+   "capture_seconds": 449.49,
+   "effective_fps": 9.61,
+   "workers_stats": [
+    {
+     "frames": 2166,
+     "wall_ms": 431196.758916,
+     "avg_ms_per_frame": 195.69296867867072,
+     "p50_ms": 191.43075099999987,
+     "p95_ms": 281.7253769999952
+    },
+    {
+     "frames": 2154,
+     "wall_ms": 431266.84293600003,
+     "avg_ms_per_frame": 196.82170045264633,
+     "p50_ms": 191.95157800000743,
+     "p95_ms": 281.3129949999857
+    }
+   ],
+   "encode": {
+    "codec": "libx264",
+    "crf": 15,
+    "preset": "slow",
+    "audio": {
+     "codec": "aac",
+     "bitrate": "320k"
+    }
+   },
+   "wall_to_capture_ratio": 1.41
+  },
+  "audio": {
+   "build_seconds": 112.3,
+   "duration_s": 180,
+   "sample_rate": 48000,
+   "channels": 2,
+   "premix_peak": 0.937,
+   "final_ebur128": {
+    "I": -16,
+    "LRA": 3.3,
+    "TP": -1.5
+   },
+   "mean_dialogue_snr_db": 10,
+   "targets": {
+    "integrated_lufs": -16,
+    "true_peak_dbfs": -1.5
+   },
+   "scenes": 16,
+   "sfx_events": 27,
+   "music_levels_db": {
+    "min": -22.18,
+    "max": -15.39,
+    "spread": 6.79
+   },
+   "dialogue_snr_db": {
+    "min": 8.6,
+    "max": 11.4,
+    "mean": 9.99,
+    "cues": 30
+   }
+  },
+  "voices": {
+   "providers": {
+    "narrator": "piper",
+    "hina": "kokoro",
+    "sora": "piper"
+   },
+   "provider_counts": {
+    "piper": 16,
+    "kokoro": 14
+   },
+   "cues": 30,
+   "speech_seconds": 35.29,
+   "total_synth_seconds": 59.72,
+   "mean_synth_seconds_per_cue": 1.99,
+   "provider_versions": [
+    "kokoro-onnx-0.6.1/kokoro-v1.0",
+    "piper-tts-1.9"
+   ]
+  },
+  "production_wall": {
+   "timeline_scenes": 16,
+   "timeline_shots": 40,
+   "timeline_cues": 30,
+   "timeline_sfx": 27
+  },
+  "build_manifest": {
+   "version": 1,
+   "updatedAt": "2026-12-23T19:13:42.077Z",
+   "stages": {
+    "compile": {
+     "seconds": 0,
+     "fingerprint16": "607384ce72be0a93",
+     "outputs": 2,
+     "outputs_exist": true
+    },
+    "voice": {
+     "seconds": 61.08,
+     "fingerprint16": "431f9fa8637527ba",
+     "outputs": 32,
+     "outputs_exist": true
+    },
+    "audio": {
+     "seconds": 114.17,
+     "fingerprint16": "29e98b8a2349bc97",
+     "outputs": 5,
+     "outputs_exist": true
+    },
+    "studio": {
+     "seconds": 0.09,
+     "fingerprint16": "04c46f740c7bb598",
+     "outputs": 2,
+     "outputs_exist": true
+    },
+    "srt": {
+     "seconds": 0,
+     "fingerprint16": "ca5b95c9a46fd1cf",
+     "outputs": 1,
+     "outputs_exist": true
+    },
+    "stills": {
+     "seconds": 7.95,
+     "fingerprint16": "39098658c0abe628",
+     "outputs": 18,
+     "outputs_exist": true
+    },
+    "render": {
+     "seconds": 449.8,
+     "fingerprint16": "4424c942d0419de3",
+     "outputs": 2,
+     "outputs_exist": true
+    }
+   }
+  },
+  "cached_rebuild": {
+   "command": "node bin/lumen build paper_lanterns_ep1 --strict-check --workers 2 --streaming",
+   "exit_code": 0,
+   "engine_reported_seconds": 0.3,
+   "wall_seconds": 1.02,
+   "stages_cached": [
+    "compile",
+    "voice",
+    "audio",
+    "studio",
+    "srt",
+    "stills",
+    "render"
+   ],
+   "all_seven_cached": true,
+   "strict_check_included": {
+    "verdict": "PASS",
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0
+   },
+   "hashes_unchanged": true,
+   "sha256_after": {
+    "mp4": {
+     "path": "out/paper_lanterns_ep1/paper_lanterns_ep1.mp4",
+     "bytes": 140632239,
+     "sha256": "65735fdcc129d0cebd17ad507542f7dad4b38112cd44e8e90bbd84bee1eef8cd"
+    },
+    "master": {
+     "path": "out/paper_lanterns_ep1/audio/paper_lanterns_ep1_master.wav",
+     "bytes": 51840102,
+     "sha256": "8cc486fd986ac3aec2af92161cdabc9a21bf1c6ff8467150a4039c671c6ba00b"
+    },
+    "poster": {
+     "path": "out/paper_lanterns_ep1/poster.png",
+     "bytes": 550535,
+     "sha256": "d156fad0899280f96cd2b1207203b8b8580c94f9714a78aa49edda08849cb5d8"
+    }
+   }
+  },
+  "throughput": {
+   "frames_per_second_end_to_end": 6.81,
+   "capture_effective_fps": 9.61,
+   "render_share_of_wall_pct": 70.8,
+   "pixel_ratio_vs_720p": 2.25,
+   "frames_ratio_vs_phase2_pilot": 3.81
+  },
+  "manifest_stage_seconds": {
+   "compile": 0,
+   "voice": 61.08,
+   "audio": 114.17,
+   "studio": 0.09,
+   "srt": 0,
+   "stills": 7.95,
+   "render": 449.8
+  }
+ },
+ "core_tests": {
+  "command": "node --test tests/*.test.mjs",
+  "files": [
+   "tests/acting.test.mjs",
+   "tests/checks.test.mjs",
+   "tests/creative.test.mjs",
+   "tests/episode.test.mjs",
+   "tests/fountain.test.mjs",
+   "tests/kit.test.mjs",
+   "tests/render_mux.test.mjs",
+   "tests/scaffold.test.mjs",
+   "tests/scorepack.test.mjs",
+   "tests/staging.test.mjs",
+   "tests/timing.test.mjs"
+  ],
+  "exit_code": 0,
+  "tests": 54,
+  "pass": 54,
+  "fail": 0,
+  "cancelled": 0,
+  "skipped": 0,
+  "todo": 0,
+  "wall_seconds": 5.84,
+  "duration_ms": 5801
+ },
+ "legacy_guard": {
+  "published_sha256": {
+   "out/the_last_light.mp4": {
+    "exists": true,
+    "expected": "85c67aa3e98e947442a5facb4016e5d66f9087a6b8d901a0d38225b6c2f4e819",
+    "actual": "85c67aa3e98e947442a5facb4016e5d66f9087a6b8d901a0d38225b6c2f4e819",
+    "match": true,
+    "bytes": 85144265
+   },
+   "out/audio/the_last_light_master.wav": {
+    "exists": true,
+    "expected": "4f936e285d50117df37eee2d6f3ae916c7fbe9eaccfa01caab55b8627acbdf0f",
+    "actual": "4f936e285d50117df37eee2d6f3ae916c7fbe9eaccfa01caab55b8627acbdf0f",
+    "match": true,
+    "bytes": 22608102
+   },
+   "out/audio/premaster.wav": {
+    "exists": true,
+    "expected": "ea379971f4977a87e1bb75f0b6030c45cbe902cbe7b5fa76f6e832379561966b",
+    "actual": "ea379971f4977a87e1bb75f0b6030c45cbe902cbe7b5fa76f6e832379561966b",
+    "match": true,
+    "bytes": 22608044
+   },
+   "out/signal/signal.mp4": {
+    "exists": true,
+    "expected": "0c3e22172d248eb65a7314e01a98a93236e1e9adcc61e23e705f6ab0ab231ab9",
+    "actual": "0c3e22172d248eb65a7314e01a98a93236e1e9adcc61e23e705f6ab0ab231ab9",
+    "match": true,
+    "bytes": 15232282
+   },
+   "out/signal/audio/signal_master.wav": {
+    "exists": true,
+    "expected": "7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5",
+    "actual": "7ebc27c5910433f1d3c660182782ca92335fa7b2c6514a0581d5624ed62638e5",
+    "match": true,
+    "bytes": 8784102
+   }
+  },
+  "commands": {
+   "tools_test_strict": {
+    "command": "node tools/test.js --strict",
+    "exit_code": 0,
+    "wall_seconds": 15.68,
+    "verdict": "PASS",
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0
+   },
+   "signal_strict": {
+    "command": "node bin/lumen check signal --strict",
+    "exit_code": 0,
+    "wall_seconds": 0.58,
+    "verdict": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0
+   },
+   "the_last_light": {
+    "command": "node bin/lumen check the_last_light",
+    "exit_code": 0,
+    "wall_seconds": 0.69,
+    "verdict": "PASS",
+    "passed": 41,
+    "failed": 0,
+    "skipped": 3
+   },
+   "afterglow_strict": {
+    "command": "node bin/lumen check afterglow --strict",
+    "exit_code": 0,
+    "wall_seconds": 0.62,
+    "verdict": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0
+   },
+   "paper_lanterns_strict": {
+    "command": "node bin/lumen check paper_lanterns --strict",
+    "exit_code": 0,
+    "wall_seconds": 0.64,
+    "verdict": "PASS",
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0
+   },
+   "paper_lanterns_ep1_strict": {
+    "command": "node bin/lumen check paper_lanterns_ep1 --strict",
+    "exit_code": 0,
+    "wall_seconds": 0.8,
+    "verdict": "PASS",
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "note": "same run recorded in pilot_episode.strict_check"
+   }
+  },
+  "all_published_hashes_match": true
+ }
+}
