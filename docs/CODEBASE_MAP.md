@@ -131,3 +131,48 @@ hash artifact, though `out/experiments/*.json` is tracked).
 - **Evidence & docs**: `experiments/exp_phase2_craft.mjs` → `out/experiments/phase2_craft.json`;
   `experiments/run_all.sh` 15 experiments; ADRs 016–026 in `report.md`; contract C7;
   `docs/RESEARCH_CRAFT.md` research notes; 9 test files / 47 tests (`npm run test:core`).
+
+## 8. Phase 3 episode assembly & MuxGuard additions (2026-12-24)
+
+- **Series bible** — `lumen/creative/series.js` (pure ESM, browser-safe):
+  `normalizeSeriesBible(raw)` and `applySeriesBible(rawKit, rawBible)`. Merges recurring
+  `cast` per character (episode values win), deep-merges `style`/`audio`/`delivery`,
+  shallow-merges `format`, per-key merges `audio.score` (`pack`, `config`), never mutates
+  inputs.
+- **Episode compiler/report/layout** — `lumen/creative/episode.js` (pure ESM):
+  `EPISODE_SEGMENT_KINDS = ['title','op','act','interlude','eyecatch','ed','preview',
+  'credits']`; `defineEpisodeProject(raw)` flattens optional title card → ordered
+  `segments` → optional end card into a normal Creative Kit kit, compiles a timeline, and
+  records `manifest.episode = {version:1, series, targetDuration, totalDuration,
+  segments:[{id, title, kind, order, start, end, duration, declaredDuration?,
+  scenes, scene_range, shots, cues}]}`; `buildEpisodeReport(tl, episode, project)` yields
+  `{generatedBy, slug, title, series, format, duration, frames, scenes, shots, cues,
+  sfxEvents, targetDuration, segments, chapters}`; `validateEpisodeLayout(tl, episode)`
+  returns problem strings (contiguity, coverage, boundaries, chapters).
+- **MuxGuard** — `lumen/render/engine.js`: `muxAudioPadSeconds({total, fps, from, to,
+  audioDuration})` (deficit + 0.001 s when the frame span exceeds audio, else 0);
+  `audioArgs(padSeconds)` inserts `-af apad=pad_dur=<pad>` before `-shortest` only when
+  pad > 0; `renderProject` records `mux_audio_guard: {audio_duration_s, pad_seconds}` in
+  render stats.
+- **CLI / compile / checks** — `lumen/cli.js` `cmdEpisode` (`lumen episode <slug>
+  [--json]`); `lumen/core/project.js` adds `paths.episodeReport`
+  (`<outDir>/reports/episode.json`); compile stage writes that report only when
+  `project.episode` exists; `lumen/checks.js` adds 3 conditional checks for episode
+  projects (contiguous layout, runtime tolerance `max(1 s, 2%)`, report match) → 49
+  strict checks for full episodes, 46 otherwise.
+- **Pilot source** — `series/paper_lanterns/bible.mjs` (bible: Hina/Sora/Narrator casts,
+  1920×1080 @ 24, style, `preset:anime` score tempo 84 key A, delivery) and
+  `projects/paper_lanterns_ep1/{episode.mjs,project.mjs,README.md}` (180 s pilot:
+  8 segments, 16 scenes/chapters, 40 shots, 30 cues, 27 SFX).
+- **Tests / evidence / docs** — `tests/episode.test.mjs` (5 tests), `tests/render_mux.test.mjs`
+  (2 tests) → 11 test files / 54 tests; `experiments/exp_phase3_episode.mjs` →
+  `out/experiments/phase3_episode.json`; `experiments/exp_threejs_eval.mjs` →
+  `out/experiments/threejs_eval.json`; `experiments/run_all.sh` 17 steps; ADRs 027–031
+  (`report.md`), C8 (`contract.md`), P8 (`pipeline.md`), `docs/SYSTEM_PLAN.md` §17,
+  `docs/RESEARCH_CRAFT.md` §9, `docs/FRAME_RUBRIC.md`.
+- **Recipes:** new segment kind → add to `EPISODE_SEGMENT_KINDS` + scene/card validation
+  + layout tests; new episode check → conditional on `project.episode` in `lumen/checks.js`
+  with a `tests/episode.test.mjs` case; new episode project → `series/<slug>/bible.mjs` +
+  `projects/<ep>/episode.mjs` exporting `defineEpisodeProject(...)`, then
+  `node bin/lumen build <ep> --strict-check --workers 2 --streaming`; new research/craft
+  idea → add to `docs/RESEARCH_CRAFT.md` §9.6 backlog and test only via experiment + ADR.

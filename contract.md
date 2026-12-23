@@ -400,3 +400,125 @@ new fields are optional.
   staging + costume continuity snapshots + role validation, Fountain subset +
   `scaffoldFromKit`, `lumen import` / `lumen animatic`, doctor optional probes, score
   structure checks. Kit stays `1`; pack stays `anime@1.0.0`; legacy contracts untouched.
+
+---
+
+## C8. Phase 3 episode assembly & MuxGuard amendments (2026-12-24, append-only; kit stays v1, pack stays `anime@1.0.0`)
+
+**Scope:** additive contracts from the Phase 3 slice (series bible, episode compiler/report,
+episode layout checks, MuxGuard). Existing film projects, engine APIs and published legacy
+artifacts are unchanged. New manifests gain only the optional `episode` descriptor; new
+render reports gain only the optional `mux_audio_guard` field.
+
+### C8.1 MuxGuard (`lumen/render/engine.js`)
+
+- `muxAudioPadSeconds({ total, fps, from = 0, to, audioDuration }) -> number`: pure helper.
+  Returns `0` when inputs are invalid/non-positive or when `total / fps` fits inside the
+  available audio window (`Math.max(0, audioDuration - from)`, capped by `to - from` when
+  `to` is finite); otherwise (deficit > 1e-6 s) returns the deficit plus `0.001 s`, rounded
+  to 4 decimals.
+- `audioArgs(padSeconds = 0)` keeps the existing AAC args
+  `['-c:a','aac','-b:a','320k','-ar','48000','-ac','2']` and appends
+  `-af apad=pad_dur=<padSeconds>` before `-shortest` **only when `padSeconds > 0`**.
+- `renderProject` calls `ffprobeInfo(audioPath)` when muxing with audio, computes the guard
+  for the requested frame range and records `mux_audio_guard:
+  { audio_duration_s, pad_seconds }` in render stats (`reports/render.json` /
+  `--stats` file). Full builds whose frame span already fits audio record
+  `pad_seconds: 0`; old valid artifacts remain byte-identical in behavior.
+- **Edge coverage (`tests/render_mux.test.mjs`):** zero-pad fits (Afterglow final,
+  Paper Lanterns), 47.2 s @ 24 fps pilot deficit, 19.8 s @ 12 fps animatic deficit, slice
+  windows, `audioArgs` order, missing/zero audio duration. Resolves ADR-024.
+
+### C8.2 Series bible (`lumen/creative/series.js`, browser-safe pure ESM)
+
+- `normalizeSeriesBible(raw) -> bible`: `raw` must be a plain object; `slug` required and
+  matches `/^[a-z0-9][a-z0-9_-]*$/`; `title?` string (defaults to slug); `cast?` object of
+  objects; `format?`, `style?`, `audio?`, `delivery?` objects. Aggregates problems in
+  `CreativeError`; returns a shallow copy with normalized `title`.
+- `applySeriesBible(rawKit, rawBible) -> rawKit`: does not mutate inputs. Episode values
+  win: `cast` merges per character (shallow per-entry merge), `style`/`audio`/`delivery`
+  deep-merge, `format` shallow-merges (`{...bible.format, ...kit.format}`), and when both
+  sides have object `audio.score`, merges `{...bScore, ...eScore}` plus per-key
+  `config: {...bScore.config, ...eScore.config}` when either config is an object.
+  `scenes`, `slug`, `title` and `logline` come from the kit/episode. Series merge runs
+  before `normalizeCreativeKit` validation.
+- **Contracts:** the series bible itself is plain data; `series/<slug>/bible.mjs` is a
+  convention for project modules (not a CLI command). `paper_lanterns/bible.mjs` exports
+  `{slug, title, format, style, audio.score, delivery, cast}` and merged cast uses the
+  normal kit cast contract (C1.2).
+
+### C8.3 Episode compiler (`lumen/creative/episode.js`)
+
+- `EPISODE_SEGMENT_KINDS = ['title','op','act','interlude','eyecatch','ed','preview',
+  'credits']`.
+- `defineEpisodeProject(raw) -> manifest`: accepts `slug` (required, same slug regex),
+  optional `title`, `logline`, `outDir`, `series` (bible), `targetDuration` (positive
+  seconds), `format`, `cast`, `style`, `audio`, `delivery`, `checks`, `titleCard`,
+  `endCard`, and required ordered `segments: [{id, title?, kind?, duration?, cast?,
+  scenes: [...]}]`. Each segment needs a valid unique id (starts with a letter; letters/
+  digits/_/-) and non-empty `scenes`. A segment `kind` defaults to `act`; allowed kinds are
+  the eight above (plus `title`/`credits` for layout entries created from cards).
+  Title/end cards accept `{text (non-empty string), sub? string, id?, duration? positive
+  seconds (default 3)}` or `false`; card scenes compile as `setting: 'abstract'`,
+  `time: 'night'`, `weather: 'none'`, one `wide` card shot. Title scene id defaults
+  `title_card` (or `card.id`, e.g. `title`), end scene id defaults `end_card`.
+- **Flattening order:** optional title card → segments in declared order → optional end
+  card. Scene and shot ids must be unique across the flattened episode (shot id default
+  `<sceneId>_s<n>`; scene id default `scene<n>`). Segment-level `cast` entries merge in
+  order; top-level episode `cast` wins. Series defaults apply underneath; episode values
+  win. Validation aggregates all problems into one `CreativeError`; scene-path problems
+  from `normalizeCreativeKit` are prefixed with their owning segment/card.
+- **Layout/descriptor:** after compiling the flattened kit to one timeline, each segment
+  becomes `{id, title, kind, order, start, end, duration, declaredDuration?, scenes,
+  scene_range: [firstSceneIdx, lastSceneIdx], shots, cues}`. If `declaredDuration` is set,
+  `|declaredDuration - compiled duration| <= 0.002 s` or a `CreativeError` is thrown.
+  Manifest gains `manifest.episode = {version: 1, series: raw.series?.slug ?? null,
+  targetDuration: raw.targetDuration ?? null, totalDuration: tl.duration, segments}`.
+  The returned manifest is otherwise a normal Creative Kit manifest.
+- `buildEpisodeReport(tl, episode, project) -> report`: pure, deterministic report fields
+  `{generatedBy: 'lumen/creative/episode.js', slug, title, series, format: {width, height,
+  fps}, duration, frames, scenes, shots, cues, sfxEvents, targetDuration, segments:
+  [{id, title, kind, start, end, duration, scenes, shots, cues}], chapters: [{id, title,
+  label, start, end, duration}]}`. Report is written as
+  `<outDir>/reports/episode.json`.
+- `validateEpisodeLayout(tl, episode) -> string[]`: checks non-empty segments, descriptor
+  `totalDuration` vs timeline (1e-6 s), positive segments, starts contiguous from 0,
+  scene ranges contiguous from scene 0, segment boundaries equal first/last scene
+  boundaries, coverage of every timeline scene, segment end equals timeline duration, and
+  chapters contiguous from 0 to timeline duration. Returns problem strings (empty = pass).
+
+### C8.4 CLI, compile output and checks
+
+- **CLI:** `lumen episode <slug> [--json]` loads the project, requires
+  `project.episode`, writes `<outDir>/reports/episode.json` and prints (or with `--json`
+  emits) `buildEpisodeReport` summary/report. Non-episode projects error with
+  `project "<slug>" is not an episode (no project.episode descriptor)`.
+- **Compile stage:** for projects with `project.episode`, the compile stage writes the
+  episode report and includes it in compile outputs/fingerprinting (alongside
+  `timeline.base.json`); non-episode compile outputs are unchanged.
+- **Checks (conditional on `project.episode`):** timeline section adds
+  `episode segments cover the timeline contiguously` (layout problems empty; detail
+  `<n> segments`) and, when `targetDuration` exists, `episode runtime is within tolerance
+  of <duration> target` (`|tl.duration - target| <= max(1, target × 0.02)`). Delivery
+  section adds `episode report matches timeline segments and chapters` (report exists,
+  valid JSON, same slug/duration/frames plus deep-equal segments and chapters; missing
+  report is a skip without `--strict`, failure in strict). Full episode builds therefore
+  run **49 checks** (46 existing + 3 episode); non-episode builds stay at 46. Missing
+  expected outputs use the normal skip/strict-fail semantics.
+- **Artifact behavior:** episode builds produce the same deliverables as normal builds
+  (MP4, master/premaster, poster PNG/JPG, SRT, studio bundle, stills, reports). No
+  episode-specific branches exist in audio, render, studio or checks beyond the optional
+  descriptor checks above. `lumen projects` shows every discovered `projects/<slug>/`
+  directory and its built flag; source pilot commits are local `main` only.
+
+### C8.5 C6 amendment log entry
+
+- **2026-12-24 — Phase 3 episode assembly + research amendments (C8)** added: MuxGuard
+  `muxAudioPadSeconds`/`audioArgs` + `mux_audio_guard` render stat; series bible
+  `normalizeSeriesBible`/`applySeriesBible`; episode compiler
+  `defineEpisodeProject`/`buildEpisodeReport`/`validateEpisodeLayout` and manifest
+  `episode` descriptor; `lumen episode`; compile-stage episode report; 3 conditional
+  episode checks (49 strict on full episode builds); `docs/RESEARCH_CRAFT.md` §9 and
+  `docs/FRAME_RUBRIC.md` research decision (manual rubric, no Three.js dependency).
+  Kit stays version `1`; pack stays `anime@1.0.0`; legacy contracts untouched; 11 core
+  test files / 54 tests; `experiments/run_all.sh` 17 experiments.

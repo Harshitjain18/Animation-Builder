@@ -318,3 +318,84 @@ credits, episode checks, review sheets; pull forward worker/memory tuning if 108
 throughput blocks, and fix ADR-024 mux guard. Phase 4 candidates (rendering backends,
 crash recovery, resvg, optional upscale) remain open. Phase 6 continuous craft loop
 continues after every film.
+
+---
+
+## Phase 3 progress record (2026-12-24, appended; historical Phase 3 text above unchanged)
+
+**Status: slice complete; long-form exit criteria open.** Delivered the 3-minute 1080p
+episode pilot (`series/paper_lanterns/bible.mjs`, `projects/paper_lanterns_ep1/`), the
+series-bible + episode compiler/report/layout-check layer, MuxGuard (resolves ADR-024),
+the Three.js/craft research decision and the manual frame rubric. Evidence:
+`out/experiments/phase3_episode.json` (experiment 16), `out/experiments/threejs_eval.json`
+(experiment 17), ADRs 027–031 in `report.md`, contracts C8, flow P8, `plan.md` Phase 3
+snapshot.
+
+| Phase 3 workstream | Status | Evidence |
+|---|---|---|
+| Series bible (`series/<slug>/`) recurring cast/format/style/audio/delivery | **Done (data merge)** — `lumen/creative/series.js`; episode values win; inputs not mutated | ADR-028; Hina/Sora/Narrator casts merged; 11 test files / 54 tests |
+| Episode manifest/compiler — segments, explicit durations, boundaries, cards, chapters | **Done (3-min slice)** — 8 segments, 16 scenes/chapters, 40 shots, 30 cues, 27 SFX, title/end cards, 30-cue SRT | ADR-028, ADR-030; layout problems `[]`; 49/49 strict checks |
+| Batch build/check + cached rebuild | **Partly done** — whole-episode stage cache only; no per-segment cache/partial render | ADR-030; 7/7 stages cached, 1.02 s wall / 0.3 s engine, hashes unchanged |
+| `-shortest` last-frame trim edge | **Fixed** — MuxGuard (`muxAudioPadSeconds`, `audioArgs`, `mux_audio_guard`); resolves ADR-024 | ADR-027; tiny real mux 3/3 frames, pad 0.006 s; pilot 180 s pad 0 |
+| Continuity ledger + recall/cut checks | **Not started** (existing outfit continuity only) | Open |
+| Studio annotations / chapter scrubbing | **Not started** | Open |
+| Multi-part SRT / localisation scaffolding | **Not started** (one SRT; chapters in report) | Open |
+| Research decision: Three.js + procedural craft + skills read-only | **Done** — not a core dependency; 8 backlog items; manual frame rubric | ADR-029; 10 repos, 12 skills; `docs/RESEARCH_CRAFT.md` §9, `docs/FRAME_RUBRIC.md` |
+
+**Measured (one laptop, 2026-12-24):** pilot cold build wall **634.79 s** (10:34.79) /
+engine 633.7 s, main peak RSS 1,875,424 KB (excludes Chrome/ffmpeg), strict **49/49**;
+capture 449.49 s = **9.61 fps** effective with 2 workers (2166/2154 frames, avg
+195.69/196.82 ms, p50 191.43/191.95, p95 281.73/281.31), end-to-end 6.81 fps, render
+70.8 % of wall; audio −16.0 LUFS I, LRA 3.3, TP −1.5 dBFS, mean dialogue SNR +10.0 dB;
+MP4 140,632,239 B (`65735fdc…`), master 51,840,102 B (`8cc486fd…`), poster PNG 550,535 B
+(`d156fad0…`), SRT 1,774 B (30 cues); cached rebuild 1.02 s wall / 0.3 s engine, 7/7
+cached, strict 49/49, hashes unchanged; core tests **54/54**; legacy checks and 5
+published hashes unchanged. Research: `three@0.188.0` unpacked 19,225,311 B / 1,271
+files; base module+core 2,175,964 B; `SVGRenderer.js` 17,925 B (no advanced shading,
+no textures, no shadows); local WebGL2 only SwiftShader (trivial software probe draw
+median 19.3 ms, JPEG screenshot 63.9 ms across runs — not GPU throughput).
+
+**Exit criteria check (Phase 3 section above):**
+- 3-minute pilot built/measured ✓; **22–24 minute episode manifest** ✗ (open — no
+  long-form build, per-segment caching, audio stress test or review pass).
+- Episode strict checks pass, layout/report verified, published legacy hashes unchanged
+  ✓ for the 3-minute slice; cut-continuity checks beyond outfits ✗.
+- Laptop envelope: 3-min cold build fits the 3.3 GB laptop (main RSS 1.88 GB excluding
+  Chrome/ffmpeg); 22–24 min memory/time unmeasured ✗.
+
+**Debt carried:** 22–24-min assembly + per-segment build/partial render + batch still
+review sheets + chapter/credits checks at scale; research backlog items 1–8 are
+unimplemented/unmeasured; rubric is manual only; neural forced aligner deferred
+(ADR-022); no human listening/visual-quality study; measurements from one laptop.
+
+**Next:** finish Phase 3 long-form episode assembly/orchestration (22–24 min) and scale
+measurements, then Phase 4 scale/robustness candidates; Phase 5 Studio/collaboration;
+Phase 6 continuous craft via measured vertical slices. Research backlog additions are
+tracked below (append-only).
+
+---
+
+## Phase 6 craft backlog additions (2026-12-24, research pass)
+
+Borrowed ideas only (no repo/skill code copied or installed); each needs an experiment +
+ADR before becoming a shipped claim. Details and sources: `docs/RESEARCH_CRAFT.md` §9.6.
+
+1. **P1 — SVG procedural flora pack:** seeded branch skeleton (competing tropisms + crown
+   envelope, allometric radii), light-exposed blossom placement, emitted as paths/circles/
+   `<use>`; pure generator + structural tests.
+2. **P1 — Shape-grammar architecture pack:** JSON `split/repeat/inset/emit/nil` rules,
+   per-path hash seeds, plot ownership; emit SVG polygons/rects/lines; no `eval`.
+3. **P1 — `<use>` instancing + byte/capture budget:** repeated blossoms/windows/lanterns/
+   rain in `<defs>`; measure SVG bytes and Chrome capture time.
+4. **P1 — Lighting/contact-shadow polish against `docs/FRAME_RUBRIC.md`:** named key side,
+   hue-bearing shadows, soft contact shadows/AO, warm translucent lantern gradients,
+   ~10–15% loud-chroma placement on subject, shadows deep but readable.
+5. **P1 — Deterministic motion QA/contact-sheet critic:** pure time sampling, story
+   stills/contact sheets, independent critic pass; checks for pops/title collisions/
+   frozen stretches/loudness faults.
+6. **P2 — Weather secondary motion:** seeded wind field for petals/leaves/embers, flutter
+   phases, depth layers, follow-through timing.
+7. **P2 — Seaside water/caustics layer:** golden-angle wave sums, additive caustic cells
+   clipped to water, layered refraction shimmer, optional koi/rings.
+8. **P3 — Optional Three.js previs aid:** only if a measured creator-side 3D blocking need
+   appears; browser-side authoring aid outside build/render/checks; reversible.

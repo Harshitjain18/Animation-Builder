@@ -364,3 +364,125 @@ This appends the craft-stage mechanics to P2–P6 without rewriting them. Contra
   headless Chrome `--dump-dom about:blank` launch; failures are optional, not build-gating.
 - **Score checks:** misaligned audio report scenes (> 0.05 s or id/count mismatch) or flat/
   silent levels (`spread < 0.5 dB` or loudest ≤ −50 dB) fail the audio section.
+
+---
+
+## P8. Phase 3 addendum — Episode assembly, MuxGuard & research review flow (append-only, 2026-12-24)
+
+**Status:** slice delivered for the 3-minute 1080p episode pilot; 22–24 minute episode
+orchestration/per-segment builds remain open. Decisions: ADR-027 (MuxGuard resolves
+ADR-024), ADR-028 (series/episode layer), ADR-029 (research + frame rubric), ADR-030
+(pilot build/evidence), ADR-031 (verification). Contracts: `contract.md` C8. Evidence:
+`out/experiments/phase3_episode.json` (experiment 16) and
+`out/experiments/threejs_eval.json` (experiment 17).
+
+### P8.1 Episode flow (revised from P4 target to what ships now)
+
+```
+series/<series>/bible.mjs        recurring cast/voices, format, style, audio score, delivery
+projects/<slug>/episode.mjs      defineEpisodeProject({
+                                   slug, title, logline, series: bible, targetDuration,
+                                   titleCard: {text, sub?, duration?},
+                                   segments: [{id, title?, kind?, duration?, cast?, scenes}],
+                                   endCard: {text, sub?, duration?}
+                                 })
+  normalizeSeriesBible + applySeriesBible  (series defaults; episode values win; inputs untouched)
+  flatten title card -> segments -> end card into kit scenes; merge segment casts then top cast
+  normalizeCreativeKit (validation aggregated; scene errors mapped to owning segment)
+  compileScreenplay -> one continuous timeline; manifest.episode = segments/order/boundaries
+  buildEpisodeReport -> <outDir>/reports/episode.json (compile output; also `lumen episode <slug>`)
+
+lumen build <episode-slug> --strict-check --workers 2 --streaming
+  compile (timeline.base.json + reports/episode.json + episode descriptor)
+  -> voice (normal providers/cache; pilot 30 cues batch) -> audio (normal score/ambience/SFX mix/master)
+  -> studio -> srt (normal per-cue SRT) -> stills (normal scene midpoint stills + poster)
+  -> render (normal worker pool; MuxGuard probes audio, pads short audio minimally, muxes)
+  -> check (base checks + 3 episode checks when strict) -> build manifest/cache
+
+lumen episode <slug> [--json]       write/print 8-segment / 16-chapter report
+lumen check <slug> --strict         full builds: 46 checks (non-episode) or 49 checks (episode)
+```
+
+### P8.2 Stage-level changes
+
+- **Compile / episode layer:** `lumen/creative/series.js` (`applySeriesBible`: cast
+  per-character, style/audio/delivery deep, format shallow, score per-key/config) and
+  `lumen/creative/episode.js` (`defineEpisodeProject`, `buildEpisodeReport`,
+  `validateEpisodeLayout`) are pure browser-safe data code. Compile stage adds
+  `reports/episode.json` as a compile output only when `project.episode` exists; non-episode
+  compile fingerprints/outputs unchanged. Desktop/Studio access to episode report is via
+  normal reports path.
+- **Voice:** unchanged provider pipeline/cache. Pilot voice stage cold 61.08 s for 30 cues
+  (14 Kokoro/16 Piper, 35.29 s speech, 59.72 s synth); cached cue reuse skips re-synthesis.
+- **Audio:** unchanged mixer/ducking/loudnorm pipeline driven by kit/compiled timeline.
+  Pilot audio 114.17 s cold, 112.3 s report build, −16.0 LUFS I / LRA 3.3 / TP −1.5,
+  dialogue SNR +10.0 dB mean, music levels −22.18…−15.39 dB (spread 6.79).
+- **Studio / SRT / Stills:** unchanged engines. Pilot SRT 30 cues (1,774 B), 16 stills
+  (scene midpoints including title/end cards), poster PNG/JPG. Batch still review sheets
+  are not implemented yet.
+- **Render / MuxGuard:** `renderProject` probes audio duration when muxing; pure
+  `muxAudioPadSeconds` returns 0 when `total/fps` fits the available audio window, else
+  deficit + 0.001 s (4 decimals). `audioArgs(pad)` adds `-af apad=pad_dur=<pad>` before
+  `-shortest` only when pad > 0. Report records `mux_audio_guard: {audio_duration_s,
+  pad_seconds}`. Pilot 180 s/4320 frames records `{180, 0}`; short-audio slices get minimal
+  padding and keep every frame. No new encode path or dependency.
+- **Checks:** conditional on `project.episode`: layout contiguity, runtime target tolerance
+  `max(1 s, 2%)`, and report match (segments/chapters) in delivery; full episode strict
+  total 49. Non-episode strict remains 46.
+- **Research/review step (manual):** before accepting story stills/key frames in Phase 6,
+  open the actual image and apply `docs/FRAME_RUBRIC.md` five checks (thumbnail, light,
+  colors, shadows, depth; 1–5, below 4 OUT, fix weakest first). This is a manual/agent
+  rubric, not an automated check; if the reviewer cannot see the image it must stop and ask
+  for it. Three.js is not in the build/render/checks path (ADR-029).
+
+### P8.3 Measured flows (this laptop, 2026-12-24)
+
+| Flow | Command | Result |
+|---|---|---|
+| Episode report | `lumen episode paper_lanterns_ep1 --json` | 180 s, 4,320 frames, 16 scenes, 40 shots, 30 cues, 27 SFX, 8 segments, 16 chapters; `reports/episode.json` 4,779 B matches compiled timeline |
+| Pilot cold build + check | `node bin/lumen build paper_lanterns_ep1 --strict-check --workers 2 --streaming` | wall 634.79 s / engine 633.7 s; stages compile 0, voice 61.08, audio 114.17, studio 0.09, srt 0, stills 7.95, render 449.8 s; capture 449.49 s = 9.61 fps (2 workers 2166/2154 frames, avg 195.69/196.82 ms, p50 191.43/191.95, p95 281.73/281.31); end-to-end 6.81 fps; strict **PASS 49/49**; main peak RSS 1,875,424 KB; MP4 140,632,239 B `65735fdc…` |
+| Lead-in segments | pilot report | title 3 s, op 18 s, act1 52 s, interlude 8 s, act2 73 s, ed 14 s, preview 8 s, end card 4 s = 180 s; boundaries contiguous |
+| Cached rebuild | same build command | exit 0 in 1.02 s wall / 0.3 s engine; **7/7 stages cached**; strict 49/49; MP4/master/poster SHA-256 unchanged |
+| MuxGuard tiny real mux | `node bin/lumen render afterglow --from 0 --to 0.12 --out .../mux_guard_tiny.mp4 --no-subs --workers 1 --stats ...` | exit 0, 2.0 s wall; requested 3 frames @ 24 fps; guard `{audio_duration_s: 19.8, pad_seconds: 0.006}`; ffprobe 3 frames / 0.125 s / 87,996 B; 4/4 checks |
+| Pilot strict check | `node bin/lumen check paper_lanterns_ep1 --strict` | PASS 49/49, 0.80 s |
+| Core + legacy guard | `node --test tests/*.test.mjs`; `tools/test.js --strict`; checks | core **54/54** (11 files, 5.84 s); legacy 36/36, signal 46/46, the_last_light 41 pass/3 skip, afterglow 46/46, paper_lanterns 46/46; 5 published hashes unchanged |
+| Research probe | `node experiments/exp_threejs_eval.mjs` | 25,105 B JSON; 10 repos/12 skills/8 backlog items; software WebGL2 draw median 19.3 ms/screenshot 63.9 ms; Three.js not adopted |
+| Evidence runner | `bash experiments/run_all.sh` | wired to **17** experiments; `bash -n` clean (full suite not re-run this pass) |
+
+### P8.4 Failure handling added in Phase 3
+
+- **Series/episode compile errors:** invalid bible/cast/segment/card shapes, unknown
+  segment kind, duplicate segment/scene/shot ids, bad declared duration type, empty
+  segment scenes, and series/cast problems all aggregate into one `CreativeError`
+  before compile/build. Scene validation errors are prefixed with their owning
+  `segment "<id>"` (or `title_card`/`end_card`) so creators know where to fix data.
+  Segment `declaredDuration` differing from compiled duration by **> 0.002 s** throws a
+  `CreativeError`; layout validation (checks) reports gaps/overlaps/scene-coverage/chapter
+  problems with 1e-6 s tolerance. Missing episode report is skipped without `--strict` and
+  a failure in strict.
+- **MuxGuard edges:** if audio is at least as long as the video span, no `-af` is added
+  (legacy behavior). If audio is shorter, pad equals deficit + 0.001 s; slices use
+  `min(audioDuration - from, to - from)`. If ffprobe cannot read a duration/returns 0,
+  `pad_seconds` stays 0 (behavior unchanged; strict frame-count checks remain the guard).
+  Streaming + audio starting at non-zero frame range falls back to file sink (existing
+  engine rule).
+- **Long-form not done:** all segments flatten into one timeline; compile fingerprint is
+  whole-episode, so editing any segment invalidates downstream stages and no per-segment
+  partial re-render exists. Cold neural TTS is stochastic — rerunning cold synthesis
+  changes artifact hashes; cached stage reuse keeps hashes stable. Pilot cold build is
+  ~10:35 on 2 workers; 22–24 min episode cost/RAM envelope unmeasured.
+- **Research/review limits:** Three.js evaluation was read-only + a one-triangle software
+  WebGL probe, not a full scene benchmark; no package/skill/repo installed or copied; no
+  automated frame scoring. Rubric reviewers must only score opened images and stop if no
+  image is visible.
+
+### P8.5 Open debt / next flow changes
+
+- Long-form (22–24 min) episode manifest/orchestration, per-segment build caching/partial
+  re-render, review-sheet batch stills, chapter/credits checks at scale, and worker/RAM
+  scaling measurements remain the Phase 3/4 next steps. `lumen projects`/Studio viewer
+  remain unchanged; no editing or distributed rendering.
+- Phase 6 craft backlog from research (P1 procedural SVG flora, shape-grammar
+  architecture, `<use>` instancing budgets, lighting/contact shadows, deterministic motion
+  QA; P2 wind/petals, water caustics; P3 optional Three.js previs) is unmeasured and must
+  go through experiment + ADR before shipping.

@@ -771,3 +771,98 @@ dimension in §2 from actual rendered work and improve it with evidence. The sys
   - **Next:** Phase 3 Episode Assembly as in `roadmap.md` (3-min 1080p episode pilot,
     segmented builds, chapters/credits, episode checks), pulling mux guard/worker tuning
     forward if needed; keep the Phase 6 continuous improvement loop.
+- **2026-12-24 — Phase 3 episode-assembly slice addendum (3-minute 1080p pilot + research decision).**
+  The episode slice and the Three.js/craft research pass are in the tree and verified; see
+  `roadmap.md` Phase 3 progress record, `plan.md` Phase 3 snapshot, `pipeline.md` P8,
+  `contract.md` C8 and `report.md` ADR-027..ADR-031. Historical text above is untouched.
+  - **Shipped (all additive; kit stays v1, pack `anime@1.0.0`, engine 2.0.0):**
+    - MuxGuard in `lumen/render/engine.js`: pure `muxAudioPadSeconds` + `audioArgs` add
+      `-af apad=pad_dur=<pad>` before `-shortest` only when the video span exceeds the
+      available audio window; `renderProject` records `mux_audio_guard:
+      {audio_duration_s, pad_seconds}` in render reports. Resolves ADR-024 without
+      disturbing valid full builds (pad 0). `tests/render_mux.test.mjs` (ADR-027).
+    - Series bible `lumen/creative/series.js` (`normalizeSeriesBible`, `applySeriesBible`):
+      per-character cast merge, deep style/audio/delivery, shallow format, per-key
+      `audio.score` merge; inputs untouched (ADR-028).
+    - Episode compiler/report/layout `lumen/creative/episode.js` (`defineEpisodeProject`,
+      `buildEpisodeReport`, `validateEpisodeLayout`, `EPISODE_SEGMENT_KINDS`); `lumen
+      episode <slug> [--json]`; compile-stage `reports/episode.json` + `manifest.episode`
+      descriptor; three conditional checks (contiguous layout, runtime tolerance
+      `max(1 s, 2%)`, report match) → full episode strict builds run **49 checks**
+      (non-episode builds stay 46). `tests/episode.test.mjs`; 11 files / 54 tests (ADR-028).
+    - 3-minute 1080p pilot source `series/paper_lanterns/bible.mjs` and
+      `projects/paper_lanterns_ep1/{episode.mjs,project.mjs,README.md}`: 180 s, 1920×1080
+      @ 24 fps, 8 segments (title 3 s, op 18 s, act1 52 s, interlude 8 s, act2 73 s, ed
+      14 s, preview 8 s, end card 4 s), 16 scenes/chapters, 40 shots, 30 cues (14
+      Kokoro/16 Piper, 117 dialogue words), 27 SFX (ADR-030).
+    - Research decision (ADR-029): **do not adopt Three.js** as a core renderer, build or
+      check dependency — record it only as a deferred optional P3 browser-side previs aid
+      outside the render path; borrow 8 procedural/design ideas into the Phase 6 backlog
+      (`docs/RESEARCH_CRAFT.md` §9.6); adopt the attached PDF's five checks as the manual
+      review rubric `docs/FRAME_RUBRIC.md` (thumbnail ~160 px, light, colors ~10–15% loud
+      on subject, readable shadows, depth; 1–5, below 4 OUT, fix weakest first, judge only
+      viewed images). No packages, skills or repo code installed/copied.
+  - **Measured (reference laptop, 2026-12-24; `out/experiments/phase3_episode.json`,
+    `out/experiments/threejs_eval.json`):**
+    - Pilot cold build (`/usr/bin/time -v node bin/lumen build paper_lanterns_ep1
+      --strict-check --workers 2 --streaming`, measured once; not re-run inside the
+      evidence script because stochastic TTS would change pilot hashes): wall **634.79 s**
+      (10:34.79) / engine **633.7 s**, CPU 379 %, main-process peak RSS **1,875,424 KB**
+      (excludes Chrome/ffmpeg); stages compile 0, voice 61.08, audio 114.17, studio 0.09,
+      srt 0, stills 7.95, render 449.8 s; strict **PASS 49/49**. Render capture 449.49 s
+      = **9.61 fps** effective (2 workers 2166/2154 frames, avg 195.69/196.82 ms, p50
+      191.43/191.95, p95 281.73/281.31); end-to-end **6.81 fps**; render 70.8 % of wall.
+      Artifacts: MP4 140,632,239 B `65735fdc…` (ffprobe 180.0 s, 4,320 frames, 1920×1080
+      24/1, 6,250,321 bit/s), master 51,840,102 B `8cc486fd…`, poster PNG 550,535 B
+      `d156fad0…` (JPG 79,718 B), SRT 1,774 B `4e4b25ec…` (30 cues), studio bundle
+      262,375 B, episode report 4,779 B `52a8418c…` (8 segments/16 chapters), 16 stills.
+    - Audio/mix: −16.0 LUFS I, LRA 3.3, TP −1.5 dBFS, premix peak 0.937, mean dialogue
+      SNR **+10.0 dB** (min 8.6/max 11.4), music −22.18…−15.39 dB (spread 6.79 dB), audio
+      build 112.3 s; voices 35.29 s speech, 59.72 s synthesis (mean 1.99 s/cue), providers
+      `kokoro-onnx-0.6.1/kokoro-v1.0`, `piper-tts-1.9`.
+    - Cached rebuild: same command exit 0 in **1.02 s wall / 0.3 s engine**, 7/7 stages
+      cached, strict 49/49, MP4/master/poster SHA-256 unchanged. Standalone strict check
+      0.80 s.
+    - MuxGuard tiny real mux (0–0.12 s of Afterglow @ 24 fps): exit 0 in 2.0 s, guard
+      `{audio_duration_s: 19.8, pad_seconds: 0.006}`, ffprobe **3 frames** / 0.125 s /
+      87,996 B, 4/4 checks true; pilot 180 s records pad 0.
+    - Core tests **54/54** in 11 files (5.84 s); legacy guard green (`tools/test.js
+      --strict` 36/36, signal 46/46, the_last_light 41 pass/3 skip, afterglow 46/46,
+      paper_lanterns 46/46, pilot 49/49); 5 published legacy SHA-256 unchanged.
+    - Research: `three@0.188.0` (MIT) unpacked 19,225,311 B / 1,271 files; base
+      `three.module.js` + `three.core.js` **2,175,964 B**; `SVGRenderer.js` 17,925 B
+      (header: no advanced shading/textures/shadows); `EffectComposer.js` 8,726 B. Local
+      headless Chrome 158 WebGL2 only via software SwiftShader; trivial one-triangle probe
+      steady draw median 19.1/19.5 ms (across-run 19.3 ms), 1080p JPEG screenshot median
+      54.6/66.5 ms (across-run 63.9 ms, 62,872 B) — software probe, not GPU throughput.
+      10 repos / 12 skills / 8 backlog items surveyed read-only.
+  - **Bugs / edges changed:** the ADR-024 `-shortest` last-frame trim edge is **fixed**
+    by MuxGuard (short audio is minimally padded; missing/zero probed audio leaves
+    behavior unchanged and is tested); episode `declaredDuration` mismatch > 0.002 s and
+    bad segment/cast/card data aggregate into `CreativeError` with owning-segment scene
+    paths; episode checks skip a missing report without `--strict` and fail in strict.
+  - **Scorecard status updates (supersedes "phase 3 not started" wording only where it
+    refers to the 3-minute slice/episode layer; historical text above untouched):**
+    §4.7 episode furniture is now shipped as data (title/end cards, ordered segment kinds
+    incl. op/ed/preview/interlude, chapters, report); §6 workflow supports series bible +
+    episode episode manifests with creative decisions only; §7.1 Creative Kit gains
+    series/episode modules (kit v1 unchanged); §7.2 anime pack unchanged — still
+    level-1.5 procedural craft; §7.3 core unchanged except episode report path; §7.4
+    render engine adds MuxGuard + guard record; §7.5 audio unchanged, pilot −16.0 LUFS I /
+    +10.0 dB SNR; §7.6 checks — episode builds 49 strict checks, plus the new **manual**
+    frame rubric (not automated); §7.7 Studio unchanged (viewer/reviewer; no annotations/
+    chapter scrub/batch review sheets); §7.8 CLI adds `lumen episode` (no episode
+    scaffold template yet); §7.9 evidence adds `phase3_episode.json` and
+    `threejs_eval.json` (experiment runner now 17 experiments).
+  - **Deviations / open debt:** pilot is 3 minutes, long-form **22–24 minute episode exit
+    criteria remain open** (one contiguous compiled timeline; whole-episode fingerprints,
+    no per-segment build/partial render; no continuity ledger beyond outfits, no
+    multi-part SRT/localisation, no Studio annotations; no long-form audio/memory
+    measurement). Cold 3-min build is 10:34.79 on 2 workers on one laptop; main RSS
+    excludes Chrome/ffmpeg; no human listening/visual-quality study; neural forced aligner
+    still deferred (ADR-022); all 8 research backlog items are unmeasured until a vertical
+    slice experiments them; rubric is manual only; Three.js previs deferred; WebGL probe
+    is software-only.
+  - **Next:** Phase 3 long-form assembly/orchestration + scale measurements, then Phase 4
+    scale/robustness, Phase 5 Studio/collaboration, and Phase 6 continuous craft via
+    measured vertical slices ranked in `docs/RESEARCH_CRAFT.md` §9.6.

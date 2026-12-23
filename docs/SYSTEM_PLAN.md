@@ -961,3 +961,122 @@ completion record); design: `design_philosophy.md` §14 addendum. Measurements:
 **Verification at Phase 2 close (ADR-026):** core 47/47; `tools/test.js --strict` 36/36;
 checks: signal 46/46, afterglow 46/46, paper_lanterns 46/46, the_last_light 41 pass /
 3 skip; 5 published legacy SHA-256 unchanged; `node tools/graph.js --check` clean.
+
+---
+
+## 17. Addendum (2026-12-24) — Phase 3 episode assembly, MuxGuard and research decision
+
+**Scope:** additive slice; kit stays v1, pack stays `anime@1.0.0`, engine 2.0.0; no new
+npm/Python dependency; no repo/skill/package installed or copied; published legacy
+artifacts untouched. Evidence: `out/experiments/phase3_episode.json` (21,478 B),
+`out/experiments/threejs_eval.json` (25,105 B); ADRs 027–031 in `report.md`; contracts C8;
+flow `pipeline.md` P8; Phase 3 snapshot in `plan.md`; progress/backlog in `roadmap.md`.
+
+### 17.1 What shipped
+
+- **MuxGuard** (`lumen/render/engine.js`): pure `muxAudioPadSeconds({total, fps, from, to,
+  audioDuration})` returns 0 when the video frame span fits the available audio window,
+  else the deficit + 0.001 s (4 decimals). `audioArgs(padSeconds)` adds
+  `['-af', 'apad=pad_dur=<pad>']` before `-shortest` only when pad > 0. `renderProject`
+  probes audio duration (`ffprobeInfo`), passes the pad to the mux args and records
+  `mux_audio_guard: {audio_duration_s, pad_seconds}` in render stats
+  (`reports/render.json`). Resolves ADR-024 without changing valid full builds.
+  Unit tests `tests/render_mux.test.mjs` cover fits (Afterglow final, Paper Lanterns),
+  short-audio failures (47.2 s @ 24, 19.8 s @ 12 animatic), slice windows, `audioArgs`
+  order, and missing/zero duration.
+- **Series bible** (`lumen/creative/series.js`, browser-safe pure ESM):
+  `normalizeSeriesBible(raw)`, `applySeriesBible(rawKit, rawBible)` — cast merges per
+  character (episode wins), `style`/`audio`/`delivery` deep-merge, `format` shallow-merges,
+  `audio.score` merges per key + config; inputs never mutated.
+- **Episode compiler/report/layout** (`lumen/creative/episode.js`):
+  `EPISODE_SEGMENT_KINDS` (`title|op|act|interlude|eyecatch|ed|preview|credits`),
+  `defineEpisodeProject(raw)`, `buildEpisodeReport(tl, episode, project)`,
+  `validateEpisodeLayout(tl, episode)`. `defineEpisodeProject` accepts `series`, optional
+  `titleCard`/`endCard` (`{text, sub?, duration?}` or `false`, default 3 s), `targetDuration`,
+  cast/style/audio/delivery/checks and ordered `segments` (`{id, title?, kind?, duration?,
+  cast?, scenes}`); it flattens title card → segments → end card into normal Creative Kit
+  scenes, compiles one timeline and records `manifest.episode = {version:1, series,
+  targetDuration, totalDuration, segments: [{id, title, kind, order, start, end, duration,
+  declaredDuration?, scenes, scene_range, shots, cues}]}`. Errors aggregate in
+  `CreativeError`; scene errors are mapped to their owning segment/card; declared duration
+  tolerance is 0.002 s.
+- **CLI / compile stage / checks:** `lumen episode <slug> [--json]` writes/prints
+  `<outDir>/reports/episode.json` (segments + chapters). Compile output includes the
+  episode report only for `project.episode` projects. `lumen/checks.js` adds 3 conditional
+  checks for episode projects (contiguous segment layout, runtime within
+  `max(1 s, 2%)` of target, delivery report matches timeline segments/chapters) → full
+  episode strict builds run **49 checks**; non-episode builds stay **46**.
+- **Pilot source:** `series/paper_lanterns/bible.mjs` (Hina/Sora/Narrator merge, 1920×1080
+  @ 24, style vignette 0.44, `preset:anime` score tempo 84 key A, delivery stillsSubtitles
+  false) and `projects/paper_lanterns_ep1/{episode.mjs,project.mjs,README.md}` (title
+  card, 8 ordered segments, end card).
+- **Research decision:** Three.js **not adopted** as core renderer/build/check dependency;
+  optional P3 browser-side previs aid only. 8 SVG backlog items ranked in
+  `docs/RESEARCH_CRAFT.md` §9.6; five-check frame rubric documented in
+  `docs/FRAME_RUBRIC.md` (manual review only, not an automated check). No packages, skills
+  or repo code installed/copied.
+- **Tests/evidence:** `tests/episode.test.mjs` (5 tests) + `tests/render_mux.test.mjs` (2)
+  → 11 files / **54 tests**. `experiments/exp_phase3_episode.mjs` → `phase3_episode.json`;
+  `experiments/exp_threejs_eval.mjs` → `threejs_eval.json`; `experiments/run_all.sh`
+  wired to **17** experiments.
+
+### 17.2 Measured behaviour (reference laptop, 2026-12-24)
+
+- **Episode pilot cold build** (`node bin/lumen build paper_lanterns_ep1 --strict-check
+  --workers 2 --streaming`, `/usr/bin/time -v`, run once; stochastic TTS not re-run in
+  the evidence script): 1920×1080 @ 24 fps, **180.0 s / 4,320 frames**; wall **634.79 s**
+  (10:34.79) / engine 633.7 s, CPU 379 %, main-process peak RSS 1,875,424 KB (excludes
+  Chrome/ffmpeg); stages compile 0, voice 61.08 s, audio 114.17 s, studio 0.09 s, srt 0,
+  stills 7.95 s, render 449.8 s; strict **PASS 49/49**. Capture 449.49 s = **9.61 fps**
+  effective (2 workers 2166/2154 frames, avg 195.69/196.82 ms, p50 191.43/191.95, p95
+  281.73/281.31); end-to-end **6.81 fps**; render 70.8 % of wall.
+- **Segments/chapters:** 8 segments (title 3 s, op 18 s, act1 52 s, interlude 8 s, act2
+  73 s, ed 14 s, preview 8 s, end card 4 s; contiguous 0–180 s), 16 scenes/chapters, 40
+  shots, 30 cues (14 Kokoro/16 Piper, 117 words, 35.29 s speech, 59.72 s synthesis =
+  1.99 s/cue), 27 SFX. Report `reports/episode.json` 4,779 B matches disk; layout
+  problems `[]`.
+- **Audio:** −16.0 LUFS I, LRA 3.3, TP −1.5 dBFS, premix peak 0.937, mean dialogue SNR
+  **+10.0 dB** (min 8.6/max 11.4), music levels −22.18…−15.39 dB (spread 6.79 dB), audio
+  build 112.3 s.
+- **Artifacts:** MP4 140,632,239 B SHA-256 `65735fdcc129d0cebd17ad507542f7dad4b38112cd44e8e90bbd84bee1eef8cd`
+  (ffprobe 180.0 s, 4,320 frames, 1920×1080 24/1, H.264 High + AAC 48 kHz stereo, 6,250,321
+  bit/s); master WAV 51,840,102 B; poster PNG 550,535 B; poster JPG 79,718 B; SRT 1,774 B
+  (30 cues); studio bundle 262,375 B; 16 stills.
+- **Cached rebuild:** same build command exit 0 in **1.02 s wall / 0.3 s engine**, 7/7
+  stages cached, strict 49/49, MP4/master/poster hashes unchanged. Standalone strict check
+  0.80 s.
+- **MuxGuard tiny real mux:** render Afterglow 0–0.12 s @ 24 fps (3 frames): 2.0 s wall,
+  guard `{audio_duration_s: 19.8, pad_seconds: 0.006}`, ffprobe 3 frames / 0.125 s /
+  87,996 B, 4/4 checks true. Pilot 180 s records pad 0.
+- **Core/legacy:** core tests **54/54** (11 files, 5.84 s); legacy guard green
+  (`tools/test.js --strict` 36/36, signal 46/46, the_last_light 41 pass/3 skip, afterglow
+  46/46, paper_lanterns 46/46, pilot 49/49); 5 published legacy SHA-256 unchanged.
+- **Research:** `three@0.188.0` MIT, unpacked 19,225,311 B / 1,271 files; base
+  `three.module.js` + `three.core.js` = 2,175,964 B; `SVGRenderer.js` 17,925 B (no
+  advanced shading/textures/shadows); `EffectComposer.js` 8,726 B; headless Chrome 158
+  WebGL2 only software SwiftShader (trivial shader draw median 19.3 ms across runs;
+  1080p JPEG screenshot 63.9 ms; software probe, not GPU throughput); 10 repos / 12
+  skills / 8 backlog items.
+
+### 17.3 Limits / open work
+
+- **Phase 3 long-form exit criteria remain open:** no 22–24 minute manifest/build, no
+  per-segment build caching/partial re-render (fingerprint is whole-episode), no
+  continuity ledger beyond outfit snapshots, no multi-part SRT/localisation, no Studio
+  annotations/chapter scrubbing, no batch still review sheets, no long-form audio/memory
+  stress test.
+- **Cost/RAM envelope:** 3-minute 1080p episode = 10:34.79 cold on 2 workers on this
+  laptop; main-process RSS excludes Chrome/ffmpeg workers; measurements from one machine;
+  cold TTS is stochastic so hashes depend on cached takes; no human listening/visual-
+  quality study.
+- **Research backlog unmeasured:** 8 SVG craft ideas need an experiment + ADR before being
+  claimed; three.js previs is deferred; frame rubric is manual only; IG-post tutorial not
+  found (keywords researched independently); repo/licence snapshot dated 2026-12-24.
+
+### 17.4 Verification at close
+
+`node --test tests/*.test.mjs` 54/54; `node tools/test.js --strict` 36/36; checks: signal
+46/46, the_last_light 41/3 skip, afterglow 46/46, paper_lanterns 46/46, paper_lanterns_ep1
+49/49; 5 published legacy SHA-256 unchanged; `node experiments/exp_phase3_episode.mjs`
+clean; `node experiments/exp_threejs_eval.mjs` clean; `bash -n experiments/run_all.sh`
+(17 experiments); `node tools/graph.js` regenerated and `--check` clean.

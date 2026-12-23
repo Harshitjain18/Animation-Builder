@@ -10,8 +10,9 @@ video assets**.
 Lumen v1 built one film, *The Last Light*. **Lumen v2** is the general system behind it:
 a film-agnostic framework (`lumen/`) plus self-contained project kits (`projects/<slug>/`)
 that can differ in resolution, length, visual style, voice engines, sound effects, music
-and delivery settings. *Signal* is written as a full custom project; the *Afterglow* demo
-and the 1080p *Paper Lanterns* pilot are built entirely from creator-facing decisions
+and delivery settings. *Signal* is written as a full custom project; the *Afterglow* demo,
+the 1080p *Paper Lanterns* craft pilot and its 3-minute *Paper Lanterns Episode One*
+(series bible + episode segments) are built entirely from creator-facing decisions
 (Creative Kit — no visual/score code):
 
 | Project | Output | Format | Voices | Status |
@@ -20,6 +21,7 @@ and the 1080p *Paper Lanterns* pilot are built entirely from creator-facing deci
 | **The Last Light** (legacy reference) | [`out/the_last_light.mp4`](out/the_last_light.mp4) — 78.5 s, 85,144,265 B | 1920×1080 @ 24 fps, 1,884 frames, H.264 High + AAC 320 kbps | Flite + legacy DSP chains | published v1 deliverable, untouched; 36/36 legacy checks |
 | **Afterglow** (Creative Kit demo) | `out/afterglow/afterglow.mp4` — 19.8 s, 9,520,285 B (local build, gitignored) | 1280×720 @ 24 fps, 475 frames, H.264 High + AAC 320 kbps | Kokoro blend + Piper (built-in anime pack, `preset:anime` score) | 145-line `creative.mjs`, 46/46 strict checks |
 | **Paper Lanterns** (1080p craft pilot) | `out/paper_lanterns/paper_lanterns.mp4` — 47.3 s, 34,218,301 B (local build, gitignored) | 1920×1080 @ 24 fps, 1,135 frames, H.264 High + AAC 320 kbps | Kokoro blend + Piper (6 scenes, 14 shots, all six framings) | Creative Kit pilot, 46/46 strict checks |
+| **Paper Lanterns — Episode One** (3-minute 1080p episode pilot) | `out/paper_lanterns_ep1/paper_lanterns_ep1.mp4` — 180.0 s, 140,632,239 B (local build, gitignored) | 1920×1080 @ 24 fps, 4,320 frames, H.264 High + AAC 320 kbps | Kokoro blend + Piper (8 segments, 16 scenes, 40 shots, 30 cues) | Series bible + episode data, 49/49 strict checks |
 
 **Project docs**
 
@@ -31,7 +33,8 @@ and the 1080p *Paper Lanterns* pilot are built entirely from creator-facing deci
 - [`report.md`](report.md) — append-only ADR log with evidence links
 - **System engineering plan:** [`docs/SYSTEM_PLAN.md`](docs/SYSTEM_PLAN.md) — architecture, extension contracts, measured behaviour and honest limits
 - **v1 research report:** [`docs/RESEARCH.md`](docs/RESEARCH.md) — measurements, failures, proven limits L1–L17 and a feature-length projection
-- **Craft research notes:** [`docs/RESEARCH_CRAFT.md`](docs/RESEARCH_CRAFT.md) — timing, acting, eye/gaze, backgrounds, staging, Fountain/animatics, alignment options
+- **Craft research notes:** [`docs/RESEARCH_CRAFT.md`](docs/RESEARCH_CRAFT.md) — timing, acting, eye/gaze, backgrounds, staging, Fountain/animatics, alignment options, Three.js/procedural craft survey (§9)
+- **Frame rubric:** [`docs/FRAME_RUBRIC.md`](docs/FRAME_RUBRIC.md) — manual five-check review rubric for story stills/key frames (thumbnail, light, colors, shadows, depth)
 - **Map & generated graph:** [`docs/CODEBASE_MAP.md`](docs/CODEBASE_MAP.md), [`docs/CODEBASE_GRAPH.md`](docs/CODEBASE_GRAPH.md) (`node tools/graph.js`)
 - **Evidence:** every quantitative claim below is backed by JSON in [`out/experiments/`](out/experiments/)
 
@@ -51,10 +54,13 @@ npm run studio                                   # legacy Studio for The Last Li
 # Creative Kit: create a film from creative decisions only
 ./bin/lumen new my_short --title "My Short"       # scaffold projects/my_short/creative.mjs
 ./bin/lumen import story.fountain                 # Fountain subset → projects/<slug>/ draft
-npm run test:core                                # 47 node:test unit/integration tests (~5.3 s)
+npm run test:core                                # 54 node:test unit/integration tests (~5.8 s)
 ./bin/lumen build afterglow --strict-check       # build the bundled demo → out/afterglow/ (46 checks)
 ./bin/lumen animatic afterglow                   # fast 12 fps half-scale timing preview
 ./bin/lumen build paper_lanterns --strict-check  # 1080p craft pilot → out/paper_lanterns/ (~140 s)
+./bin/lumen episode paper_lanterns_ep1 --json    # 8-segment / 16-chapter episode report
+./bin/lumen build paper_lanterns_ep1 --strict-check --workers 2 --streaming
+                                                 # 3-min 1080p episode pilot → out/paper_lanterns_ep1/ (49 checks; ~10.6 min cold, ~1 s cached)
 ```
 
 `lumen build the_last_light` writes to `out/` by default — always pass `--out <dir>` when
@@ -67,7 +73,7 @@ tree. Other useful commands:
 ./bin/lumen voices list --provider piper --installed
 ./bin/lumen audio signal                         # rebuild soundtrack only
 ./bin/lumen voices pull piper en_US-amy-medium   # fetch another open-weight voice
-bash experiments/run_all.sh                      # all 15 experiments (≈17–23 min)
+bash experiments/run_all.sh                      # all 17 experiments (≈17–24 min)
 ```
 
 **Requirements:** Node 23, Python 3.14 with numpy/scipy, ffmpeg 8 with `flite`,
@@ -90,11 +96,11 @@ lumen/                      film-agnostic framework
                             score/SFX pack loaders, presets/ (adaptive score), ambience,
                             mixer/ducking, loudnorm master, soundtrack builder, dsp/
   creative/                 creator-facing layer: Creative Kit (kit.js), project compiler
-                            (project.js), Fountain importer (fountain.js), scaffold + doctor
-                            (Node-only)
+                            (project.js), series bible (series.js), episode compiler/report
+                            (episode.js), Fountain importer (fountain.js), scaffold + doctor
   packs/anime/              built-in anime visual pack v1.0.0 (palette/defs, rig, backdrops,
                             timing tokens, symbols, shots)
-  render/                   v2 engine (dynamic queue, file/stream sinks), Chrome worker,
+  render/                   v2 engine (dynamic queue, file/stream sinks, MuxGuard), Chrome worker,
                             esbuild runtime bundles, poster/still renderer
   studio/                   per-project Studio bundle + static server with Range
 projects/<slug>/            project kit (manifest, screenplay.js, visual pack + art/,
@@ -103,14 +109,18 @@ projects/<slug>/            project kit (manifest, screenplay.js, visual pack + 
   the_last_light/           legacy film expressed as a v2 project (1080p, Flite, built-ins)
   afterglow/                Creative Kit demo (145-line creative.mjs; 720p, 19.8 s)
   paper_lanterns/           1080p Creative Kit craft pilot (47.3 s, 6 scenes, 14 shots)
-tests/                      node:test core suite, 9 files / 47 tests (kit, timing, acting,
-                            staging, creative layer, checks, fountain, score preset, scaffold)
+  paper_lanterns_ep1/       3-minute 1080p episode pilot (series bible + 8 segments, 180 s)
+series/<slug>/bible.mjs     recurring cast/format/style/score/delivery defaults for episodes
+tests/                      node:test core suite, 11 files / 54 tests (kit, timing, acting,
+                            staging, creative layer, checks, fountain, score preset, scaffold,
+                            render mux, episode)
 bin/lumen                   CLI entry point
 studio/, src/, film/, tools/  legacy film + compatibility shims + `tools/graph.js`; `node tools/test.js` still works
-experiments/                15 experiment scripts + run_all.sh
+experiments/                17 experiment scripts + run_all.sh
 out/                        published deliverables + `out/experiments/` evidence + `out/signal/`
 docs/                       SYSTEM_PLAN.md (v2), RESEARCH.md (v1), RESEARCH_CRAFT.md,
-                            CODEBASE_MAP.md / CODEBASE_GRAPH.md and top-level living docs
+                            FRAME_RUBRIC.md, CODEBASE_MAP.md / CODEBASE_GRAPH.md and
+                            top-level living docs
 ```
 
 `lumen build <slug>` runs seven stages — `compile → voice → audio → studio → srt → stills
@@ -202,6 +212,43 @@ poster PNG 489,883 B. It is 47.3 s, not the 3-minute target (ADR-023); the first
 (47.2 s) hit the ffmpeg `-shortest` last-frame trim edge and failed 45/1, worked around by
 changing one shot 3.2 → 3.3 s (ADR-024). Evidence: `out/experiments/phase2_craft.json →
 pilot`.
+
+### Paper Lanterns Episode One — 3-minute 1080p episode pilot
+
+`series/paper_lanterns/bible.mjs` and `projects/paper_lanterns_ep1/{episode.mjs,project.mjs}`
+show the Phase 3 episode layer: `defineEpisodeProject` merges the series bible (cast,
+format, style, score, delivery) and flattens title card → ordered segments → end card into
+a normal Creative Kit project, compiled through the same seven-stage pipeline (no episode
+branches in engine/audio/render). It delivers **180.0 s / 4,320 frames, 1920×1080 @ 24 fps**,
+8 segments (title 3 s, op 18 s, act1 52 s, interlude 8 s, act2 73 s, ed 14 s, preview 8 s,
+end card 4 s), 16 scenes/chapters, 40 shots, 30 dialogue cues (14 Kokoro Hina blend / 16
+Piper Sora+Narrator, 117 words), 27 SFX and the `preset:anime` score. MuxGuard reports
+`pad_seconds: 0` at 180 s.
+
+Measured: strict check **49/49** (46 base + 3 conditional episode checks: contiguous
+layout, runtime tolerance `max(1 s, 2%)`, report match). The single cold build took
+**634.79 s wall / 633.7 s engine** (10:34.79; voice 61.08 s, audio 114.17 s, stills
+7.95 s, render 449.8 s), capture 449.49 s = **9.61 fps** effective with 2 workers (end-to-end
+6.81 fps, render 70.8 % of wall), main-process peak RSS 1,875,424 KB (excludes
+Chrome/ffmpeg). Audio −16.0 LUFS I, LRA 3.3, TP −1.5 dBFS, mean dialogue SNR +10.0 dB;
+MP4 140,632,239 B (SHA-256 `65735fdc…`, ffprobe 180.0 s, 4,320 frames), master WAV
+51,840,102 B, poster PNG 550,535 B, SRT 1,774 B (30 cues), report
+`out/paper_lanterns_ep1/reports/episode.json` 4,779 B (8 segments / 16 chapters). A cached
+rebuild takes **1.02 s wall / 0.3 s engine**, 7/7 stages cached, strict 49/49, hashes
+unchanged. Evidence: `out/experiments/phase3_episode.json → pilot_episode`, ADR-027,
+ADR-028, ADR-030, ADR-031. This closes the 3-minute slice; the **22–24 minute** Phase 3
+target (per-segment caching/partial render, chapter/credits checks at scale) remains open.
+
+### Research pass — Three.js, procedural craft, frame rubric (2026-12-24)
+
+Three.js is **not adopted** as a core renderer, build dependency or check dependency: its
+`SVGRenderer` documents no advanced shading/textures/shadows, the base module+core is
+2,175,964 B, and local WebGL2 is software SwiftShader only and outside the deterministic
+SVG-string frame contract. It stays a deferred optional P3 browser-side previs aid at most.
+The pass surveyed 10 repos and 12 skills read-only (nothing installed/copied) and ranked 8
+borrow-into-SVG ideas in `docs/RESEARCH_CRAFT.md` §9.6; the attached "frame" PDF became the
+manual five-check rubric `docs/FRAME_RUBRIC.md` (thumbnail, light, colors, shadows, depth;
+1–5, below 4 OUT). Evidence: `out/experiments/threejs_eval.json`; ADR-029.
 
 ## Voices: providers, bake-off and caching
 
@@ -345,14 +392,18 @@ coverage/headers/timings, audio loudness/SNR/ducking/SFX, delivery (SRT/poster/s
 codec/frames/length/audio), and build manifest fingerprints; the audio section also checks
 score scene alignment and RMS dynamics envelope. No check is film-specific.
 `lumen check signal --strict` → 46/46; `lumen check afterglow --strict` and
-`lumen check paper_lanterns --strict` → 46/46; `lumen check the_last_light` → 41 pass /
-3 skip (legacy tree has no v2 manifest); legacy `node tools/test.js --strict` → 36/36.
+`lumen check paper_lanterns --strict` → 46/46; `lumen check paper_lanterns_ep1 --strict`
+→ **49/49** (episode projects add 3 conditional checks: contiguous segment layout,
+runtime target tolerance, episode report match); `lumen check the_last_light` → 41 pass /
+3 skip (legacy tree has no v2 manifest); legacy `node tools/test.js --strict` → 36/36;
+core suite `npm run test:core` → 54/54 (11 files).
 
 Adding things never means editing `lumen/`:
 
 | Extension | Where | Contract |
 |---|---|---|
 | Creative film | `projects/<slug>/creative.mjs` | plain object: `{slug, title?, logline?, format?, cast, scenes[], audio?, style?, delivery?, checks?}` → `normalizeCreativeKit` / `defineCreativeProject` (see `contract.md` C1) |
+| Episode | `series/<series>/bible.mjs` + `projects/<slug>/episode.mjs` | series data (`{slug, title?, format?, style?, audio?, delivery?, cast?}`) + `defineEpisodeProject({series, segments, titleCard?, endCard?, targetDuration?, …})` → normal manifest with optional `project.episode` descriptor, `reports/episode.json`, 3 conditional checks (contract C8) |
 | Project | `projects/<slug>/project.mjs` | `{slug, title, logline, outDir?, screenplay, packs, style?, audio?, delivery?, checks?, tts?}` |
 | Visual pack | `lumen/packs/anime/` (built-in) or `projects/<slug>/pack.js` + `art/` | `{id, version?, defs(): string, shots: {kind: (ctx) => svg}, overlays?}` |
 | Score preset | `lumen/audio/presets/<name>.py` + `PRESETS` registry (built-in `preset:anime`) or `projects/<slug>/score.py` | `build_score(tl, cfg) → Track | ndarray(2, n)` |
@@ -367,14 +418,19 @@ a fast 12 fps half-scale timing preview; `./bin/lumen doctor` reports which
 required/optional local tools are present (including rubberband and headless Chrome
 probes). Phase 2 craft fields — `timing`, `pose`, `gesture(s)`, `gaze(s)`, `eyes`,
 `staging`, scene/shot `outfits`, cast `role`, 10 settings and `storm` weather — are
-documented in `contract.md` C7 and ADR-016..026.
+documented in `contract.md` C7 and ADR-016..026. Phase 3 episode projects pair a series
+bible with `defineEpisodeProject` (`series`, ordered `segments` with optional durations
+and casts, `titleCard`/`endCard`, `targetDuration`); `./bin/lumen episode <slug> [--json]`
+writes/prints the segment + chapter report — see `contract.md` C8 and ADR-028/030.
 
 ## Evidence index
 
 | Evidence file | Backs |
 |---|---|
 | `out/experiments/creative_layer.json` | Creative Kit demo: 1,200/1,200 anime-pack matrix (10×4×6×5) + 175 looks clean/deterministic/asset-free, score preset, scaffold/doctor (required 5/5, optional 6/6), refreshed Afterglow artifacts (ffprobe/hashes/loudness/SNR/voice/render), cached rebuild stability, 47/47 core tests |
-| `out/experiments/phase2_craft.json` | Phase 2 Directable Craft: timing-token mapping/render, acting sheets/visemes, 1,200 backdrop matrix + storm scan, staging/outfit continuity/back-view rig, Fountain + animatic, score checks on 4 films, Afterglow rebuild, Paper Lanterns 1080p pilot, `-shortest` edge, core 47/47 + legacy guard |
+| `out/experiments/phase2_craft.json` | Phase 2 Directable Craft: timing-token mapping/render, acting sheets/visemes, 1,200 backdrop matrix + storm scan, staging/outfit continuity/back-view rig, Fountain + animatic, score checks on 4 films, Afterglow rebuild, Paper Lanterns 1080p pilot, `-shortest` edge (now resolved by ADR-027), core 47/47 + legacy guard |
+| `out/experiments/phase3_episode.json` | Phase 3 Episode Assembly: series bible + episode compiler assertions/report/layout, pilot artifacts/ffprobe/audio/voices/render, single measured cold build + cached rebuild, tiny real MuxGuard mux, core 54/54 + legacy guard (5 hashes) |
+| `out/experiments/threejs_eval.json` | Research pass: Three.js package/source facts + local software WebGL2 probe, 10 repos / 12 skills / 8 SVG backlog items, frame-rubric provenance |
 | `out/experiments/voice_bakeoff.json` | Provider WER/RTF/RSS/F0/centroid/determinism, pinned Piper determinism, processed-stem WER for both films, model hashes/catalogue |
 | `out/experiments/render_v2_bench.json` | Legacy vs v2 scheduler, file vs streaming sink, 1–3 workers, 12-run MP4/decoded/frame equivalence |
 | `out/experiments/audio_determinism_v2.json` | v2 float64 stem cache: fresh = cached WAV bytes, 0 differing samples, timing-only JSON diffs |
@@ -398,7 +454,9 @@ documented in `contract.md` C7 and ADR-016..026.
 - **Hardware and scope.** All measurements are from one 8-vCPU / 3.3 GB RAM laptop;
   render scaling is sublinear and 4 workers regress; the render bench is a single 48-frame
   slice with one repeat, not a full-film v2 A/B; *Signal* is 720p/30.5 s and not a
-  feature-length stress test.
+  feature-length stress test. The 3-minute 1080p episode pilot cold build is 634.79 s on
+  2 workers (render 449.8 s; main-process RSS 1,875,424 KB excludes Chrome/ffmpeg); a
+  22–24 minute episode has not been built or measured.
 - **Legacy artifacts are preserved, not re-rendered.** v2 parity is verified on
   non-video artifacts by `legacy_parity.json` and on a 48-frame video slice by
   `render_v2_bench.json`; `out/` has no `build_manifest.json` for the legacy tree, and
@@ -413,12 +471,22 @@ documented in `contract.md` C7 and ADR-016..026.
   fixed ghost rigs, no hair/cloth secondary motion, lightning is on a fixed 3.1 s cycle.
   Neural word/viseme timing is heuristic — a neural forced aligner was evaluated and
   deferred (ADR-022); the `preset:anime` score is an adaptive underscore without
-  leitmotifs; score checks are RMS-only. The Afterglow demo is 19.8 s (ADR-010); the
-  1080p pilot is 47.3 s rather than the 3-minute plan (ADR-023) and measured on one laptop.
-- **Known engine edge.** `ffmpeg -shortest` drops the last video frame when
-  `round(duration × fps) / fps > audio duration`; pilot build 1 (47.2 s @ 24 fps) requested
-  1,133 and muxed 1,132, and the Afterglow animatic trims 237/238 frames. Documented, not
-  fixed in core (ADR-024); `--strict-check` catches frame-count mismatch.
+  leitmotifs; score checks are RMS-only. The Afterglow demo is 19.8 s (ADR-010), the
+  Paper Lanterns craft pilot 47.3 s (ADR-023), and the episode pilot is 180 s / 8 segments
+  / 16 scenes / 40 shots (ADR-030) — still level-1.5 craft, measured on one laptop, with
+  the 22–24 minute episode target open (no per-segment partial builds, continuity ledger
+  beyond outfits, batch still review sheets or Studio annotations).
+- **Known engine edge resolved (MuxGuard).** `ffmpeg -shortest` used to drop the last
+  video frame when `round(duration × fps) / fps > audio duration` (pilot run 1 requested
+  1,133 / muxed 1,132; Afterglow animatic 237/238). ADR-027 adds `muxAudioPadSeconds` /
+  `audioArgs` to pad short audio minimally before `-shortest` and record
+  `mux_audio_guard` in `reports/render.json`; a real 3-frame slice keeps 3/3 frames, and
+  valid full builds are unchanged (pad 0).
+- **Research backlog is unmeasured.** The eight SVG craft ideas from the 2026-12-24 survey
+  (`docs/RESEARCH_CRAFT.md` §9.6) are proposals only; no repo/skill/package code was
+  installed or copied, the five-check frame rubric (`docs/FRAME_RUBRIC.md`) is manual and
+  not an automated check, and the Three.js/WebGL probe used software SwiftShader rather
+  than a GPU.
 - **Licences:** Kokoro-82M is Apache-2.0 and faster-whisper/Whisper MIT; **Piper
   (`piper-tts 1.9.2`, `piper1-gpl`) is GPL-3.0-or-later** and is used only as an optional
   local subprocess in `.tools/py314` (never linked/imported into Lumen core or bundled

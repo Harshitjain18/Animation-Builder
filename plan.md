@@ -354,3 +354,136 @@ Validation was run after the final Phase 2 code, evidence and documentation edit
   tests). `node tools/graph.js --check` clean; `bash -n experiments/run_all.sh` clean.
 - Logical commits on `main` for each slice + evidence + docs; working tree clean except
   ignored outputs. See `report.md` ADR-026 for the canonical Phase 2 verification record.
+
+---
+
+## 2026-12-24 — Phase 3 slice snapshot: 3-minute 1080p episode pilot + research pass (slice complete; long-form open)
+
+### Active slice
+
+Deliver a **3-minute 1080p episode pilot** assembled from a series bible and ordered
+episode segments (title/end cards, chapters, SRT, credits, strict checks, cached rebuild),
+fix the latent `-shortest` trim edge with MuxGuard, and decide whether Three.js/procedural
+research changes the render path. Everything is code/SVG only; no packages or skills
+installed; published legacy `out/` files untouched.
+
+### Completed
+
+| Item | Files | Evidence / status |
+|---|---|---|
+| MuxGuard: pad short audio before `-shortest` | `lumen/render/engine.js` (`muxAudioPadSeconds`, `audioArgs`, `mux_audio_guard`), `tests/render_mux.test.mjs` | ADR-027 (resolves ADR-024); tiny real mux 3/3 frames, 0.006 s pad in `phase3_episode.json → mux_guard_tiny_real_mux`; core tests 54/54 |
+| Series bible merge | `lumen/creative/series.js` (`normalizeSeriesBible`, `applySeriesBible`), `tests/episode.test.mjs` | ADR-028; per-character cast merge, deep style/audio/delivery + score per-key merge, inputs not mutated |
+| Episode compiler, report, layout validator, CLI + compile report + checks | `lumen/creative/episode.js` (`defineEpisodeProject`, `buildEpisodeReport`, `validateEpisodeLayout`, `EPISODE_SEGMENT_KINDS`), `lumen/cli.js` (`lumen episode`), `lumen/core/project.js` (`episodeReport` path), `lumen/checks.js` | ADR-028; 8 segments/16 scenes/40 shots/30 cues/27 SFX/16 chapters, report matches disk, layout problems `[]`; conditional checks → **49 strict checks** for full episode |
+| Episode pilot source | `series/paper_lanterns/bible.mjs`, `projects/paper_lanterns_ep1/{episode.mjs,project.mjs,README.md}` | commit `1a02e8e`; 1920×1080 @ 24 fps, 180 s, title 3 s / op 18 s / act1 52 s / interlude 8 s / act2 73 s / ed 14 s / preview 8 s / end card 4 s |
+| Built pilot, strict check and cached rebuild evidence | `experiments/exp_phase3_episode.mjs` → `out/experiments/phase3_episode.json` (21,478 B); build under gitignored `out/paper_lanterns_ep1/` | ADR-030; strict **49/49**, ffprobe 180.0 s/4,320 frames; cached rebuild 7/7 stages cached, 0.3 s engine, hashes unchanged |
+| Research pass: Three.js decision, procedural craft tricks, skills read-only | `experiments/exp_threejs_eval.mjs` → `out/experiments/threejs_eval.json` (25,105 B), `docs/RESEARCH_CRAFT.md` §9, `docs/FRAME_RUBRIC.md` | ADR-029; 10 repos, 12 skills, 8 backlog items; Three.js not adopted as dependency; manual five-check rubric adopted; local WebGL2 probe only SwiftShader |
+| Evidence wiring + docs | `experiments/run_all.sh` (17 experiments), `report.md` ADR-027–031, `contract.md` C8, `pipeline.md` P8, `roadmap.md` Phase 3/6 records, `design_philosophy.md` changelog, `README.md`, `docs/SYSTEM_PLAN.md` §17, `docs/CODEBASE_MAP.md` §8, `docs/CODEBASE_GRAPH.md` | Regenerated graph; `--check` clean; ADR-031 verification record |
+
+### Measured (this 8-vCPU / 3.3 GiB RAM / no-GPU laptop; 2026-12-24)
+
+- **Pilot cold build** (`/usr/bin/time -v node bin/lumen build paper_lanterns_ep1
+  --strict-check --workers 2 --streaming`): wall **634.79 s** (10:34.79), engine
+  **633.7 s**, CPU 379%, main-process peak RSS **1,875,424 KB** (excludes Chrome/ffmpeg).
+  Stages: compile 0 s, voice 61.08 s, audio 114.17 s, studio 0.09 s, srt 0 s, stills
+  7.95 s, render 449.8 s. Strict check PASS **49/49**.
+- **Pilot render/audio/voices:** 4,320 frames, streaming sink, 2 workers, capture
+  449.49 s = **9.61 fps** effective (workers 2166/2154 frames, avg 195.69/196.82 ms, p50
+  191.43/191.95, p95 281.73/281.31); end-to-end **6.81 fps**; render 70.8% of wall.
+  Audio −16.0 LUFS I, LRA 3.3, TP −1.5 dBFS, mean dialogue SNR +10.0 dB (min 8.6 / max
+  11.4; 30 cues), music spread 6.79 dB, audio build 112.3 s. Voices: 30 cues (14 Kokoro,
+  16 Piper), 35.29 s speech, 59.72 s synthesis (mean 1.99 s/cue); versions
+  `kokoro-onnx-0.6.1/kokoro-v1.0`, `piper-tts-1.9`. Pilot artifacts: MP4 140,632,239 B
+  `65735fdc…`; master WAV 51,840,102 B `8cc486fd…`; poster PNG 550,535 B `d156fad0…`;
+  SRT 30 cues 1,774 B; studio bundle 262,375 B; 16 stills; episode report 4,779 B.
+- **Cached rebuild:** exit 0 in 1.02 s wall / 0.3 s engine, **7/7 stages cached**, strict
+  49/49, MP4/master/poster hashes unchanged. Evidence script re-runs `lumen check
+  paper_lanterns_ep1 --strict` → PASS 49/49 (0.80 s).
+- **MuxGuard tiny real mux:** 0–0.12 s of Afterglow @ 24 fps requested 3 frames; guard
+  `{audio_duration_s: 19.8, pad_seconds: 0.006}`; ffprobe 3 frames/0.125 s, 87,996 B; 4/4
+  checks true; 2.0 s wall. Unit tests cover old workaround and failure cases.
+- **Core/legacy:** `node --test tests/*.test.mjs` → **54/54 pass, 0 fail, 0 skipped**
+  (11 files; 5.84 s). Legacy guard: `tools/test.js --strict` 36/36, signal 46/46,
+  the_last_light 41 pass/3 skip, afterglow 46/46, paper_lanterns 46/46, pilot 49/49;
+  all 5 published SHA-256 hashes unchanged.
+- **Research:** 10 repos / 12 skills / 8 backlog items surveyed 2026-12-24; three
+  package/source facts `three@0.188.0` unpacked 19,225,311 B / 1,271 files, base
+  module+core 2,175,964 B, `SVGRenderer.js` 17,925 B (no advanced shading, no textures,
+  no shadows); local headless Chrome WebGL2 SwiftShader probe trivial shader steady draw
+  median 19.3 ms across runs and screenshot 63.9 ms (not GPU throughput).
+
+### Research pass outcome
+
+- **Three.js:** do **not** adopt as core/build dependency; keep **P3 optional browser-side
+  previs aid** only if a measured creator need appears. No packages/skills/repos installed
+  or copied.
+- **Frame rubric:** adopt notmad42's five checks manually (`docs/FRAME_RUBRIC.md`);
+  scores 1–5, below 4 OUT, fix weakest first, judge viewed frames only; no automated score
+  claimed.
+- **Borrow backlog:** P1 procedural SVG flora (space colonization), shape-grammar
+  architecture, `<use>` instancing with byte/capture budget, key-light/contact-shadow
+  polish, deterministic motion QA/contact sheets; P2 petals/wind secondary motion, seaside
+  water caustics; P3 optional Three.js previs. All probe/projection ideas unmeasured until
+  implemented.
+
+### Open debt / not done
+
+- **22–24 minute episode exit criteria remain open:** no long-form manifest/build,
+  per-segment build caching/partial re-render, batch still review sheets, long-form audio
+  stress test, or 22–24 min review pass. Segments compile into one timeline and caching is
+  whole-episode fingerprints, not per-segment.
+- **Scale envelope:** 180 s cold build took 10:34.79 on 2 workers; render capture 9.61 fps
+  at 1080p; worker/RAM envelope for longer episodes not measured; main-process RSS excludes
+  Chrome/ffmpeg children; measurements from one laptop.
+- **Craft/QA:** no human listening or visual-quality study; frame rubric manual/unscored in
+  evidence; research backlog items 1–8 not implemented; Three.js previs P3 deferred; local
+  WebGL2 only via SwiftShader software rendering; repo/licence snapshot 2026-12-24 must
+  be rechecked before any future reuse; Instagram post had no direct tutorial/repo found.
+- **Carried Phase 2 debt:** neural forced aligner deferred (heuristic word/viseme timing,
+  Rhubarb mouths), additive pose+gesture composition, fixed two-ghost smear, generic storm
+  cycles, no crash recovery/resvg/upscale, Studio viewer-only; phase 1-2 limits unchanged.
+
+### Validation checklist (run after final edits — 2026-12-24)
+
+- [x] `node --test tests/*.test.mjs` → 54 tests, 54 pass, 0 fail (11 files).
+- [x] `node tools/test.js --strict` → PASS 36/36.
+- [x] `node bin/lumen check signal --strict` → PASS 46/46.
+- [x] `node bin/lumen check the_last_light` → PASS 41 pass / 3 skip.
+- [x] `node bin/lumen check afterglow --strict` → PASS 46/46.
+- [x] `node bin/lumen check paper_lanterns --strict` → PASS 46/46.
+- [x] `node bin/lumen check paper_lanterns_ep1 --strict` → PASS 49/49.
+- [x] Published legacy SHA-256 unchanged (5/5; see ADR-031).
+- [x] `node experiments/exp_phase3_episode.mjs` → clean; `phase3_episode.json` written.
+- [x] `node experiments/exp_threejs_eval.mjs` → clean; `threejs_eval.json` written.
+- [x] `bash -n experiments/run_all.sh` → syntax OK (17 experiments).
+- [x] `node tools/graph.js` → regenerated; `node tools/graph.js --check` clean.
+- [x] Docs appended (ADRs 027–031; C8; P8; Phase 3/6 records; design changelog;
+      README/SYSTEM_PLAN §17/CODEBASE_MAP §8); local commits on `main`; working tree clean.
+
+### Next actions (Phase 3 remainder → Phase 4)
+
+1. **Long-form episode assembly (22–24 min)**: episode manifest orchestration, per-segment
+   fingerprints/caching and partial re-render, chapter/segment SRT + credits checks, batch
+   still review sheets; measure one 180 s episode's worker scaling/RAM first to set the
+   long-form build envelope. Keep MuxGuard active for every muxed segment.
+2. **Craft backlog via measured vertical slices (Phase 6):** P1 SVG procedural flora;
+   shared shape-grammar emitter for architecture; `<use>` instancing budgets; lighting/
+   contact-shadow polish judged by `FRAME_RUBRIC.md`; deterministic motion QA/contact sheet
+   critic; then P2 wind/petals and caustic water. Each needs an experiment + ADR before a
+   shipped claim; prefer existing SVG pipeline and zero new runtime dependencies.
+3. **QA/rubric calibration:** manually score pilot stills/key frames with the five-check
+   rubric and record weakest-first fixes; only then consider calibrated automated proxies.
+4. **Phase 4 candidates remain:** worker/RAM tuning, crash recovery/resume, incremental
+   renders, resvg, optional upscale; re-evaluate Three.js only as optional external previs
+   if a measured authoring bottleneck appears (never in build/render/checks).
+
+### Ponytail / process notes for this slice
+
+- Smallest complete change: MuxGuard is two pure helpers + args/guard record and one unit
+  file; episode assembly is a pure data compiler/report/validator + 3 conditional checks;
+  no new npm/Python dependency, no core engine forks. Research was read-only and produces
+  only JSON/docs plus one manual rubric; no repo/skill found in the render path.
+- Skipped deliberately: Three.js dependency/previs implementation, automated frame
+  scoring, 22–24 min episode build, per-segment partial builds, installing skills,
+  copying repo code, re-running stochastic cold TTS inside evidence (would change pilot
+  hashes; observed cold run recorded instead). Known caveats: software WebGL probe only;
+  one cold 180 s build; no human review.
