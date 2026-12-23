@@ -1,0 +1,612 @@
+{
+ "generatedBy": "experiments/exp_threejs_eval.mjs",
+ "timestamp": "2026-12-23T19:05:08.834Z",
+ "access_date": "2026-12-24",
+ "note": "Live local probe is measured on this machine. Repository, skill, package and PDF facts are a recorded snapshot read on the access date; no skills, packages or repositories were installed into the project.",
+ "environment": {
+  "platform": "Linux 7.0.0-44-generic x64",
+  "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+  "cpu_count": 8,
+  "mem_total_gb": 3.6,
+  "node": "v23.11.0",
+  "chrome": "Google Chrome 158.0.8127.107",
+  "gpu": "none reported (software WebGL)"
+ },
+ "threejs": {
+  "npm_package": {
+   "name": "three",
+   "latest_version": "0.188.0",
+   "license": "MIT",
+   "repository": "https://github.com/mrdoob/three.js",
+   "npm_metadata_url": "https://registry.npmjs.org/three/latest",
+   "unpacked_size_bytes": 19225311,
+   "file_count": 1271
+  },
+  "published_file_bytes": {
+   "build/three.module.js": 675006,
+   "build/three.core.js": 1500958,
+   "examples/jsm/renderers/SVGRenderer.js": 17925,
+   "examples/jsm/postprocessing/EffectComposer.js": 8726,
+   "base_module_plus_core_bytes": 2175964,
+   "note": "three.module.js imports ./three.core.js; sizes fetched from unpkg/raw.githubusercontent on the access date."
+  },
+  "svg_renderer_documented_limitations": [
+   "No advanced shading.",
+   "No texture support.",
+   "No shadow support."
+  ],
+  "svg_renderer_note": "Quoted from the three.js examples/jsm/renderers/SVGRenderer.js source header (read 2026-12-24). It targets vector projection of simple geometry (logos/icons/diagrams), not Lumen-style shaded/procedural scene craft.",
+  "decision": {
+   "adopt_as_core_renderer": false,
+   "adopt_any_three_dependency_now": false,
+   "summary": "Do not add Three.js to Lumen core or builds. Evaluate only as an optional, browser-side previs/3D authoring aid if a measured need appears; borrow procedural and design techniques into the existing SVG pack system.",
+   "reasons": [
+    "Lumen frames are deterministic SVG strings from renderFrame(t, timeline, registry, ctx); checks forbid raster/external assets and Studio renders SVG live. WebGL/Three output is raster canvas and would break the code-only SVG contract unless drawn through SVGRenderer.",
+    "Three's SVGRenderer explicitly supports no advanced shading, no textures and no shadows, so it cannot reproduce Lumen's lighting/rig/backdrop craft without moving that craft elsewhere.",
+    "Adding three@0.188.0 means a ~2.18 MB base module+core source payload (675,006 + 1,500,958 B; 19,225,311 B unpacked npm package) plus WebGL2 browser/GPU requirements and a new dependency for a system whose value is deterministic, testable SVG frames.",
+    "On this CPU-only 3.3 GB laptop, headless Chrome WebGL2 exists only through SwiftShader software rendering (ANGLE Vulkan SwiftShader), so WebGL throughput is not representative of GPU users and adds resource pressure to 1080p episode builds."
+   ],
+   "revisit_if": [
+    "A creator-facing 3D previs/blocking tool is needed that cannot be met by SVG keyframes and pays for itself in measured workflow time.",
+    "A pack-level optional adapter can emit SVG (not raster) and keeps strict checks, determinism and no-extra-dependency defaults intact.",
+    "Hardware/GPU measurement is available across target machines and a concrete quality or time win is measured against the SVG pipeline."
+   ]
+  }
+ },
+ "local_webgl_probe": {
+  "runs": [
+   {
+    "name": "default",
+    "flags": [
+     "--no-sandbox",
+     "--disable-dev-shm-usage"
+    ],
+    "screenshots": [
+     {
+      "ms": 83.2,
+      "bytes": 62872
+     },
+     {
+      "ms": 47.1,
+      "bytes": 62872
+     },
+     {
+      "ms": 62.1,
+      "bytes": 62872
+     },
+     {
+      "ms": 44.3,
+      "bytes": 62872
+     }
+    ],
+    "launch_ms": 152.9,
+    "gl": {
+     "ok": true,
+     "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+     "max_texture_size": 8192
+    },
+    "shader": {
+     "draw_ms": [
+      86.6,
+      19.1,
+      21.3,
+      18.6,
+      20.5,
+      17.1
+     ],
+     "center_pixel": [
+      128,
+      128,
+      30,
+      255
+     ],
+     "gl_error": 0
+    },
+    "summary": {
+     "draws": [
+      86.6,
+      19.1,
+      21.3,
+      18.6,
+      20.5,
+      17.1
+     ],
+     "first_draw_ms": 86.6,
+     "steady_draw_ms": [
+      19.1,
+      21.3,
+      18.6,
+      20.5,
+      17.1
+     ],
+     "steady_draw_median_ms": 19.1,
+     "steady_draw_mean_ms": 19.32,
+     "screenshot_ms": [
+      83.2,
+      47.1,
+      62.1,
+      44.3
+     ],
+     "screenshot_median_ms": 54.6,
+     "screenshot_mean_ms": 59.17
+    }
+   },
+   {
+    "name": "swiftshader_explicit",
+    "flags": [
+     "--no-sandbox",
+     "--disable-dev-shm-usage",
+     "--enable-unsafe-swiftshader",
+     "--use-angle=swiftshader"
+    ],
+    "screenshots": [
+     {
+      "ms": 99.9,
+      "bytes": 62872
+     },
+     {
+      "ms": 61.9,
+      "bytes": 62872
+     },
+     {
+      "ms": 67.3,
+      "bytes": 62872
+     },
+     {
+      "ms": 65.7,
+      "bytes": 62872
+     }
+    ],
+    "launch_ms": 154.4,
+    "gl": {
+     "ok": true,
+     "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+     "vendor": "Google Inc. (Google)",
+     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+     "max_texture_size": 8192
+    },
+    "shader": {
+     "draw_ms": [
+      54.4,
+      17,
+      19.5,
+      18.6,
+      21.2,
+      21.8
+     ],
+     "center_pixel": [
+      128,
+      128,
+      30,
+      255
+     ],
+     "gl_error": 0
+    },
+    "summary": {
+     "draws": [
+      54.4,
+      17,
+      19.5,
+      18.6,
+      21.2,
+      21.8
+     ],
+     "first_draw_ms": 54.4,
+     "steady_draw_ms": [
+      17,
+      19.5,
+      18.6,
+      21.2,
+      21.8
+     ],
+     "steady_draw_median_ms": 19.5,
+     "steady_draw_mean_ms": 19.62,
+     "screenshot_ms": [
+      99.9,
+      61.9,
+      67.3,
+      65.7
+     ],
+     "screenshot_median_ms": 66.5,
+     "screenshot_mean_ms": 73.7
+    }
+   }
+  ],
+  "summary": {
+   "runs": 2,
+   "webgl2_available": true,
+   "all_use_software_renderer": true,
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "draw_median_ms_across_runs": 19.3,
+   "screenshot_median_ms_across_runs": 63.9,
+   "caveat": "Trivial single-triangle shader at 1920x1080 plus readPixels; software SwiftShader numbers are not real-GPU performance and only show that WebGL is present via CPU emulation."
+  }
+ },
+ "surveyed_projects": [
+  {
+   "repo": "mrdoob/three.js",
+   "url": "https://github.com/mrdoob/three.js",
+   "stars": 122236,
+   "license": "MIT",
+   "language": "JavaScript",
+   "role": "renderer source",
+   "read": "SVGRenderer.js header + source, EffectComposer.js header, npm package metadata",
+   "takeaway": "WebGL 3D library; SVGRenderer is limited (no advanced shading/textures/shadows). Not a core-renderer fit."
+  },
+  {
+   "repo": "Leonxlnx/sakura-realm",
+   "url": "https://github.com/Leonxlnx/sakura-realm",
+   "stars": 30,
+   "license": "MIT",
+   "language": "JavaScript",
+   "role": "procedural scene",
+   "read": "README",
+   "takeaway": "Recursive branch skeleton under four competing tropisms with crown envelope; pipe-model radii + allometric lengths; blossoms placed by skylight approximation; aerodynamic petals; pure Node generator testable without GL."
+  },
+  {
+   "repo": "Thre4dripper/Infinity-Castle-ThreeJs",
+   "url": "https://github.com/Thre4dripper/Infinity-Castle-ThreeJs",
+   "stars": 27,
+   "license": "MIT",
+   "language": "TypeScript",
+   "role": "procedural architecture",
+   "read": "README",
+   "takeaway": "Architectural grammar (chapter/district/plot/room), pure coordinate+seed hashing with no stored world, plot ownership guarantees complete buildings, parts-kit furnishing, quality tiers, sound follows generation rate."
+  },
+  {
+   "repo": "Nonmaju/facade-studio",
+   "url": "https://github.com/Nonmaju/facade-studio",
+   "stars": 0,
+   "license": "MIT",
+   "language": "JavaScript",
+   "role": "shape grammar",
+   "read": "README",
+   "takeaway": "Facade grammar with split/repeat/inset/emit/nil rules as JSON, tiny expression parser without eval, per-shape path-hash seeds so one slider does not reshuffle everything, InstancedMesh per material, world-space UVs."
+  },
+  {
+   "repo": "richardanaya/wright-house-generator",
+   "url": "https://github.com/richardanaya/wright-house-generator",
+   "stars": 0,
+   "license": "none declared",
+   "language": "TypeScript",
+   "role": "shape grammar",
+   "read": "README",
+   "takeaway": "Seedable production grammar (hearth, wings, pinwheel/T/L/cruciform plans, carport, terrace, roofs, ribbon windows) using mulberry32, no Math.random during plan build; ideas only (license unclear)."
+  },
+  {
+   "repo": "IceCreamYou/THREE.Terrain",
+   "url": "https://github.com/IceCreamYou/THREE.Terrain",
+   "stars": 942,
+   "license": "MIT",
+   "language": "JavaScript",
+   "role": "procedural terrain + agent skill",
+   "read": "README",
+   "takeaway": "Seeded random hook passed through generation/scatter, heightmap + filters, LOD grass; ships a SKILL.md for agents."
+  },
+  {
+   "repo": "jasonwebb/morphogenesis-resources",
+   "url": "https://github.com/jasonwebb/morphogenesis-resources",
+   "stars": 2325,
+   "license": "none declared",
+   "language": null,
+   "role": "link collection",
+   "read": "README + repo search result",
+   "takeaway": "Curated morphogenesis/growth algorithms (space colonization, L-systems, differential growth, reaction-diffusion) as an idea index; link/idea reference only."
+  },
+  {
+   "repo": "ScottieFox/caustic-volume",
+   "url": "https://github.com/ScottieFox/caustic-volume",
+   "stars": 194,
+   "license": "MIT",
+   "language": "HTML",
+   "role": "water caustics",
+   "read": "README",
+   "takeaway": "24 travelling waves spread by golden angle so similar lengths do not align; equal light-bending per size produces bright cells; GPU ripple simulation with CPU fallback; single-file lite demo."
+  },
+  {
+   "repo": "iamtechartist/water-world",
+   "url": "https://github.com/iamtechartist/water-world",
+   "stars": 70,
+   "license": "MIT",
+   "language": "JavaScript",
+   "role": "water rendering",
+   "read": "README",
+   "takeaway": "Water as flat sheet: sum-of-waves, bend line of sight by ripple slope to sand depth texture, depth-dependent red absorption, long-wave caustics, mirrored camera at grazing angles, waterfall ropes/drops, procedural sound."
+  },
+  {
+   "repo": "jeromeetienne/threex.volumetricspotlight",
+   "url": "https://github.com/jeromeetienne/threex.volumetricspotlight",
+   "stars": 139,
+   "license": "MIT",
+   "language": "HTML",
+   "role": "volumetric light",
+   "read": "repo metadata (not read in depth)",
+   "takeaway": "Classic volumetric spotlight cone idea for light shafts; only worth borrowing as soft SVG gradient cones in rooms/exteriors."
+  }
+ ],
+ "frame_rubric_from_pdf": {
+  "source": "attached frame PDF by notmad42 (\"frame for you\"), 3 pages, read via pdftotext on 2026-12-24",
+  "purpose": "Creator rubric for judging any frame (AI image, film still, 3D render, photo); scores 1-5 per check, below 4 = OUT, fix weakest first.",
+  "checks": [
+   {
+    "id": "thumbnail",
+    "what": "Shrink the frame to about 160 px wide; say in one line what is happening.",
+    "five": "Subject and action read at once; details do not pull eyes off the subject.",
+    "below_four": "You have to guess, or two things compete."
+   },
+   {
+    "id": "light",
+    "what": "Name the side the key light comes from.",
+    "five": "One clear key on the subject; the rest falls into deeper/less saturated tones or grey.",
+    "below_four": "No clear source, or everything is lit the same."
+   },
+   {
+    "id": "colors",
+    "what": "Estimate how much of the frame is loud color, and where.",
+    "five": "Only ~10-15% is loud, sitting on the subject.",
+    "below_four": "Loud color is spread around or pulls away from the subject."
+   },
+   {
+    "id": "shadows",
+    "what": "Look inside the three darkest areas.",
+    "five": "Deep, and you can still make out what is in them; not flat, not absolutely black.",
+    "below_four": "Large flat-black area, or shadows washed out."
+   },
+   {
+    "id": "depth",
+    "what": "Look for foreground, midground and background.",
+    "five": "Clear foreground, midground and background; atmospheric haze can heighten it.",
+    "below_four": "Flat/compressed depth with no readable separation."
+   }
+  ],
+  "reply_format_example_from_pdf": [
+   "thumbnail 5 boy and dog still read at thumbnail size",
+   "light 4 sun from the top left, soft on the face",
+   "colors 4 orange coat, about 12% of the frame",
+   "shadows 3 bottom right is flat black",
+   "depth 5 grass, boy, towers in haze",
+   "OUT. shadows is below 4. fix: lift the bottom right until the grass shows."
+  ],
+  "adoption_plan": "Add as a manual/independent-review rubric for Phase 6 story stills and key frames (docs/FRAME_RUBRIC.md); start human/agent-scored before automating any metric. If a judge cannot open the image it must say so and stop, per the PDF."
+ },
+ "instagram_post": {
+  "source": "attached screenshot of post by twentyai.xyz (Instagram), read 2026-12-24",
+  "subject": "code-built Three.js cherry blossom valley with nine keyword-led techniques",
+  "keywords": [
+   "space colonization + instanced blossoms",
+   "shape grammar",
+   "instancing + procedural PBR textures",
+   "translucency + lantern light",
+   "soft shadows + ambient occlusion",
+   "refractive water",
+   "caustics + koi animation",
+   "volumetric light + falling petals",
+   "cinematic finish"
+  ],
+  "caveat": "The post itself is a technique checklist/keyword post, not a tutorial. Web search for the exact post/repo returned no usable results, so each technique was researched independently via GitHub repos/skills above; texture/PBR specifics are Three.js-side ideas, not directly portable to SVG."
+ },
+ "surveyed_skills": [
+  {
+   "repo": "anthropics/skills",
+   "path": "skills/algorithmic-art, canvas-design, frontend-design, webapp-testing, skill-creator, README",
+   "url": "https://github.com/anthropics/skills",
+   "stars": 211252,
+   "license": "none declared in API metadata",
+   "read": "SKILL.md headings + key rules",
+   "takeaway": "Algorithmic-art: write an algorithmic philosophy first, seeded randomness/fields, leave room for interpretation. Frontend-design: ground in subject, 4-6 named color values, plan/critique. Webapp-testing: recon-then-action, close browsers, use helper scripts as black boxes. Skill-creator general structure. Not installed."
+  },
+  {
+   "repo": "mromidev/claude-animated-shorts",
+   "path": "SKILL.md, references/STYLE_BIBLE.md, references/reports/{depth,lighting,grade,motion,outlines}.md",
+   "url": "https://github.com/mromidev/claude-animated-shorts",
+   "stars": 7583,
+   "license": "MIT",
+   "read": "README, SKILL.md, STYLE_BIBLE.md, report (headings + measurements)",
+   "takeaway": "Measured craft loop: freeze lamp per shot, ink outlines thin by distance, DOF is a deliberate per-beat choice, shadows keep hue (warm wood/green grass) rather than grey, sunset shadows violet-blue, lifted warm blacks, vignette ratio, saturated lit surfaces, no static holds; style research stays private and scripts/story are always original. (Their pipeline is Three.js+Remotion; Lumen borrows measured principles, not their code.)"
+  },
+  {
+   "repo": "JDhruv14/line-art-animation",
+   "path": "SKILL.md, references/*",
+   "url": "https://github.com/JDhruv14/line-art-animation",
+   "stars": 1760,
+   "license": "MIT",
+   "read": "repo metadata + README",
+   "takeaway": "Dependency-free SVG ink figures that walk/react and scenes with day/night cycles; confirms pure-SVG character animation is viable and worth borrowing ink/line techniques from (deeper code read deferred)."
+  },
+  {
+   "repo": "rossark0/rossark-motion-skill",
+   "path": "SKILL.md, MOTION.md",
+   "url": "https://github.com/rossark0/rossark-motion-skill",
+   "stars": 1062,
+   "license": "MIT",
+   "read": "README + SKILL/MOTION headings/rules",
+   "takeaway": "One clock per group, keyframes loop-closed, gaze/blinks timing (close ~110 ms, hold 30-50 ms, reopen ~190 ms, blinks every 3-4 s), breathing, follow-through lag 90-140 ms, no teleporting, asymmetry in arms, calm defaults, small amplitudes; validate with contact sheets and measured tracking."
+  },
+  {
+   "repo": "echris6/motion-video-kit",
+   "path": "business-motion-film/SKILL.md, references/{quality-bar,gauntlet,three-js-patterns,motion-grammar}.md",
+   "url": "https://github.com/echris6/motion-video-kit",
+   "stars": 1541,
+   "license": "MIT",
+   "read": "README + headings/key rules of skill and references",
+   "takeaway": "Deterministic seekable render contract render(localTime), no RAF/timers/physics history; builder != independent critic; gauntlet catches single-frame pops, title splices, blank gaps, frozen seconds, loudness/ducking faults; quality bar: frame 0 finished, no text collisions, lead subject 60-85% in feature beats, equal spacing; lab-measured fixes instead of taste debates."
+  },
+  {
+   "repo": "agiwhitelist/auteur",
+   "path": "README + skill + slopscan/motionqa descriptions",
+   "url": "https://github.com/agiwhitelist/auteur",
+   "stars": 944,
+   "license": "MIT",
+   "read": "README",
+   "takeaway": "Lock art direction before code; references/moodboard contact sheet; executable anti-slop linter gates ship; throttled-CPU Playwright motion QA; idea of automated checks for craft rules (keep our checks zero-dependency where possible)."
+  },
+  {
+   "repo": "Moh4696/open-3d-skills",
+   "path": "skills/threejs-scene/SKILL.md + references/performance.md",
+   "url": "https://github.com/Moh4696/open-3d-skills",
+   "stars": 824,
+   "license": "MIT",
+   "read": "README + skill/reference excerpts",
+   "takeaway": "Tone mapping + AO + bloom order, one shadow-casting sun, 38° lens, low sun 5-10° for long shadows, night dark = few lamps + bloom, instancing/merging, named camera vantages, flight arcs; performance notes: measure first, auto quality tiers, SwiftShader software numbers not comparable to real GPU. No three.js install in Lumen."
+  },
+  {
+   "repo": "Nutlope/hallmark",
+   "path": "README",
+   "url": "https://github.com/Nutlope/hallmark",
+   "stars": 72318,
+   "license": "MIT",
+   "read": "github repo description only",
+   "takeaway": "Anti-AI-slop design skill; not read beyond description. Listed for survey breadth; no specific technique adopted this pass."
+  },
+  {
+   "repo": "remi-kailli/blender-procedural-animation-skill",
+   "path": "README",
+   "url": "https://github.com/remi-kailli/blender-procedural-animation-skill",
+   "stars": 245,
+   "license": "NOASSERTION (API); unclear terms",
+   "read": "github metadata + description only",
+   "takeaway": "Multi-agent 3D short-film pipeline with golden poses and 12 animation principles; idea of golden-pose review sheets only (no code/content copied; Blender not adopted)."
+  },
+  {
+   "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+   "path": "README",
+   "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+   "stars": 17614,
+   "license": "Apache-2.0",
+   "read": "github description only",
+   "takeaway": "Index confirms three.js/engine skills exist; not used directly."
+  },
+  {
+   "repo": "viettranx/3dviz-pro-max",
+   "path": "README",
+   "url": "https://github.com/viettranx/3dviz-pro-max",
+   "stars": 1845,
+   "license": "MIT",
+   "read": "github metadata only",
+   "takeaway": "Three.js/Blender recipe skill catalogue; noted for future optional 3D research, not adopted."
+  },
+  {
+   "repo": "doorlessai/explainer-video",
+   "path": "README",
+   "url": "https://github.com/doorlessai/explainer-video",
+   "stars": 5762,
+   "license": "MIT",
+   "read": "github metadata only",
+   "takeaway": "Three.js/Canvas style recreation skill; not read in depth or adopted."
+  }
+ ],
+ "borrow_backlog": [
+  {
+   "id": "space-colonization-svg-branches",
+   "priority": "P1",
+   "phase": "Phase 6 / backdrop detail pack",
+   "technique": "Recursive branch skeleton under competing tropisms + crown envelope, pipe-model radii/allometric lengths, blossom density by skylight exposure; deterministic coordinate hashing/seed; pure SVG paths/ellipses.",
+   "sources": [
+    "Leonxlnx/sakura-realm",
+    "jasonwebb/morphogenesis-resources"
+   ],
+   "fit": "Fits the SVG pipeline and checks cleanly; makes shrine/hill/seaside blossom trees feel authored without raster art or new dependencies."
+  },
+  {
+   "id": "shape-grammar-architecture",
+   "priority": "P1",
+   "phase": "Phase 6 / architecture pack",
+   "technique": "JSON shape rules split/repeat/inset/emit/nil, path-hash seeds, plot ownership guarantees complete buildings, seeded mulberry32, tiny expression parser without eval; emit SVG polygons/rects/lines.",
+   "sources": [
+    "Nonmaju/facade-studio",
+    "Thre4dripper/Infinity-Castle-ThreeJs",
+    "richardanaya/wright-house-generator"
+   ],
+   "fit": "Fits shrine/nightcity/classroom/train backdrops; generator can be pure Node-tested and deterministic across resolutions."
+  },
+  {
+   "id": "svg-use-instancing",
+   "priority": "P1",
+   "phase": "backdrop/symbol detail",
+   "technique": "Define repeated primitives once in <defs> and place via <use> transform/opacity, plus grouped style reuse.",
+   "sources": [
+    "Nonmaju/facade-studio (InstancedMesh per material)",
+    "Moh4696/open-3d-skills (Kit/instancing)",
+    "Leonxlnx/sakura-realm (instanced blossoms)"
+   ],
+   "fit": "Fewer bytes and DOM nodes for dense blossoms/lanterns/windows/rain; measure SVG byte change and Chrome capture time."
+  },
+  {
+   "id": "lantern-light-contact-shadows",
+   "priority": "P1",
+   "phase": "Phase 6 / visual pack lighting polish",
+   "technique": "One named key-light side per shot; retain hue in shadows instead of grey/black; soft contact shadow/ambient occlusion ellipses under figures; warm lantern halo via radial gradients; keep 10-15% loud chroma on subject; lift/preserve detail in darkest areas.",
+   "sources": [
+    "notmad42 frame PDF",
+    "mromidev/claude-animated-shorts lighting/grade reports",
+    "Moh4696/open-3d-skills AO/bloom notes"
+   ],
+   "fit": "Directly evaluates against the five-check rubric and existing palette/packs; no new deps."
+  },
+  {
+   "id": "petals-wind-secondary-motion",
+   "priority": "P2",
+   "phase": "Phase 6",
+   "technique": "Seeded wind/turbulence field for petals/leaves/embers; aerodynamic flutter via sin phase offsets; foreground/midground/background layers; secondary motion lag and follow-through.",
+   "sources": [
+    "Leonxlnx/sakura-realm",
+    "rossark0/rossark-motion-skill",
+    "twentyai.xyz post"
+   ],
+   "fit": "Improves existing petals/storm/weather beds and depth; deterministic from frame time."
+  },
+  {
+   "id": "caustic-water-shimmer",
+   "priority": "P2",
+   "phase": "Phase 6 / seaside backdrop",
+   "technique": "Sum of travelling sine waves with golden-angle directions; bright caustic cell network clipped to water; layered offsets for refraction shimmer; koi/rings/ripples optional.",
+   "sources": [
+    "ScottieFox/caustic-volume",
+    "iamtechartist/water-world",
+    "twentyai.xyz post"
+   ],
+   "fit": "Upgrades seaside scenes already in the pack with pure SVG animation; no WebGL required."
+  },
+  {
+   "id": "deterministic-seekable-motion-qa",
+   "priority": "P1",
+   "phase": "Phase 4/6 QA",
+   "technique": "Pure pose(t)/render(t) with one clock; independent builder vs critic gauntlet; contact sheets; measure pops, title collisions, frozen stretches, loudness/ducking, line/gaze/blink timing.",
+   "sources": [
+    "echris6/motion-video-kit",
+    "rossark0/rossark-motion-skill",
+    "agiwhitelist/auteur",
+    "mromidev/claude-animated-shorts"
+   ],
+   "fit": "Lumen already has pure time-based render; add storyboard/contact-sheet and craft-metric checks in Phase 6."
+  },
+  {
+   "id": "optional-threejs-previs-aid",
+   "priority": "P3",
+   "phase": "deferred evaluation",
+   "technique": "Optional creator-side 3D blocking/previs or browser viewer, never in core render path.",
+   "sources": [
+    "mrdoob/three.js",
+    "Moh4696/open-3d-skills"
+   ],
+   "fit": "Only if measured authoring need appears and stays out of SVG output/checks."
+  }
+ ],
+ "search_notes": {
+  "websearch_tool": "Returned \"No search results found\" for all queries tried on 2026-12-24.",
+  "duckduckgo_html": "Blocked by bot challenge.",
+  "bing": "Returned irrelevant/regional results.",
+  "working_sources": [
+   "GitHub REST API (search/repos/contents)",
+   "raw.githubusercontent.com",
+   "registry.npmjs.org",
+   "unpkg.com",
+   "attached PDF via pdftotext",
+   "attached image inspected directly"
+  ],
+  "exact_post_lookup": "No direct tutorial/repo found for the twentyai.xyz Instagram post; techniques researched independently.",
+  "skills_install_status": "No skills installed; read via raw GitHub files only."
+ }
+}

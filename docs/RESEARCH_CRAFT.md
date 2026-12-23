@@ -278,3 +278,192 @@ overlay hook or pack style), PDF/FDX import.
 | Staging/continuity | 4 `two` stagings + `outfits` carry-over | `phase2_craft.json → staging` | group blocking |
 | Animatic/Fountain | `lumen animatic`, Fountain subset importer | `phase2_craft.json → animatic, fountain` | shot-number overlay, dual dialogue |
 | Alignment | evaluation ADR only | `docs/RESEARCH_CRAFT.md` §7 | Rhubarb/WhisperX pilot |
+
+---
+
+## 9. Three.js, procedural craft and frame quality (research pass, 2026-12-24)
+
+**Question.** Is Three.js a viable addition that makes Lumen better, and what procedural
+scene and design-craft techniques from public Three.js/SVG work and agent skills can be
+borrowed into Lumen's code-only SVG pipeline? This pass only **reads and measures**:
+no npm package, repo or skill was installed, cloned into the render path, or copied.
+
+**Evidence:** `out/experiments/threejs_eval.json` (`experiments/exp_threejs_eval.mjs`)
+holds the live local WebGL probe, the surveyed repo/skill metadata snapshot (stars,
+license, access date 2026-12-24) and the backlog. `docs/FRAME_RUBRIC.md` holds the
+adopted frame-review rubric. Claims below marked "fetched" are package/source facts read
+from GitHub/npm/unpkg on 2026-12-24; "measured" means run on this laptop now; "proposed"
+means a backlog idea, not shipped.
+
+### 9.1 Three.js viability — decision: not a core renderer; deferred optional previs only
+
+Lumen frames are deterministic **SVG strings** from
+`renderFrame(t, timeline, registry, ctx)`; checks reject external/raster assets and
+Studio previews the same SVG live. Three.js's normal output is a WebGL/canvas raster,
+which cannot become the frame contract without abandoning that boundary. The one
+SVG-shaped path, the `SVGRenderer` addon (17,925 B fetched), says in its own source header:
+
+> "There are, however, some important limitations: No advanced shading. No texture
+> support. No shadow support."
+
+So even `SVGRenderer` does not carry Lumen-style shaded backdrops, translucent light,
+textures or shadows; it is aimed at vector logos/icons/diagrams.
+
+| Criterion | Lumen SVG pipeline (today) | Three.js / WebGL route | Verdict |
+|---|---|---|---|
+| Frame contract | Pure deterministic SVG string, checked no external/raster assets | Canvas/WebGL pixels; SVGRenderer limited as above | SVG wins for this system |
+| Runtime payload | zero extra runtime deps beyond installed | `three@0.188.0` (MIT): `build/three.module.js` 675,006 B + imported `three.core.js` 1,500,958 B = **2,175,964 B**; npm package unpacked **19,225,311 B**, 1,271 files (fetched) | Heavy for no measured quality win |
+| Hardware | Chrome headless captures SVG; CPU-only laptop works | Needs WebGL2; here only SwiftShader software rendering | Not a performance win on this machine |
+| Determinism / checks | Pure functions, no clock, strict checks 49/49 on the episode pilot | Draw/read/screenshot timing varies; no SVG DOM to lint with existing checks | Keep SVG |
+| What Three.js is good at | — | Real 3D lighting, instancing, shaders, post effects, interactive camera | Potentially useful as an **optional authoring/previs aid**, not pipeline output |
+
+**Local probe (measured, `threejs_eval.json → local_webgl_probe`).** Headless Chrome
+158.0.8127.107 at 1920×1080 exposes WebGL 2.0:
+
+`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`,
+max texture size 8192. A trivial single-triangle full-screen shader + 1-pixel `readPixels`:
+
+| Run | Steady draw ms (median) | First draw ms | 1080p JPEG screenshot ms (median) | Screenshot bytes |
+|---|---|---|---|---|
+| default flags | 19.1, 21.3, 18.6, 20.5, 17.1 (19.1) | 86.6 | 83.2, 47.1, 62.1, 44.3 (54.6) | 62,872 |
+| explicit SwiftShader flags | 17.0, 19.5, 18.6, 21.2, 21.8 (19.5) | 54.4 | 99.9, 61.9, 67.3, 65.7 (66.5) | 62,872 |
+
+Across both runs the steady-draw median is 19.3 ms and screenshot median 63.9 ms. These
+numbers only prove WebGL2 is reachable through software rendering; they are **not**
+representative GPU throughput and were not compared as a full scene benchmark, because
+there is no GPU here and the probe renders one triangle, not a Lumen frame.
+
+**Decision (proposed for ADR-029):**
+- Do **not** add Three.js to Lumen core, render workers, checks or evidence runtime, and
+  do not add a Three.js dependency to `package.json`.
+- Keep a **P3 deferred option**: an optional, browser-side creator previs/viewer could be
+  evaluated later only if a concrete authoring bottleneck is measured. Any such aid must
+  live outside the build/render path, be removable without core edits, and never make
+  strict checks depend on a raster or WebGL.
+- **Borrow techniques, not the library**: implement the procedural/design ideas below as
+  deterministic SVG pack/backdrop work (Phase 6 backlog), where they fit existing
+  contracts and checks.
+
+### 9.2 Procedural scene tricks surveyed on GitHub
+
+| Source (snapshot 2026-12-24) | What the repo does (read from README/source) | Borrowable for Lumen SVG | Fit / caveat |
+|---|---|---|---|
+| [`Leonxlnx/sakura-realm`](https://github.com/Leonxlnx/sakura-realm) (30★, MIT) | Recursive sakura branch skeleton under four competing tropisms + crown envelope; pipe-model radii and allometric lengths; 774,000 blossoms placed by a skylight transport approximation (515,000 drawn at default tier); aerodynamic petals; pure Node generator testable without GL | Space-colonization/tropism tree grown once per seed; blossom rate by light exposure; petals driven by wind + flutter | Very high: pure generator can emit SVG branch paths/circles; no textures or models needed |
+| [`Thre4dripper/Infinity-Castle-ThreeJs`](https://github.com/Thre4dripper/Infinity-Castle-ThreeJs) (27★, MIT) | Architectural grammar: chapters → districts → plots → rooms; every cell answers "wall here?" by hashing coordinates+seed, no stored world; plot ownership makes every building complete from foundation to roof; parts-kit furnishing; quality tiers; synthesized construction soundscape follows generation rate | Grammar tiers with coordinate+seed hashing; guaranteed-complete structures (plot attribution); quality tiers; sound intensity tied to visible generation | High for `shrine`/`nightcity` backdrop detail; deterministic pure functions fit frame-time constraints |
+| [`Nonmaju/facade-studio`](https://github.com/Nonmaju/facade-studio) (0★, MIT) | JSON shape grammar `split / repeat / inset / emit / nil`; small expression parser, no `eval`; per-shape path-hash seeds so moving one slider does not reshuffle others; one `InstancedMesh` per material; world-space UVs | Shape grammar -> SVG rects/lines/polygons; per-path hash RNG; `<use>` instancing per repeated element; no-eval parser | Very high and small: directly portable logic to a pure JS backdrop generator with structural tests |
+| [`richardanaya/wright-house-generator`](https://github.com/richardanaya/wright-house-generator) (0★, no license declared) | Seedable plan grammar: hearth, wings (L/T/pinwheel/cruciform), carport, terrace, roofs, ribbon windows; mulberry32, no `Math.random` during plan build | Seeded production rules for building silhouettes and window rhythm; invariants (no overlaps, complete roofs) as tests | Ideas only because license is unclear; do not copy code |
+| [`IceCreamYou/THREE.Terrain`](https://github.com/IceCreamYou/THREE.Terrain) (942★, MIT) | Procedural terrain with seeded RNG passed through heightmap/scatter/grass LOD; ships its own `SKILL.md` for agents | Seed propagation into scatter placement; LOD/quality tiers; documenting a module for agents | Medium: seeded scatter/density applies to blossoms, crowd, stars, rain |
+| [`ScottieFox/caustic-volume`](https://github.com/ScottieFox/caustic-volume) (194★, MIT) | Real-time water caustics: 24 travelling waves with golden-angle directions so equal-length waves do not align; wave heights chosen for equal bending so sharp highlights land on the floor; ripple GPU sim with CPU fallback | Sum-of-sines phase field + golden-angle spread; additive caustic cell net clipped to water; fallback quality tier | Medium-high for `seaside` water shimmer in pure SVG; no real refraction needed |
+| [`iamtechartist/water-world`](https://github.com/iamtechartist/water-world) (70★, MIT) | Flat water sheet: waves bend the view ray to a sand depth function; depth absorbs red first; long waves make caustics; surface mirrors sky/buildings more at grazing angles; waterfall from ropes/drops; all sound synthesized | Layered water bands, depth tint gradient, mirrored-sky bands, offset ripple nets, falling drop streaks | Medium: visual principles translate to layered SVG paths/gradients, not literal shaders |
+| [`jasonwebb/morphogenesis-resources`](https://github.com/jasonwebb/morphogenesis-resources) (2,325★, no license declared) | Curated link collection on digital morphogenesis: space colonization, L-systems, differential growth, reaction-diffusion, etc. | Idea index for procedural flora/ornament | Reference only (link list; no code copied) |
+| [`jeromeetienne/threex.volumetricspotlight`](https://github.com/jeromeetienne/threex.volumetricspotlight) (139★, MIT, last push 2015) | Three.js volumetric spotlight cone extension | Soft additive gradient cones for light shafts | Low-medium: current room/classroom shafts already exist; cone gradients can enrich exteriors/nightcity |
+| [`mrdoob/three.js`](https://github.com/mrdoob/three.js) (122,236★, MIT) | The 3D library itself; `EffectComposer` addon 8,726 B; renderer/tonemapping/post stack | Post-processing concepts (bloom, AO, DOF, tone mapping) as SVG gradient/overlay craft | Concepts only; library not added |
+
+### 9.3 The attached Instagram post — nine keywords translated to SVG
+
+The attached screenshot (`twentyai.xyz`, read 2026-12-24) lists nine techniques for a
+code-built Three.js cherry-blossom valley. It is a keyword checklist, not a tutorial; web
+search found no companion repo, so each idea was mapped independently to what Lumen can
+own (and what it cannot):
+
+| Post keyword | Three.js meaning | Lumen SVG translation (proposed) |
+|---|---|---|
+| space colonization + instanced blossoms | Grow branches toward light; draw thousands of blossoms via GPU instancing | Pure recursive/space-colonization branch skeleton -> path skeleton; blossoms as `<use>` instances or grouped circles with per-path seeds |
+| shape grammar | Rules subdivide a structure into parts | JSON `split/repeat/inset/emit/nil` grammar emitting deterministic SVG polygons/rects/lines |
+| instancing + procedural PBR textures | InstancedMesh + runtime-synthesized textures | `<use>` instancing for repeated motifs; SVG `<pattern>`/seeded speckle strokes instead of PBR (no real PBR in SVG) |
+| translucency + lantern light | Emissive/transmissive shading | Layered translucent paper gradients, warm radial glow halos, additive inner highlight strokes |
+| soft shadows + ambient occlusion | Shadow maps, SSAO/GTAO | Soft contact-shadow ellipses under figures/props, shadow-gradient bands, shadow hue kept instead of grey/black |
+| refractive water | Bend view ray through surface | Layered offset wave paths and duplicated reflected sky bands; fake shimmer, not physical refraction |
+| caustics + koi animation | Animated caustic net + fish | Additive caustic cell net clipped to water; small koi silhouettes following a seeded sine path |
+| volumetric light + falling petals | Light shafts, particle petals | Additive low-opacity gradient cones/bands; seeded falling petals with flutter and parallax |
+| cinematic finish | Post-processing grade | Vignette, color-grade overlay, grain via deterministic pattern/hash, bloom halos around practical lights |
+
+These are ideas, not claims of Three.js parity. The Lumen equivalents trade physical
+rendering for authored 2D control, smaller frames and strict SVG checks.
+
+### 9.4 Skills and guides read (not installed)
+
+All items were read via raw GitHub files/README on 2026-12-24; nothing was installed and no
+skill files were copied into the repo. Star counts are a snapshot, not a quality score.
+Licenses come from the GitHub API metadata, which is `none declared` for a few repos; for
+those only ideas were taken.
+
+| Repo (★, license) | Read | Useful ideas worth borrowing |
+|---|---|---|
+| [`anthropics/skills`](https://github.com/anthropics/skills) (211,252★, no license in API metadata) | `algorithmic-art`, `canvas-design`, `frontend-design`, `webapp-testing`, `skill-creator` SKILL.md headings/rules | Write an algorithmic philosophy/physics first; seeded randomness and fields; name 4–6 palette hex values before layout; critique/review pass; recon-then-action browser testing; close browsers; keep skills as reusable folders, not one-off prompt fragments |
+| [`mromidev/claude-animated-shorts`](https://github.com/mromidev/claude-animated-shorts) (7,583★, MIT) | README, `SKILL.md`, `references/STYLE_BIBLE.md`, report headings/measurements (`depth`, `lighting`, `grade`, `motion`, `outlines`) | **Measured craft loop.** Freeze lights per shot; ink width falls with distance; DOF is a deliberate per-beat choice; shadow colour keeps surface hue (warm wood, green grass) instead of grey; sunset shadows go violet-blue; lift/warm the black point; keep lit chroma high enough; vignette; no static hold; contact sheets + measured numbers before claiming a look. Their Three.js+Remotion pipeline is different; only principles borrowed |
+| [`rossark0/rossark-motion-skill`](https://github.com/rossark0/rossark-motion-skill) (1,062★, MIT) | SKILL/MOTION headings and rules | One clock per group; loop-closed keyframes; gaze glide ~500 ms and hold ≥1 s; blinks every 3–4 s (close ~110 ms, hold 30–50 ms, reopen ~190 ms, slower than close); breathing; follow-through lag 90–140 ms; no teleporting; asymmetry; measure with contact sheets and edge tracking, not eyeballing |
+| [`echris6/motion-video-kit`](https://github.com/echris6/motion-video-kit) (1,541★, MIT) | README, business-motion-film SKILL, `quality-bar.md`, `gauntlet.md`, `three-js-patterns.md` | Deterministic seekable render contract `render(localTime)` with no RAF/timers/physics history; builder != independent critic; full-film gauntlet catches single-frame pops, title splices, blank gaps, 10 s frozen stretches, loud SFX/ducking; frame 0 must be a finished composition; no text collisions; lead subject 60–85% in feature beats; lab-measured fixes |
+| [`agiwhitelist/auteur`](https://github.com/agiwhitelist/auteur) (944★, MIT) | README and tool descriptions | Lock art direction before code; references/moodboard contact sheet; executable anti-slop linter; throttled-CPU Playwright motion QA; show contact sheets and numbers in delivery |
+| [`Moh4696/open-3d-skills`](https://github.com/Moh4696/open-3d-skills) (824★, MIT) | `skills/threejs-scene/SKILL.md`, `references/performance.md` | Post order/tone mapping notes; one shadow-casting sun; low sun 5–10° gives long shadows; night is mostly absence of light with a few practical lamps + bloom; instancing/merged geometry; named camera vantages; auto quality tiers; SwiftShader perf numbers not comparable to real GPU; measure first |
+| [`JDhruv14/line-art-animation`](https://github.com/JDhruv14/line-art-animation) (1,760★, MIT) | README + repo metadata | Dependency-free SVG ink figures that walk/react and day/night scene cycles; worth a deeper read in a later craft slice for line boil/ink detail; not copied yet |
+| [`Nutlope/hallmark`](https://github.com/Nutlope/hallmark) (72,318★, MIT) | GitHub description only | Anti-AI-slop design skill; surveyed for breadth, no specific technique adopted this pass |
+| [`remi-kailli/blender-procedural-animation-skill`](https://github.com/remi-kailli/blender-procedural-animation-skill) (245★, NOASSERTION) | GitHub description + README summary | Blender 3D short-film multi-agent pipeline with golden poses and 12 principles; only the idea of golden-pose review sheets; no assets/code copied, Blender not adopted |
+| [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (17,614★, Apache-2.0), [`viettranx/3dviz-pro-max`](https://github.com/viettranx/3dviz-pro-max) (1,845★, MIT), [`doorlessai/explainer-video`](https://github.com/doorlessai/explainer-video) (5,762★, MIT) | GitHub metadata/README index only | Show the breadth of Three.js/Blender/explainer skill catalogues; noted for future optional 3D research, nothing adopted |
+
+Things deliberately **not** taken from these skills: installing them, copying their code
+or templates, changing the build into Remotion/Three.js/Blender, their specific scripts or
+brand styles, or using "AI slop" rules as unmeasured claims. The transferable value is the
+review loop, deterministic-seekable timing discipline and measured craft checks.
+
+### 9.5 The attached "frame" PDF by notmad42 — five checks
+
+The 3-page PDF (read via `pdftotext`) gives the creator rubric adopted as
+[`docs/FRAME_RUBRIC.md`](FRAME_RUBRIC.md): **thumbnail** at ~160 px, **light** (name the
+key side), **colors** (~10–15% loud, on the subject), **shadows** (deep, not flat/black,
+see things inside), **depth** (foreground/midground/background + haze); score 1–5 each,
+**below 4 is OUT**, fix the weakest check first, and if the judge cannot see the image it
+must say so and stop. Example reply shape from the PDF: `shadows 3 bottom right is flat
+black` -> `OUT. shadows is below 4. fix: lift the bottom right until the grass shows.`
+
+Adoption: manual/agent review rubric for Phase 6 story stills and key frames, documented
+now; no automated "frame score" is claimed. Candidate automated proxies (chroma budget,
+shadow detail, foreground/background edge separation, thumbnail legibility) require
+calibration against real judged frames before becoming checks.
+
+### 9.6 Backlog — borrow into SVG, ranked
+
+1. **P1 — SVG procedural flora pack** (Phase 6): seed-grown branch skeleton (competing
+   tropisms + crown envelope, allometric radii) and light-exposed blossom placement;
+   emit paths/circles/`<use>`; pure generator + structural tests. Sources: `sakura-realm`,
+   `morphogenesis-resources`.
+2. **P1 — Shape-grammar architecture pack**: JSON `split/repeat/inset/emit/nil` rules,
+   per-path hashes, plot ownership for complete structures; emit SVG polygons/rects/lines;
+   no `eval`. Sources: `facade-studio`, `Infinity-Castle-ThreeJs`, `wright-house-generator`
+   (ideas only; no license declared).
+3. **P1 — `<use>` instancing + byte/capture budget**: repeated blossoms, windows, lanterns,
+   rain in `<defs>`, then measure SVG bytes and Chrome capture time. Sources:
+   `facade-studio`, `open-3d-skills`, `sakura-realm`.
+4. **P1 — Lighting/contact-shadow polish against the frame rubric**: one named key side,
+   hue-bearing shadows, soft contact ellipses/AO, warm translucent lantern gradients,
+   10–15% loud-chroma placement, shadows that stay readable. Sources: notmad42 PDF,
+   `claude-animated-shorts` lighting/grade reports, `open-3d-skills`.
+5. **P1 — Deterministic motion QA / contact-sheet critic**: pure time sampling, story
+   stills + contact sheets, independent critic pass, checks for pops/title collisions/
+   frozen stretches/loudness faults. Sources: `motion-video-kit`, `rossark-motion-skill`,
+   `auteur`.
+6. **P2 — Weather secondary motion**: seeded wind field for petals/leaves/embers with
+   flutter phases and depth layers; follow-through timing. Sources: `sakura-realm`,
+   `rossark-motion-skill`, post keywords.
+7. **P2 — Seaside water/caustics layer**: golden-angle wave sums, additive caustic cell
+   net clipped to water, layered refraction shimmer, optional koi/rings. Sources:
+   `caustic-volume`, `water-world`, post keywords.
+8. **P3 — Optional Three.js previs aid**: only if a creator-side 3D blocking need is
+   measured; outside build/render/checks; reversible. Source: this evaluation.
+
+### 9.7 Search method and limits
+
+- `websearch` returned "No search results found" for every query tried; DuckDuckGo HTML
+  hit a bot challenge; Bing returned unrelated regional results. Research therefore used
+  the GitHub REST API (`api.github.com/search/repositories`, `api.github.com/repos/...`),
+  `raw.githubusercontent.com` README/SKILL files, `registry.npmjs.org/three/latest`,
+  `unpkg.com`, the attached PDF (via `pdftotext -layout`), and the attached image.
+- No direct tutorial/repo for the Instagram post was found; the nine keywords were
+  researched independently through the repos above.
+- Skill/repo reading was targeted (README/SKILL/reference headings and rules, a few source
+  headers), not a line-by-line audit of every repository. The star counts are a
+  2026-12-24 snapshot. Licenses must be rechecked before any code reuse; this pass copies
+  no third-party code.
+- Projection warning: SVG translations of 3D techniques are expected to improve craft
+  but have not yet been implemented or measured; each candidate needs an experiment and
+  ADR before it becomes a shipped claim.
