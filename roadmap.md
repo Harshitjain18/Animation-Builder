@@ -399,3 +399,22 @@ ADR before becoming a shipped claim. Details and sources: `docs/RESEARCH_CRAFT.m
    clipped to water, layered refraction shimmer, optional koi/rings.
 8. **P3 — Optional Three.js previs aid:** only if a measured creator-side 3D blocking need
    appears; browser-side authoring aid outside build/render/checks; reversible.
+
+---
+
+## Phase 6 modularization & audit record (2026-12-24, appended)
+
+**Status: structural prerequisite complete; craft backlog items remain open.**
+The built-in anime pack is split into 53 pure ESM modules under
+`lumen/packs/anime/{backdrops,rig,shots,symbols}/` with 2-line compatibility facades
+(`palette.js`/`timing.js`/`index.js` flat), all <=175 lines (ceiling 220). `tools/audit.js`
+(`npm run audit`) statically enforces size, purity (no classes/state/clock/random/console/
+Node/browser globals/dynamic exec/assets), import/re-export validity, no unused imports
+and no cycles; non-pack files >400 lines are advisory only. Evidence:
+`out/experiments/modularity_audit.json` (2,089 B, PASS, 0 violations), experiment 18/18
+in `experiments/run_all.sh`; `tests/modularity.test.mjs` → core suite 57/57 (12 files);
+post-split golden oracle 581 checks / 0 mismatches; 5 published legacy hashes unchanged;
+`docs/CODEBASE_MAP.md` §9, ADR-032, C8.6, P9, plan record. No visual quality change yet:
+the frame-rubric rewrite of `seaside`, `street`/`nightcity` and `abstractBg` (plus other
+weak frames) is the next Phase 6 measured vertical slice; long-form Phase 3 exit criteria
+remain open/deferred.

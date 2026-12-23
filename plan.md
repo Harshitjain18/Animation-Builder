@@ -487,3 +487,88 @@ installed; published legacy `out/` files untouched.
   copying repo code, re-running stochastic cold TTS inside evidence (would change pilot
   hashes; observed cold run recorded instead). Known caveats: software WebGL probe only;
   one cold 180 s build; no human review.
+
+---
+
+## 2026-12-24 — Anime pack modularization, purity audit & docs (complete)
+
+### Active slice
+Turn the 2,161-line monolith `lumen/packs/anime/{backdrops,rig,shots,symbols}.js` into
+folder-based pure modules, add an enforceable static audit plus tests/evidence, refresh
+graph/docs, and commit cleanly before resuming Phase 6 frame-rubric craft upgrades
+(long-form 22–24 min episode work remains deferred/open).
+
+### Completed (local `main` commits, no remote/push)
+- **Module split (53 pack `.js` files, 3,287 lines, largest 175):**
+  `backdrops/` 18 modules (`index`, `shared`, `sky`, `skyline`, `rooftop`, `hill`, `room`,
+  `street`, `abstract`, `classroom`, `train`, `seaside`, `nightcity`, `weather`,
+  `shrine/{index,props,hall,gate}`); `rig/` 17 (`index`, `constants`, `acting`, `eyes`,
+  `mouth`, `hair`, `character`, `appearance`, `arms`, `back`, `outfits/{index,shell,sailor,coat,hoodie,dress,shirt}`);
+  `shots/` 4 (`index`, `camera`, `staging`, `layers`); `symbols/` 7 (`index`, `snow`,
+  `petal`, `letter`, `star`, `bird`, `lantern`). Top-level `backdrops.js`/`rig.js`/
+  `shots.js`/`symbols.js` are 2-line compatibility facades preserving all prior exports
+  (including `shots.js` default). Flat `index.js`, `palette.js`, `timing.js`.
+- **Palette expansion preserved:** all four time palettes have full key set (additive
+  keys + `PALETTE_KEYS`); `animeDefs()` adds `an-water-*`, `an-haze-*`, `an-ink-*`,
+  `an-glow-warm`, `an-glow-cool` and retuned `an-sky-*`.
+- **Audit tooling:** `tools/audit.js` (pure Node stdlib) enforces on
+  `lumen/packs/anime/**/*.js` only: 220-line ceiling, purity (no classes/top-level
+  mutable state/clock/random/console/Node/browser globals/dynamic execution/assets),
+  relative valid imports/re-exports, no unused imports, no import cycles; advisory
+  non-pack files >400 lines. `package.json` adds `"audit": "node tools/audit.js"`.
+- **Tests/evidence/runner:** `tests/modularity.test.mjs` (3 tests, synthetic violation
+  detection included); `experiments/exp_modularity_audit.mjs` writes
+  `out/experiments/modularity_audit.json` (2,089 B); `experiments/run_all.sh` now 18
+  steps with modularity audit last (step 18/18).
+- **Tooling:** `tools/craft_lab.js` frame-lab CLI included for upcoming craft frame
+  verification.
+- **Graph/docs:** `tools/graph.js` change map/evidence/commands updated for folder
+  entrypoints/audit; `docs/CODEBASE_GRAPH.md` regenerated (`--check` clean);
+  `docs/CODEBASE_MAP.md` path references + new §9; `README.md` inventory/counts updated;
+  living docs appended (ADR-032, C8.6, P9, roadmap/design records).
+
+### Measured results (reference laptop, 2026-12-24)
+- Golden pre/post-split oracle: **581 checks / 0 mismatches** across 580 pre-split keys
+  (all 10 settings × 4 times × 4 weathers for backdrop + weather layer, 10 `two` shots,
+  defs, 6 symbols × 4 palettes × 3 times, 4 projects × every shot × 3 fractions).
+- `node --test tests/*.test.mjs` → **57/57 pass** (12 files, ~10.2 s).
+- `npm run audit` → **PASS — 53 files, 3,287 lines, max 175
+  (`lumen/packs/anime/rig/character.js`), ceiling 220; size=0 purity=0 imports=0
+  cycles=0.** Advisory large non-pack files: 10 (largest `experiments/exp_phase2_craft.mjs`
+  1,259, `lumen/cli.js` 751, `lumen/creative/kit.js` 585).
+- `node experiments/exp_modularity_audit.mjs` → PASS, 2,089 B JSON;
+  `bash -n experiments/run_all.sh` clean.
+- Published legacy SHA-256 unchanged (5/5; see ADR-031 values).
+
+### Validation checklist (run after final edits — 2026-12-24)
+- [x] `node --test tests/*.test.mjs` → 57 tests, 57 pass, 0 fail (12 files).
+- [x] `node tools/audit.js` / `npm run audit` → PASS, 0 violations.
+- [x] `node experiments/exp_modularity_audit.mjs` → clean; JSON 2,089 B.
+- [x] `bash -n experiments/run_all.sh` → syntax OK (18 experiments).
+- [x] `node tools/graph.js` → regenerated; `node tools/graph.js --check` clean.
+- [x] 5 published legacy SHA-256 hashes unchanged.
+- [x] Docs appended; local commits on `main`; working tree clean.
+- [ ] Full `experiments/run_all.sh` not re-run (17 existing steps; only new step
+      exercised); full film/episode builds intentionally skipped (golden oracle proved
+      byte equivalence).
+
+### Next actions
+1. **Resume Phase 6 craft (frame-rubric driven):** rewrite low-scoring backdrops
+   (`seaside`, `street`/`nightcity` facades, `abstractBg` interior detail) and re-render
+   lab frames with `tools/craft_lab.js`; open/score actual images against
+   `docs/FRAME_RUBRIC.md` (below 4 OUT, fix weakest first); record evidence in
+   `out/experiments/craft_research_v2.json` / `craft_lab_v2.json` and update
+   `docs/CRAFT_RULES.md`/`docs/RESEARCH_CRAFT.md` §10 via ADR + docs/experiments wiring.
+2. **Long-form (22–24 min) episode exit criteria remain open:** orchestration, per-segment
+   caching/partial re-render, batch still review sheets, audio/memory scale measurement.
+3. **Carried debt:** neural aligner deferred; research backlog items 1–8 unimplemented;
+   rubric manual only; no human listening/visual study.
+
+### Ponytail / process notes for this slice
+- Smallest complete change: pure mechanical split + thin facades, one stdlib audit file,
+  3 tests, one evidence script and docs; no runtime dependency, no engine/audio/check
+  edits, no published artifact rebuild. Unused/dead imports from the split removed;
+  missing imports fixed and proven by the golden oracle plus dynamic import checks.
+- Skipped deliberately: full `run_all.sh` and full film/episode builds (expensive,
+  no new behavior), splitting non-pack large files (advisory only; preserve frozen art),
+  visual rewrite of weak backdrops (next slice after commit).

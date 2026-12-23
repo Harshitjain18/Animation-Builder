@@ -522,3 +522,28 @@ render reports gain only the optional `mux_audio_guard` field.
   `docs/FRAME_RUBRIC.md` research decision (manual rubric, no Three.js dependency).
   Kit stays version `1`; pack stays `anime@1.0.0`; legacy contracts untouched; 11 core
   test files / 54 tests; `experiments/run_all.sh` 17 experiments.
+
+### C8.6 C6 amendment log entry (2026-12-24) — pack modularization, palette key set, audit
+
+- **Pack layout (internal, C2 unchanged):** `anime@1.0.0` modules now live under
+  `lumen/packs/anime/backdrops/`, `rig/`, `shots/` and `symbols/` (53 `.js` files total,
+  flat `index.js`/`palette.js`/`timing.js`). Top-level `backdrops.js`, `rig.js`,
+  `shots.js`, `symbols.js` are 2-line compatibility facades that preserve every previous
+  named export and the `shots.js` default export. Public factory contract C2
+  (`{id, version?, defs(), shots, overlays?}`, `symbolPalette`) and pack version remain
+  unchanged.
+- **Static modularity/purity policy:** enforced only on `lumen/packs/anime/**/*.js` by
+  `tools/audit.js` (`npm run audit`, `--json`, `--max-lines=N`): module ceiling 220 lines,
+  no classes or top-level `let`/`var`, no clock/random/console/Node/browser globals or
+  dynamic execution, no raster/external assets, relative imports only, every
+  imported/re-exported name must exist, no unused imports, no import cycles. Non-pack
+  files over 400 lines are reported as advisory only and fail nothing.
+- **Palette additions (additive):** every time-of-day palette (`dawn`/`day`/`dusk`/`night`)
+  carries the full key set (existing keys retained; new `skyDeep`, `cloudHi`, `haze`,
+  `sea`, `seaDeep`, `seaFoam`, `stone`, `stoneShade`, `wood`, `woodShade`, `neon`, `silk`);
+  `PALETTE_KEYS` exported. `animeDefs()` keeps the `an-` namespace and adds `an-water-*`,
+  `an-haze-*`, `an-ink-*`, `an-glow-warm`, `an-glow-cool` and re-tuned `an-sky-*` stops.
+  Outputs are pixel/byte-identically preserved from the pre-split working tree (golden
+  SVG snapshot 581 checks / 0 mismatches).
+- **Tests/evidence:** `tests/modularity.test.mjs` (3 tests) → 12 test files / 57 tests;
+  `out/experiments/modularity_audit.json`; `experiments/run_all.sh` now 18 experiments.

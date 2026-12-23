@@ -486,3 +486,31 @@ lumen check <slug> --strict         full builds: 46 checks (non-episode) or 49 c
   architecture, `<use>` instancing budgets, lighting/contact shadows, deterministic motion
   QA; P2 wind/petals, water caustics; P3 optional Three.js previs) is unmeasured and must
   go through experiment + ADR before shipping.
+
+## P9. Modularization & static audit addendum (append-only, 2026-12-24)
+
+- **Pack layout:** `lumen/packs/anime/backdrops/` (18 modules incl. `shrine/`), `rig/`
+  (17 incl. `outfits/`), `shots/` (4), `symbols/` (7); flat `index.js`, `palette.js`,
+  `timing.js`; 2-line facades `backdrops.js`/`rig.js`/`shots.js`/`symbols.js` keep all
+  public exports. Total 53 `.js` files, 3,287 lines, largest 175 lines (under the 220
+  ceiling).
+- **Static audit flow:** `npm run audit` (`node tools/audit.js`) parses the pack without
+  building, browser or network. It enforces size, purity (no classes/top-level mutable
+  state/clock/random/console/Node/browser globals/dynamic execution/assets), valid
+  relative imports/re-exports, no unused imports, no cycles; exits non-zero on violation.
+  `node experiments/exp_modularity_audit.mjs` writes
+  `out/experiments/modularity_audit.json` as experiment step 18/18 in `run_all.sh`.
+  Non-pack files >400 lines are advisory (e.g. `lumen/cli.js` 751,
+  `lumen/creative/kit.js` 585) and intentionally not gated.
+- **No behavior change:** post-split golden comparison against the pre-split 580-key SVG
+  oracle = 581 checks, 0 mismatches (all 10 settings × 4 times × 4 weathers for backdrop
+  and weather layers, 10 `two` framings, palette defs, 6 symbols × 4 palettes × 3 times,
+  and 4 projects × every shot × 3 frame fractions).
+- **Palette baseline preserved:** additive key/defs expansion in `palette.js` (see
+  contract C8.6) was part of the pre-split working tree and remains byte-identical after
+  the split; no visual-quality claim is made by modularization.
+- **Verification:** `node --test tests/*.test.mjs` 57/57 (12 files); `npm run audit` PASS
+  (53 files, 3,287 lines, max 175, 0 violations); `node experiments/exp_modularity_audit.mjs`
+  writes 2,089 B JSON; `bash -n experiments/run_all.sh` clean (18 steps); 5 published
+  legacy SHA-256 hashes unchanged. Next flow step is Phase 6 craft rewriting of weak
+  backdrops, not a pipeline change.

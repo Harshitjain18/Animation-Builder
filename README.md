@@ -54,7 +54,8 @@ npm run studio                                   # legacy Studio for The Last Li
 # Creative Kit: create a film from creative decisions only
 ./bin/lumen new my_short --title "My Short"       # scaffold projects/my_short/creative.mjs
 ./bin/lumen import story.fountain                 # Fountain subset → projects/<slug>/ draft
-npm run test:core                                # 54 node:test unit/integration tests (~5.8 s)
+npm run test:core                                # 57 node:test unit/integration tests (~10 s)
+npm run audit                                    # static anime-pack modularity/purity audit (PASS)
 ./bin/lumen build afterglow --strict-check       # build the bundled demo → out/afterglow/ (46 checks)
 ./bin/lumen animatic afterglow                   # fast 12 fps half-scale timing preview
 ./bin/lumen build paper_lanterns --strict-check  # 1080p craft pilot → out/paper_lanterns/ (~140 s)
@@ -73,7 +74,7 @@ tree. Other useful commands:
 ./bin/lumen voices list --provider piper --installed
 ./bin/lumen audio signal                         # rebuild soundtrack only
 ./bin/lumen voices pull piper en_US-amy-medium   # fetch another open-weight voice
-bash experiments/run_all.sh                      # all 17 experiments (≈17–24 min)
+bash experiments/run_all.sh                      # all 18 experiments (≈17–24 min)
 ```
 
 **Requirements:** Node 23, Python 3.14 with numpy/scipy, ffmpeg 8 with `flite`,
@@ -98,8 +99,9 @@ lumen/                      film-agnostic framework
   creative/                 creator-facing layer: Creative Kit (kit.js), project compiler
                             (project.js), series bible (series.js), episode compiler/report
                             (episode.js), Fountain importer (fountain.js), scaffold + doctor
-  packs/anime/              built-in anime visual pack v1.0.0 (palette/defs, rig, backdrops,
-                            timing tokens, symbols, shots)
+  packs/anime/              built-in anime visual pack v1.0.0, folder modules (backdrops/,
+                            rig/, shots/, symbols/ + palette/defs, timing tokens; <=220 lines,
+                            statically audited)
   render/                   v2 engine (dynamic queue, file/stream sinks, MuxGuard), Chrome worker,
                             esbuild runtime bundles, poster/still renderer
   studio/                   per-project Studio bundle + static server with Range
@@ -111,12 +113,12 @@ projects/<slug>/            project kit (manifest, screenplay.js, visual pack + 
   paper_lanterns/           1080p Creative Kit craft pilot (47.3 s, 6 scenes, 14 shots)
   paper_lanterns_ep1/       3-minute 1080p episode pilot (series bible + 8 segments, 180 s)
 series/<slug>/bible.mjs     recurring cast/format/style/score/delivery defaults for episodes
-tests/                      node:test core suite, 11 files / 54 tests (kit, timing, acting,
+tests/                      node:test core suite, 12 files / 57 tests (kit, timing, acting,
                             staging, creative layer, checks, fountain, score preset, scaffold,
-                            render mux, episode)
+                            render mux, episode, modularity audit)
 bin/lumen                   CLI entry point
-studio/, src/, film/, tools/  legacy film + compatibility shims + `tools/graph.js`; `node tools/test.js` still works
-experiments/                17 experiment scripts + run_all.sh
+studio/, src/, film/, tools/  legacy film + compatibility shims + `tools/graph.js` / `tools/audit.js`; `node tools/test.js` still works
+experiments/                18 experiment scripts + run_all.sh
 out/                        published deliverables + `out/experiments/` evidence + `out/signal/`
 docs/                       SYSTEM_PLAN.md (v2), RESEARCH.md (v1), RESEARCH_CRAFT.md,
                             FRAME_RUBRIC.md, CODEBASE_MAP.md / CODEBASE_GRAPH.md and
@@ -396,7 +398,8 @@ score scene alignment and RMS dynamics envelope. No check is film-specific.
 → **49/49** (episode projects add 3 conditional checks: contiguous segment layout,
 runtime target tolerance, episode report match); `lumen check the_last_light` → 41 pass /
 3 skip (legacy tree has no v2 manifest); legacy `node tools/test.js --strict` → 36/36;
-core suite `npm run test:core` → 54/54 (11 files).
+core suite `npm run test:core` → 57/57 (12 files); `npm run audit` → PASS (53 pack files,
+3,287 lines, 0 violations).
 
 Adding things never means editing `lumen/`:
 
@@ -431,6 +434,7 @@ writes/prints the segment + chapter report — see `contract.md` C8 and ADR-028/
 | `out/experiments/phase2_craft.json` | Phase 2 Directable Craft: timing-token mapping/render, acting sheets/visemes, 1,200 backdrop matrix + storm scan, staging/outfit continuity/back-view rig, Fountain + animatic, score checks on 4 films, Afterglow rebuild, Paper Lanterns 1080p pilot, `-shortest` edge (now resolved by ADR-027), core 47/47 + legacy guard |
 | `out/experiments/phase3_episode.json` | Phase 3 Episode Assembly: series bible + episode compiler assertions/report/layout, pilot artifacts/ffprobe/audio/voices/render, single measured cold build + cached rebuild, tiny real MuxGuard mux, core 54/54 + legacy guard (5 hashes) |
 | `out/experiments/threejs_eval.json` | Research pass: Three.js package/source facts + local software WebGL2 probe, 10 repos / 12 skills / 8 SVG backlog items, frame-rubric provenance |
+| `out/experiments/modularity_audit.json` | Anime pack modularity/purity audit: 53 modules, 3,287 lines, max 175, 0 size/purity/import/cycle violations, advisory large non-pack files |
 | `out/experiments/voice_bakeoff.json` | Provider WER/RTF/RSS/F0/centroid/determinism, pinned Piper determinism, processed-stem WER for both films, model hashes/catalogue |
 | `out/experiments/render_v2_bench.json` | Legacy vs v2 scheduler, file vs streaming sink, 1–3 workers, 12-run MP4/decoded/frame equivalence |
 | `out/experiments/audio_determinism_v2.json` | v2 float64 stem cache: fresh = cached WAV bytes, 0 differing samples, timing-only JSON diffs |

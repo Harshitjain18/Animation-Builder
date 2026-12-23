@@ -866,3 +866,22 @@ dimension in §2 from actual rendered work and improve it with evidence. The sys
   - **Next:** Phase 3 long-form assembly/orchestration + scale measurements, then Phase 4
     scale/robustness, Phase 5 Studio/collaboration, and Phase 6 continuous craft via
     measured vertical slices ranked in `docs/RESEARCH_CRAFT.md` §9.6.
+- **2026-12-24 — Modularization & purity audit (append-only).**
+  - **Structural change (no behavioral/visual claim):** built-in anime pack split into
+    folder modules `packs/anime/{backdrops,rig,shots,symbols}/` with top-level compatibility
+    facades; 53 `.js` modules, 3,287 lines, max 175, all pure functions under a 220-line
+    ceiling. `palette.js` additive key/def expansion preserved (`skyDeep`, `cloudHi`,
+    `haze`, `sea*`, `stone*`, `wood*`, `neon`, `silk`; `an-water-*`, `an-haze-*`,
+    `an-ink-*`, `an-glow-*`).
+  - **Audit as operating discipline:** `tools/audit.js` (`npm run audit`) enforces pack
+    size/purity/import/cycle rules statically; large non-pack files are advisory only
+    (frozen/reference art and one-off experiments intentionally intact). `tests/modularity.test.mjs`
+    adds synthetic violation checks; `out/experiments/modularity_audit.json` is tracked
+    evidence; `experiments/run_all.sh` is 18 steps.
+  - **Measured:** core tests 57/57 (12 files); audit PASS — 53 files, 3,287 lines, max 175,
+    0 violations; golden oracle 581 checks / 0 mismatches; 5 published legacy SHA-256
+    unchanged. Full `run_all.sh` and full film/episode builds not re-run (oracle proved
+    byte-equivalence; existing strict counts stand from ADR-031).
+  - **Next:** Phase 6 craft vertical slices judged on opened rendered frames against
+    `docs/FRAME_RUBRIC.md`, starting with the weak `seaside`, `street`/`nightcity` facades
+    and `abstractBg`; long-form episode exit criteria remain open.

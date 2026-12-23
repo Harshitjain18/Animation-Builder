@@ -80,8 +80,8 @@ lumen/core/project.js loadProject(slug) ──► compileScreenplay (core/timeli
         │                                        ├─ timeline.base.json   (out/<slug>/reports/)
         ▼                                        ▼
   visual registry (core/registry.js)      audio pipeline (python): voice -> audio -> stems -> mix -> master
-  packs/anime (shots/rig/backdrops/       · TTS providers: flite / piper / kokoro  (lumen/audio/tts)
-   symbols/palette)                       · score pack: preset:anime (presets/anime.py) or project score.py
+  packs/anime (shots/ rig/ backdrops/     · TTS providers: flite / piper / kokoro  (lumen/audio/tts)
+   symbols/ palette timing)               · score pack: preset:anime (presets/anime.py) or project score.py
         │                                 · SFX registry (sfxevents.py) + ambience (ambience.py)
         ▼                                 · ducking + loudnorm (mixer.py, master.py)
   renderFrame (core/compose.js + core/svg.js)  = pure SVG string per (t, timeline, registry, style)
@@ -95,11 +95,11 @@ lumen/core/project.js loadProject(slug) ──► compileScreenplay (core/timeli
 const CHANGE_MAP = [
   ['Creator vocabulary / validation / defaults', '`lumen/creative/kit.js`', 'C1 contract; add enum + normalizer + test'],
   ['Manifest compiler / pack binding', '`lumen/creative/project.js`', 'C1.7; usually untouched'],
-  ['Anime shot staging, camera, timing tokens, smears', '`lumen/packs/anime/shots.js`', 'C2; pure function of ctx'],
+  ['Anime shot staging, camera, timing tokens, smears', '`lumen/packs/anime/shots/` (+ `shots.js` facade)', 'C2; pure function of ctx (camera/staging/layers/index)'],
   ['Timing-token phase interpreter (hold/anticipation/impact/smear)', '`lumen/packs/anime/timing.js`', 'C2; pure, deterministic'],
-  ['Character rig, poses, gestures, gaze/eyes, Rhubarb mouths, hair/outfit', '`lumen/packs/anime/rig.js`', 'C2; pure SVG'],
-  ['Backdrops, weather, new settings', '`lumen/packs/anime/backdrops.js`', 'C2; add to SETTINGS + scaffold aliases'],
-  ['Insert symbols / props', '`lumen/packs/anime/symbols.js`', 'C2; add to SYMBOLS + SYMBOL_NAMES'],
+  ['Character rig, poses, gestures, gaze/eyes, Rhubarb mouths, hair/outfit', '`lumen/packs/anime/rig/` (+ `rig.js` facade)', 'C2; pure SVG (acting/eyes/mouth/hair/character/arms/back/outfits/*)'],
+  ['Backdrops, weather, new settings', '`lumen/packs/anime/backdrops/` (+ `backdrops.js` facade)', 'C2; one module per setting, sky/skyline/shared/weather/shrine/*; add to SETTINGS + scaffold aliases'],
+  ['Insert symbols / props', '`lumen/packs/anime/symbols/` (+ `symbols.js` facade)', 'C2; one module per symbol + index dispatch; add to SYMBOLS + SYMBOL_NAMES'],
   ['Palettes + SVG defs (gradients, filters)', '`lumen/packs/anime/palette.js`', 'defs are namespaced `an-`'],
   ['Adaptive score preset', '`lumen/audio/presets/anime.py`', 'C3; register in presets/__init__.py'],
   ['TTS provider (new voice engine)', '`lumen/audio/tts/<name>.py` + `tts/__init__.py`', 'subprocess/local model boundary'],
@@ -117,7 +117,8 @@ const CHANGE_MAP = [
   ['Legacy Lumen v1 film (frozen, hashes protected)', '`film/`, `src/`', 'do not edit; published output checked'],
   ['Reference projects', '`projects/the_last_light`, `projects/signal`, `projects/afterglow`, `projects/paper_lanterns`', 'out/ is gitignored except experiments JSON'],
   ['Evidence experiments', '`experiments/exp_*.{mjs,py}` -> `out/experiments/*.json`', 'tracked JSON, wired in run_all.sh'],
-  ['Core tests', '`tests/*.test.mjs`', '`npm run test:core` (node:test)'],
+  ['Modularity/purity audit (pack <=220 lines, imports, cycles, determinism)', '`tools/audit.js`, `tests/modularity.test.mjs`', 'enforced on `lumen/packs/anime/**/*.js`; `npm run audit`; evidence `modularity_audit.json`'],
+  ['Core tests', '`tests/*.test.mjs`', '`npm run test:core` (node:test, 12 files / 57 tests)'],
   ['Legacy smoke suite', '`tools/test.js`', '`node tools/test.js --strict` (36 checks)'],
   ['Codebase graph', '`tools/graph.js` -> `docs/CODEBASE_GRAPH.md`', 'regenerate with `node tools/graph.js`'],
 ];
@@ -153,6 +154,9 @@ const EVIDENCE = [
   ['font_dependency.json', 'system font resolution/dependency'],
   ['determinism.json', 'v1 frame determinism baseline'],
   ['phase2_craft.json', 'Phase 2 craft: timing tokens, acting/visemes, 1,200 backdrops, staging/outfits, Fountain, animatic, score checks, Paper Lanterns 1080p pilot, `-shortest` edge'],
+  ['phase3_episode.json', 'Phase 3: episode compiler/report/layout, MuxGuard, strict checks, cached rebuild, legacy guard, Paper Lanterns Episode One pilot'],
+  ['threejs_eval.json', 'Three.js viability + procedural craft/skills survey (read-only snapshot + software WebGL2 probe)'],
+  ['modularity_audit.json', 'Anime pack modularity/purity/import/cycle audit (53 modules; advisory large non-pack files)'],
 ];
 
 function groupOf(p) {
@@ -354,6 +358,8 @@ function build() {
   push('node bin/lumen check the_last_light            # legacy published film (41 pass / 3 skip)');
   push('node experiments/exp_phase2_craft.mjs          # Phase 2 craft evidence');
   push('node experiments/exp_creative_layer.mjs        # Phase 1 evidence (cached build)');
+  push('node experiments/exp_modularity_audit.mjs       # modularity/purity audit evidence');
+  push('npm run audit                                  # static pack audit (ceiling 220 lines)');
   push('```');
   push();
   push('Current source inventory: **' + mods.size + ' files** (' + jsFiles.length + ' JS, ' + pyFiles.length + ' Python), **' + [...mods.values()].reduce((n, m) => n + m.lines, 0) + ' lines**.');

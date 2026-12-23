@@ -1193,3 +1193,82 @@
   visual-quality study, and measurements from one laptop with software WebGL.
 - **Evidence:** command outputs in this verification pass; `out/experiments/phase3_episode.json`;
   `out/experiments/threejs_eval.json`; `docs/CODEBASE_GRAPH.md`; git log.
+
+---
+
+## ADR-032 — Anime pack modularization, purity audit and preserved palette expansion
+
+- **Date:** 2026-12-24 · **Status:** Accepted
+- **Context:** `lumen/packs/anime/{backdrops,rig,shots,symbols}.js` had grown to 1,056 /
+  603 / 326 / 176 lines as procedural art accumulated, making review and targeted craft
+  edits harder. The Phase 6 craft rewrite had also expanded `palette.js` and added art
+  detail in the working tree. We needed a folder-based pure-function layout, an
+  enforceable best-practice audit, updated graph/docs and a clean committed baseline
+  before resuming visual craft work.
+- **Decision (code):**
+  - Split `backdrops.js` into `backdrops/` (18 modules: `index`, `shared`, `sky`,
+    `skyline`, `rooftop`, `hill`, `room`, `street`, `abstract`, `classroom`, `train`,
+    `seaside`, `nightcity`, `weather`, `shrine/{index,props,hall,gate}`), `rig.js` into
+    `rig/` (17 modules: `index`, `constants`, `acting`, `eyes`, `mouth`, `hair`,
+    `character`, `appearance`, `arms`, `back`, `outfits/{index,shell,sailor,coat,hoodie,dress,shirt}`),
+    `shots.js` into `shots/` (4: `index`, `camera`, `staging`, `layers`) and `symbols.js`
+    into `symbols/` (7: `index`, `snow`, `petal`, `letter`, `star`, `bird`, `lantern`).
+    Top-level files become 2-line compatibility facades; public exports and the
+    `shots.js` default export are unchanged. Flat modules remain `index.js`, `palette.js`,
+    `timing.js`.
+  - Added `tools/audit.js` (pure Node stdlib; `--json`, `--max-lines=N`; exported
+    `auditSources`, `auditAnimePack`, `scanRepoLarge`, `buildReport`, `formatReport`;
+    wired as `npm run audit`). Enforced only on `lumen/packs/anime/**/*.js`: <=220 lines
+    per module, no classes/top-level mutable state, no clock/random/console/Node/browser
+    globals or dynamic execution, no asset/raster/external references, relative imports
+    only, existing imported/re-exported names, no unused imports, no import cycles.
+    Non-pack files >400 lines are advisory only (measured: `experiments/exp_phase2_craft.mjs`
+    1,259, `lumen/cli.js` 751, `experiments/exp_voice_bakeoff.py` 736,
+    `lumen/creative/kit.js` 585, `lumen/audio/dsp/sfx.py` 550, `lumen/audio/voice.py` 515,
+    `projects/signal/art/radio_room.js` 500, `experiments/exp_creative_layer.mjs` 487,
+    `experiments/exp_phase3_episode.mjs` 419, `lumen/audio/dsp/synth.py` 417); reference/
+    frozen project art and one-off experiment scripts are intentionally left intact, and
+    `lumen/creative/kit.js` / `lumen/cli.js` are the next split candidates if they grow.
+  - Preserved the in-tree palette expansion through the split: all four time palettes
+    now carry the full key set (existing keys kept; new `skyDeep`, `cloudHi`, `haze`,
+    `sea`, `seaDeep`, `seaFoam`, `stone`, `stoneShade`, `wood`, `woodShade`, `neon`,
+    `silk`; `PALETTE_KEYS` exported) and `animeDefs()` adds `an-water-*`, `an-haze-*`,
+    `an-ink-*`, `an-glow-warm`, `an-glow-cool` with re-tuned `an-sky-*` stops. `an-*`
+    namespace unchanged. Also added `tools/craft_lab.js`, a frame-lab CLI for later
+    per-frame craft verification (not part of the build/check path).
+- **Equivalence / verification (measured 2026-12-24):**
+  - Golden SVG oracle from the pre-split working tree: 580 keys captured (`bd:*`,
+    `wl:*`, `two`, `defs:*`, `sym:*`, and 4 projects × every shot × 3 frame fractions);
+    final post-split comparison = **581 checks, 0 mismatches**, including the 10
+    settings × 4 times × 4 weathers backdrop/weather outputs, palette defs, symbols and
+    frame renders.
+  - `node --test tests/*.test.mjs` → **57 tests, 57 pass, 0 fail, 0 skipped** (12 files;
+    ~10.2 s), including `tests/modularity.test.mjs` (3 tests: clean pack, synthetic
+    size/purity/import/cycle violations, deterministic report shape).
+  - `npm run audit` → **PASS — 53 files, 3,287 lines, max 175
+    (`lumen/packs/anime/rig/character.js`), ceiling 220; size=0 purity=0 imports=0
+    cycles=0**; `node experiments/exp_modularity_audit.mjs` writes
+    `out/experiments/modularity_audit.json` (2,089 B) wired as experiment 18/18 in
+    `experiments/run_all.sh` (`bash -n` clean); static import/export audit across all 53
+    modules = 0 issues.
+  - Published legacy SHA-256 hashes unchanged (5/5): `out/the_last_light.mp4`
+    `85c67aa3…`, `out/audio/the_last_light_master.wav` `4f936e28…`,
+    `out/audio/premaster.wav` `ea379971…`, `out/signal/signal.mp4` `0c3e2217…`,
+    `out/signal/audio/signal_master.wav` `7ebc27c5…`. Full film/episode builds were not
+    re-run (no visual/behavior change expected and none measured); existing strict-check
+    counts remain as recorded in ADR-031.
+  - `tools/graph.js` change map/evidence/commands and `docs/CODEBASE_GRAPH.md` refreshed
+    (`--check` clean); `docs/CODEBASE_MAP.md` §2–§6 and new §9 updated; `README.md`
+    inventory/counts updated; living docs appended (C8.6, P9, ADR-032, plan/roadmap/
+    design records).
+- **Consequences / residual risks:** code review and future craft edits now work on
+  <=175-line pure modules with a fast static gate; no runtime dependency was added
+  (`tools/audit.js` is Node stdlib only). This is a structural change, not a visual
+  quality improvement: the three weak `seaside`/`street`+`nightcity`/`abstractBg` craft
+  areas remain below rubric 4 until rewritten and re-judged from rendered images. Full
+  `run_all.sh` was not re-run (only the new step and syntax were exercised); full
+  film/episode builds were intentionally skipped because the golden oracle already
+  proved byte-identical output. Non-pack large files remain advisory.
+- **Evidence:** `/tmp/opencode/anime_split_snapshot/before.json` (pre-split oracle,
+  scratch); `out/experiments/modularity_audit.json`; `tests/modularity.test.mjs`;
+  `tools/audit.js`; `docs/CODEBASE_GRAPH.md`; `docs/CODEBASE_MAP.md` §9.

@@ -23,8 +23,8 @@ lumen/core/project.js loadProject(slug) ──► compileScreenplay (core/timeli
         │                                        ├─ timeline.base.json   (out/<slug>/reports/)
         ▼                                        ▼
   visual registry (core/registry.js)      audio pipeline (python): voice -> audio -> stems -> mix -> master
-  packs/anime (shots/rig/backdrops/       · TTS providers: flite / piper / kokoro  (lumen/audio/tts)
-   symbols/palette)                       · score pack: preset:anime (presets/anime.py) or project score.py
+  packs/anime (shots/ rig/ backdrops/     · TTS providers: flite / piper / kokoro  (lumen/audio/tts)
+   symbols/ palette timing)               · score pack: preset:anime (presets/anime.py) or project score.py
         │                                 · SFX registry (sfxevents.py) + ambience (ambience.py)
         ▼                                 · ducking + loudnorm (mixer.py, master.py)
   renderFrame (core/compose.js + core/svg.js)  = pure SVG string per (t, timeline, registry, style)
@@ -47,11 +47,11 @@ lumen/core/project.js loadProject(slug) ──► compileScreenplay (core/timeli
 |---|---|---|
 | Creator vocabulary / validation / defaults | `lumen/creative/kit.js` | C1 contract; add enum + normalizer + test |
 | Manifest compiler / pack binding | `lumen/creative/project.js` | C1.7; usually untouched |
-| Anime shot staging, camera, timing tokens, smears | `lumen/packs/anime/shots.js` | C2; pure function of ctx |
+| Anime shot staging, camera, timing tokens, smears | `lumen/packs/anime/shots/` (+ `shots.js` facade) | C2; pure function of ctx (camera/staging/layers/index) |
 | Timing-token phase interpreter (hold/anticipation/impact/smear) | `lumen/packs/anime/timing.js` | C2; pure, deterministic |
-| Character rig, poses, gestures, gaze/eyes, Rhubarb mouths, hair/outfit | `lumen/packs/anime/rig.js` | C2; pure SVG |
-| Backdrops, weather, new settings | `lumen/packs/anime/backdrops.js` | C2; add to SETTINGS + scaffold aliases |
-| Insert symbols / props | `lumen/packs/anime/symbols.js` | C2; add to SYMBOLS + SYMBOL_NAMES |
+| Character rig, poses, gestures, gaze/eyes, Rhubarb mouths, hair/outfit | `lumen/packs/anime/rig/` (+ `rig.js` facade) | C2; pure SVG (acting/eyes/mouth/hair/character/arms/back/outfits/*) |
+| Backdrops, weather, new settings | `lumen/packs/anime/backdrops/` (+ `backdrops.js` facade) | C2; one module per setting, sky/skyline/shared/weather/shrine/*; add to SETTINGS + scaffold aliases |
+| Insert symbols / props | `lumen/packs/anime/symbols/` (+ `symbols.js` facade) | C2; one module per symbol + index dispatch; add to SYMBOLS + SYMBOL_NAMES |
 | Palettes + SVG defs (gradients, filters) | `lumen/packs/anime/palette.js` | defs are namespaced `an-` |
 | Adaptive score preset | `lumen/audio/presets/anime.py` | C3; register in presets/__init__.py |
 | TTS provider (new voice engine) | `lumen/audio/tts/<name>.py` + `tts/__init__.py` | subprocess/local model boundary |
@@ -69,7 +69,8 @@ lumen/core/project.js loadProject(slug) ──► compileScreenplay (core/timeli
 | Legacy Lumen v1 film (frozen, hashes protected) | `film/`, `src/` | do not edit; published output checked |
 | Reference projects | `projects/the_last_light`, `projects/signal`, `projects/afterglow`, `projects/paper_lanterns` | out/ is gitignored except experiments JSON |
 | Evidence experiments | `experiments/exp_*.{mjs,py}` -> `out/experiments/*.json` | tracked JSON, wired in run_all.sh |
-| Core tests | `tests/*.test.mjs` | `npm run test:core` (node:test) |
+| Modularity/purity audit (pack <=220 lines, imports, cycles, determinism) | `tools/audit.js`, `tests/modularity.test.mjs` | enforced on `lumen/packs/anime/**/*.js`; `npm run audit`; evidence `modularity_audit.json` |
+| Core tests | `tests/*.test.mjs` | `npm run test:core` (node:test, 12 files / 57 tests) |
 | Legacy smoke suite | `tools/test.js` | `node tools/test.js --strict` (36 checks) |
 | Codebase graph | `tools/graph.js` -> `docs/CODEBASE_GRAPH.md` | regenerate with `node tools/graph.js` |
 
@@ -117,16 +118,62 @@ imports are resolved to repo paths; external packages are shown as `pkg:<name>`.
 | `lumen/creative/scaffold.js` | 184 | `scaffoldProject`, `scaffoldFromKit`, `doctorReport`, `SLUG_RE` | `pkg:fs`, `pkg:path`, `pkg:child_process`, `pkg:url` |
 | `lumen/creative/series.js` | 77 | `normalizeSeriesBible`, `applySeriesBible` | `lumen/creative/kit.js` |
 
-### Built-in anime pack — 7 files, 2350 lines
+### Built-in anime pack — 53 files, 3340 lines
 
 | File | Lines | Exports (or defs) | Imports (relative → repo path) |
 |---|---:|---|---|
-| `lumen/packs/anime/backdrops.js` | 1055 | `drawBackdrop`, `weatherLayer`, `symbolPalette`, `default` | `lumen/core/svg.js`, `lumen/packs/anime/palette.js` |
+| `lumen/packs/anime/backdrops.js` | 3 | `drawBackdrop`, `weatherLayer`, `symbolPalette`, `default` | `lumen/packs/anime/backdrops/index.js` |
+| `lumen/packs/anime/backdrops/abstract.js` | 42 | `abstractBg` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js` |
+| `lumen/packs/anime/backdrops/classroom.js` | 98 | `classroom` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js` |
+| `lumen/packs/anime/backdrops/hill.js` | 65 | `hill` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js` |
+| `lumen/packs/anime/backdrops/index.js` | 40 | `drawBackdrop`, `symbolPalette`, `weatherLayer`, `default` | `lumen/packs/anime/palette.js`, `lumen/packs/anime/backdrops/hill.js`, `lumen/packs/anime/backdrops/room.js`, `lumen/packs/anime/backdrops/street.js`, `lumen/packs/anime/backdrops/abstract.js`, `lumen/packs/anime/backdrops/classroom.js`, `lumen/packs/anime/backdrops/train.js`, `lumen/packs/anime/backdrops/shrine/index.js`, `lumen/packs/anime/backdrops/seaside.js`, `lumen/packs/anime/backdrops/nightcity.js`, `lumen/packs/anime/backdrops/rooftop.js`, `lumen/packs/anime/backdrops/weather.js` |
+| `lumen/packs/anime/backdrops/nightcity.js` | 74 | `nightcity` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js`, `lumen/packs/anime/backdrops/skyline.js` |
+| `lumen/packs/anime/backdrops/rooftop.js` | 76 | `rooftop` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js`, `lumen/packs/anime/backdrops/skyline.js` |
+| `lumen/packs/anime/backdrops/room.js` | 130 | `room` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js` |
+| `lumen/packs/anime/backdrops/seaside.js` | 63 | `seaside` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js` |
+| `lumen/packs/anime/backdrops/shared.js` | 17 | `fullRect`, `weatherVeil` | `lumen/core/svg.js` |
+| `lumen/packs/anime/backdrops/shrine/gate.js` | 94 | `shrineGate` | `lumen/core/svg.js` |
+| `lumen/packs/anime/backdrops/shrine/hall.js` | 29 | `shrineHall` | `lumen/core/svg.js` |
+| `lumen/packs/anime/backdrops/shrine/index.js` | 82 | `shrine` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js`, `lumen/packs/anime/backdrops/shrine/props.js`, `lumen/packs/anime/backdrops/shrine/hall.js`, `lumen/packs/anime/backdrops/shrine/gate.js` |
+| `lumen/packs/anime/backdrops/shrine/props.js` | 59 | `forestMass`, `shrineLantern` | `lumen/core/svg.js` |
+| `lumen/packs/anime/backdrops/sky.js` | 158 | `starField`, `cloudShape`, `birds`, `sky` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js` |
+| `lumen/packs/anime/backdrops/skyline.js` | 100 | `skyline` | `lumen/core/svg.js` |
+| `lumen/packs/anime/backdrops/street.js` | 135 | `street` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js`, `lumen/packs/anime/backdrops/sky.js`, `lumen/packs/anime/backdrops/skyline.js` |
+| `lumen/packs/anime/backdrops/train.js` | 74 | `train` | `lumen/core/svg.js`, `lumen/packs/anime/backdrops/shared.js` |
+| `lumen/packs/anime/backdrops/weather.js` | 121 | `weatherLayer` | `lumen/core/svg.js`, `lumen/packs/anime/palette.js`, `lumen/packs/anime/backdrops/shared.js` |
 | `lumen/packs/anime/index.js` | 25 | `ANIME_PACK_VERSION`, `createAnimePack`, `SYMBOL_NAMES`, `animeDefs`, `makeAnimeShot`, `default` | `lumen/packs/anime/palette.js`, `lumen/packs/anime/shots.js`, `lumen/packs/anime/symbols.js` |
-| `lumen/packs/anime/palette.js` | 74 | `getPalette`, `tint`, `dark`, `light`, `PALETTE_NAMES`, `animeDefs` | `lumen/core/svg.js` |
-| `lumen/packs/anime/rig.js` | 602 | `RHUBARB_FROM_LEGACY`, `speechAt`, `blinkAt`, `characterRig`, `MOODS` | `lumen/core/svg.js` |
-| `lumen/packs/anime/shots.js` | 325 | `makeAnimeShot`, `default` | `lumen/core/svg.js`, `lumen/packs/anime/palette.js`, `lumen/packs/anime/backdrops.js`, `lumen/packs/anime/rig.js`, `lumen/packs/anime/symbols.js`, `lumen/packs/anime/timing.js` |
-| `lumen/packs/anime/symbols.js` | 175 | `symbolSvg`, `SYMBOL_NAMES` | `lumen/core/svg.js` |
+| `lumen/packs/anime/palette.js` | 98 | `PALETTE_NAMES`, `PALETTE_KEYS`, `getPalette`, `tint`, `dark`, `light`, `animeDefs` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig.js` | 3 | `MOODS`, `RHUBARB_FROM_LEGACY`, `speechAt`, `blinkAt`, `characterRig` | `lumen/packs/anime/rig/index.js` |
+| `lumen/packs/anime/rig/acting.js` | 64 | `RHUBARB_FROM_LEGACY`, `speechAt`, `blinkAt`, `strSeed` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/appearance.js` | 42 | `characterColors` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/arms.js` | 123 | `armForPose`, `gestureLayer` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/back.js` | 96 | `backView` | `lumen/core/svg.js`, `lumen/packs/anime/rig/hair.js` |
+| `lumen/packs/anime/rig/character.js` | 176 | `characterRig` | `lumen/core/svg.js`, `lumen/packs/anime/rig/constants.js`, `lumen/packs/anime/rig/acting.js`, `lumen/packs/anime/rig/eyes.js`, `lumen/packs/anime/rig/mouth.js`, `lumen/packs/anime/rig/hair.js`, `lumen/packs/anime/rig/outfits/index.js`, `lumen/packs/anime/rig/arms.js`, `lumen/packs/anime/rig/back.js`, `lumen/packs/anime/rig/appearance.js` |
+| `lumen/packs/anime/rig/constants.js` | 19 | `FACE`, `BODY`, `MOODS`, `GAZE_VEC` | — |
+| `lumen/packs/anime/rig/eyes.js` | 69 | `drawEye` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/hair.js` | 167 | `hairBack`, `sideFalls`, `hairFront` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/index.js` | 5 | `MOODS`, `RHUBARB_FROM_LEGACY`, `speechAt`, `blinkAt`, `characterRig` | `lumen/packs/anime/rig/constants.js`, `lumen/packs/anime/rig/acting.js`, `lumen/packs/anime/rig/character.js` |
+| `lumen/packs/anime/rig/mouth.js` | 62 | `drawMouth` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/outfits/coat.js` | 51 | `coatOutfit` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/outfits/dress.js` | 56 | `dressOutfit` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/outfits/hoodie.js` | 39 | `hoodieOutfit` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/outfits/index.js` | 23 | `torsoOutfit` | `lumen/packs/anime/rig/outfits/shell.js`, `lumen/packs/anime/rig/outfits/sailor.js`, `lumen/packs/anime/rig/outfits/coat.js`, `lumen/packs/anime/rig/outfits/hoodie.js`, `lumen/packs/anime/rig/outfits/dress.js`, `lumen/packs/anime/rig/outfits/shirt.js` |
+| `lumen/packs/anime/rig/outfits/sailor.js` | 57 | `sailorOutfit` | `lumen/core/svg.js` |
+| `lumen/packs/anime/rig/outfits/shell.js` | 32 | `outfitBase`, `outfitFinish` | `lumen/core/svg.js`, `lumen/packs/anime/rig/constants.js` |
+| `lumen/packs/anime/rig/outfits/shirt.js` | 42 | `shirtOutfit` | `lumen/core/svg.js` |
+| `lumen/packs/anime/shots.js` | 3 | `makeAnimeShot`, `default` | `lumen/packs/anime/shots/index.js` |
+| `lumen/packs/anime/shots/camera.js` | 45 | `seedOf`, `cameraFor` | `lumen/core/svg.js` |
+| `lumen/packs/anime/shots/index.js` | 106 | `makeAnimeShot`, `default` | `lumen/core/svg.js`, `lumen/packs/anime/palette.js`, `lumen/packs/anime/backdrops.js`, `lumen/packs/anime/rig.js`, `lumen/packs/anime/symbols.js`, `lumen/packs/anime/timing.js`, `lumen/packs/anime/shots/camera.js`, `lumen/packs/anime/shots/staging.js`, `lumen/packs/anime/shots/layers.js` |
+| `lumen/packs/anime/shots/layers.js` | 115 | `speedLines`, `impactLayer`, `captionLayer`, `cardLayer`, `INTERIOR_SETTINGS`, `motes` | `lumen/core/svg.js` |
+| `lumen/packs/anime/shots/staging.js` | 68 | `stageCharacters`, `pickCharArt` | `lumen/packs/anime/shots/camera.js` |
+| `lumen/packs/anime/symbols.js` | 3 | `symbolSvg`, `SYMBOL_NAMES` | `lumen/packs/anime/symbols/index.js` |
+| `lumen/packs/anime/symbols/bird.js` | 29 | `birdSymbol` | `lumen/core/svg.js` |
+| `lumen/packs/anime/symbols/index.js` | 22 | `symbolSvg`, `SYMBOL_NAMES` | `lumen/packs/anime/symbols/snow.js`, `lumen/packs/anime/symbols/petal.js`, `lumen/packs/anime/symbols/letter.js`, `lumen/packs/anime/symbols/star.js`, `lumen/packs/anime/symbols/bird.js`, `lumen/packs/anime/symbols/lantern.js` |
+| `lumen/packs/anime/symbols/lantern.js` | 27 | `lantern` | `lumen/core/svg.js` |
+| `lumen/packs/anime/symbols/letter.js` | 23 | `letter` | `lumen/core/svg.js` |
+| `lumen/packs/anime/symbols/petal.js` | 30 | `petal` | `lumen/core/svg.js` |
+| `lumen/packs/anime/symbols/snow.js` | 27 | `snow` | `lumen/core/svg.js` |
+| `lumen/packs/anime/symbols/star.js` | 39 | `star` | `lumen/core/svg.js` |
 | `lumen/packs/anime/timing.js` | 94 | `DEFAULT_HIT_FRACTION`, `SMEAR_TRUE_SECONDS`, `TIMING_KEYS`, `resolveTiming`, `mapTiming`, `default` | `lumen/core/svg.js` |
 
 ### Studio server/build — 2 files, 214 lines
@@ -186,13 +233,15 @@ imports are resolved to repo paths; external packages are shown as `pkg:<name>`.
 | `projects/signal/sfx.py` | 213 | `_inten`, `_stereo`, `radio_static`, `radio_sweep`, `radio_lock`, `signal_pulse`, `signal_hit`, `dawn_swell`, `relay_beep`, `distant_thunder`, `soft_chime`, `register` | `synth`, `numpy`, `instruments`, `sfx` |
 | `projects/the_last_light/score.py` | 326 | `build_score`, `_build_score` | `synth`, `numpy`, `instruments` |
 
-### Tools entry points — 9 files, 1225 lines
+### Tools entry points — 11 files, 1692 lines
 
 | File | Lines | Exports (or defs) | Imports (relative → repo path) |
 |---|---:|---|---|
+| `tools/audit.js` | 265 | `auditSources`, `auditAnimePack`, `scanRepoLarge`, `buildReport`, `formatReport` | `pkg:fs`, `pkg:path`, `pkg:url` |
 | `tools/build.js` | 150 | — | `pkg:fs`, `pkg:path`, `pkg:child_process`, `tools/timeline.js`, `tools/serve.js`, `tools/srt.js` |
 | `tools/compile.js` | 17 | `compile` | `pkg:fs`, `pkg:path`, `pkg:url`, `src/engine/timeline.js`, `film/the_last_light.js` |
-| `tools/graph.js` | 377 | — | `pkg:fs`, `pkg:path`, `pkg:url` |
+| `tools/craft_lab.js` | 196 | — | `pkg:fs`, `pkg:path`, `pkg:crypto`, `pkg:url`, `pkg:playwright-core`, `lumen/core/project.js`, `lumen/core/compose.js` |
+| `tools/graph.js` | 383 | — | `pkg:fs`, `pkg:path`, `pkg:url` |
 | `tools/render.js` | 233 | — | `pkg:fs`, `pkg:path`, `pkg:child_process`, `pkg:playwright-core`, `pkg:esbuild`, `tools/timeline.js`, `MISSING:tools/src/browser/runtime.js` |
 | `tools/serve.js` | 197 | `ROOT`, `buildStudioBundle`, `createServer` | `pkg:http`, `pkg:fs`, `pkg:path`, `pkg:url`, `pkg:esbuild` |
 | `tools/srt.js` | 48 | `buildSrt`, `writeSrt` | `pkg:fs`, `pkg:path`, `pkg:url`, `tools/timeline.js` |
@@ -228,7 +277,7 @@ imports are resolved to repo paths; external packages are shown as `pkg:<name>`.
 | `src/audio/sfx.py` | 9 | — | `importlib.util` |
 | `src/audio/synth.py` | 9 | — | `importlib.util` |
 
-### Tests — 11 files, 2009 lines
+### Tests — 12 files, 2057 lines
 
 | File | Lines | Exports (or defs) | Imports (relative → repo path) |
 |---|---:|---|---|
@@ -238,18 +287,20 @@ imports are resolved to repo paths; external packages are shown as `pkg:<name>`.
 | `tests/episode.test.mjs` | 277 | — | `pkg:node:test`, `pkg:node:assert/strict`, `pkg:node:fs`, `pkg:node:os`, `pkg:node:path`, `lumen/creative/kit.js`, `lumen/creative/series.js`, `lumen/creative/episode.js`, `lumen/core/timeline.js`, `lumen/checks.js` |
 | `tests/fountain.test.mjs` | 233 | — | `pkg:node:test`, `pkg:node:assert/strict`, `pkg:node:fs`, `pkg:node:os`, `pkg:node:path`, `pkg:node:url`, `lumen/creative/fountain.js`, `lumen/creative/scaffold.js`, `lumen/creative/kit.js`, `lumen/creative/project.js`, `lumen/core/timeline.js` |
 | `tests/kit.test.mjs` | 334 | — | `pkg:node:test`, `pkg:node:assert/strict`, `lumen/creative/kit.js` |
+| `tests/modularity.test.mjs` | 48 | — | `pkg:node:test`, `pkg:node:assert/strict`, `tools/audit.js` |
 | `tests/render_mux.test.mjs` | 31 | — | `pkg:node:test`, `pkg:node:assert/strict`, `lumen/render/engine.js` |
 | `tests/scaffold.test.mjs` | 104 | — | `pkg:node:test`, `pkg:node:assert/strict`, `pkg:node:fs`, `pkg:node:os`, `pkg:node:path`, `pkg:node:url`, `lumen/creative/scaffold.js`, `lumen/core/project.js`, `lumen/creative/kit.js` |
 | `tests/scorepack.test.mjs` | 102 | — | `pkg:node:test`, `pkg:node:assert/strict`, `pkg:node:path`, `pkg:node:child_process`, `pkg:node:url` |
 | `tests/staging.test.mjs` | 197 | — | `pkg:node:test`, `pkg:node:assert/strict`, `lumen/creative/kit.js`, `lumen/creative/project.js`, `lumen/core/timeline.js`, `lumen/core/registry.js`, `lumen/core/compose.js`, `lumen/packs/anime/rig.js`, `lumen/packs/anime/palette.js` |
 | `tests/timing.test.mjs` | 164 | — | `pkg:node:test`, `pkg:node:assert/strict`, `lumen/creative/kit.js`, `lumen/packs/anime/timing.js`, `lumen/creative/project.js`, `lumen/core/timeline.js`, `lumen/core/registry.js`, `lumen/core/compose.js` |
 
-### Experiments — 18 files, 5471 lines
+### Experiments — 19 files, 5489 lines
 
 | File | Lines | Exports (or defs) | Imports (relative → repo path) |
 |---|---:|---|---|
 | `experiments/exp_creative_layer.mjs` | 488 | — | `pkg:fs`, `pkg:os`, `pkg:path`, `pkg:crypto`, `pkg:child_process`, `pkg:url`, `lumen/creative/kit.js`, `lumen/creative/project.js`, `lumen/packs/anime/index.js`, `lumen/creative/scaffold.js`, `lumen/core/timeline.js`, `lumen/core/registry.js`, `lumen/core/compose.js`, `lumen/core/project.js` |
 | `experiments/exp_determinism.mjs` | 89 | — | `pkg:fs`, `pkg:path`, `pkg:crypto`, `pkg:url`, `pkg:playwright-core`, `pkg:esbuild` |
+| `experiments/exp_modularity_audit.mjs` | 18 | — | `pkg:fs`, `pkg:path`, `pkg:url`, `tools/audit.js` |
 | `experiments/exp_phase2_craft.mjs` | 1260 | — | `pkg:fs`, `pkg:os`, `pkg:path`, `pkg:crypto`, `pkg:child_process`, `pkg:url`, `lumen/creative/kit.js`, `lumen/creative/project.js`, `lumen/creative/fountain.js`, `lumen/creative/scaffold.js`, `lumen/core/registry.js`, `lumen/core/timeline.js`, `lumen/core/compose.js`, `lumen/core/project.js`, `lumen/packs/anime/timing.js`, `lumen/packs/anime/rig.js`, `lumen/packs/anime/palette.js` |
 | `experiments/exp_phase3_episode.mjs` | 420 | — | `pkg:fs`, `pkg:os`, `pkg:path`, `pkg:crypto`, `pkg:child_process`, `pkg:url`, `lumen/core/project.js`, `lumen/creative/episode.js` |
 | `experiments/exp_render_bench.mjs` | 171 | — | `pkg:fs`, `pkg:path`, `pkg:url`, `pkg:playwright-core`, `pkg:esbuild` |
@@ -279,149 +330,261 @@ graph LR
   n0["exp/exp_creative_layer.mjs"] --> n6["core/registry.js"]
   n0["exp/exp_creative_layer.mjs"] --> n7["core/compose.js"]
   n0["exp/exp_creative_layer.mjs"] --> n8["core/project.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n1["creative/kit.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n2["creative/project.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n10["creative/fountain.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n4["creative/scaffold.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n6["core/registry.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n5["core/timeline.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n7["core/compose.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n8["core/project.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n11["packs/anime/timing.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n12["packs/anime/rig.js"]
-  n9["exp/exp_phase2_craft.mjs"] --> n13["packs/anime/palette.js"]
-  n14["exp/exp_phase3_episode.mjs"] --> n8["core/project.js"]
-  n14["exp/exp_phase3_episode.mjs"] --> n15["creative/episode.js"]
-  n16["exp/exp_svg_profile.mjs"] --> n17["tools/timeline.js"]
-  n18["checks.js"] --> n7["core/compose.js"]
-  n18["checks.js"] --> n19["core/srt.js"]
-  n18["checks.js"] --> n20["core/cache.js"]
-  n18["checks.js"] --> n15["creative/episode.js"]
-  n21["cli.js"] --> n8["core/project.js"]
-  n21["cli.js"] --> n20["core/cache.js"]
-  n21["cli.js"] --> n19["core/srt.js"]
-  n21["cli.js"] --> n22["render/stills.js"]
-  n21["cli.js"] --> n23["render/engine.js"]
-  n21["cli.js"] --> n24["studio/build.js"]
-  n21["cli.js"] --> n25["studio/server.js"]
-  n21["cli.js"] --> n18["checks.js"]
-  n21["cli.js"] --> n4["creative/scaffold.js"]
-  n21["cli.js"] --> n10["creative/fountain.js"]
-  n21["cli.js"] --> n15["creative/episode.js"]
-  n7["core/compose.js"] --> n26["core/svg.js"]
+  n9["exp/exp_modularity_audit.mjs"] --> n10["tools/audit.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n1["creative/kit.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n2["creative/project.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n12["creative/fountain.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n4["creative/scaffold.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n6["core/registry.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n5["core/timeline.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n7["core/compose.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n8["core/project.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n13["packs/anime/timing.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n14["packs/anime/rig.js"]
+  n11["exp/exp_phase2_craft.mjs"] --> n15["packs/anime/palette.js"]
+  n16["exp/exp_phase3_episode.mjs"] --> n8["core/project.js"]
+  n16["exp/exp_phase3_episode.mjs"] --> n17["creative/episode.js"]
+  n18["exp/exp_svg_profile.mjs"] --> n19["tools/timeline.js"]
+  n20["checks.js"] --> n7["core/compose.js"]
+  n20["checks.js"] --> n21["core/srt.js"]
+  n20["checks.js"] --> n22["core/cache.js"]
+  n20["checks.js"] --> n17["creative/episode.js"]
+  n23["cli.js"] --> n8["core/project.js"]
+  n23["cli.js"] --> n22["core/cache.js"]
+  n23["cli.js"] --> n21["core/srt.js"]
+  n23["cli.js"] --> n24["render/stills.js"]
+  n23["cli.js"] --> n25["render/engine.js"]
+  n23["cli.js"] --> n26["studio/build.js"]
+  n23["cli.js"] --> n27["studio/server.js"]
+  n23["cli.js"] --> n20["checks.js"]
+  n23["cli.js"] --> n4["creative/scaffold.js"]
+  n23["cli.js"] --> n12["creative/fountain.js"]
+  n23["cli.js"] --> n17["creative/episode.js"]
+  n7["core/compose.js"] --> n28["core/svg.js"]
   n8["core/project.js"] --> n5["core/timeline.js"]
   n8["core/project.js"] --> n6["core/registry.js"]
   n8["core/project.js"] --> n7["core/compose.js"]
-  n5["core/timeline.js"] --> n26["core/svg.js"]
-  n15["creative/episode.js"] --> n1["creative/kit.js"]
-  n15["creative/episode.js"] --> n27["creative/series.js"]
-  n15["creative/episode.js"] --> n2["creative/project.js"]
-  n15["creative/episode.js"] --> n5["core/timeline.js"]
-  n10["creative/fountain.js"] --> n1["creative/kit.js"]
+  n5["core/timeline.js"] --> n28["core/svg.js"]
+  n17["creative/episode.js"] --> n1["creative/kit.js"]
+  n17["creative/episode.js"] --> n29["creative/series.js"]
+  n17["creative/episode.js"] --> n2["creative/project.js"]
+  n17["creative/episode.js"] --> n5["core/timeline.js"]
+  n12["creative/fountain.js"] --> n1["creative/kit.js"]
   n1["creative/kit.js"] --> n5["core/timeline.js"]
   n1["creative/kit.js"] --> n7["core/compose.js"]
   n2["creative/project.js"] --> n1["creative/kit.js"]
   n2["creative/project.js"] --> n3["packs/anime/index.js"]
-  n27["creative/series.js"] --> n1["creative/kit.js"]
-  n28["packs/anime/backdrops.js"] --> n26["core/svg.js"]
-  n28["packs/anime/backdrops.js"] --> n13["packs/anime/palette.js"]
-  n3["packs/anime/index.js"] --> n13["packs/anime/palette.js"]
-  n3["packs/anime/index.js"] --> n29["packs/anime/shots.js"]
-  n3["packs/anime/index.js"] --> n30["packs/anime/symbols.js"]
-  n13["packs/anime/palette.js"] --> n26["core/svg.js"]
-  n12["packs/anime/rig.js"] --> n26["core/svg.js"]
-  n29["packs/anime/shots.js"] --> n26["core/svg.js"]
-  n29["packs/anime/shots.js"] --> n13["packs/anime/palette.js"]
-  n29["packs/anime/shots.js"] --> n28["packs/anime/backdrops.js"]
-  n29["packs/anime/shots.js"] --> n12["packs/anime/rig.js"]
-  n29["packs/anime/shots.js"] --> n30["packs/anime/symbols.js"]
-  n29["packs/anime/shots.js"] --> n11["packs/anime/timing.js"]
-  n30["packs/anime/symbols.js"] --> n26["core/svg.js"]
-  n11["packs/anime/timing.js"] --> n26["core/svg.js"]
-  n23["render/engine.js"] --> n8["core/project.js"]
-  n31["render/runtime.js"] --> n5["core/timeline.js"]
-  n31["render/runtime.js"] --> n6["core/registry.js"]
-  n31["render/runtime.js"] --> n7["core/compose.js"]
-  n22["render/stills.js"] --> n7["core/compose.js"]
-  n32["render/worker.js"] --> n8["core/project.js"]
-  n32["render/worker.js"] --> n33["render/bundle.js"]
-  n24["studio/build.js"] --> n33["render/bundle.js"]
-  n25["studio/server.js"] --> n8["core/project.js"]
-  n25["studio/server.js"] --> n24["studio/build.js"]
-  n34["p/afterglow/project.mjs"] --> n2["creative/project.js"]
-  n34["p/afterglow/project.mjs"] --> n35["p/afterglow/creative.mjs"]
-  n36["p/paper_lanterns/project.mjs"] --> n2["creative/project.js"]
-  n36["p/paper_lanterns/project.mjs"] --> n37["p/paper_lanterns/creative.mjs"]
-  n38["p/paper_lanterns_ep1/episode.mjs"] --> n15["creative/episode.js"]
-  n39["p/paper_lanterns_ep1/project.mjs"] --> n38["p/paper_lanterns_ep1/episode.mjs"]
-  n40["p/signal/art/antenna_field.js"] --> n26["core/svg.js"]
-  n40["p/signal/art/antenna_field.js"] --> n41["p/signal/art/common.js"]
-  n42["p/signal/art/carrier_scope.js"] --> n26["core/svg.js"]
-  n42["p/signal/art/carrier_scope.js"] --> n41["p/signal/art/common.js"]
-  n41["p/signal/art/common.js"] --> n26["core/svg.js"]
-  n43["p/signal/art/dawn_dish.js"] --> n26["core/svg.js"]
-  n43["p/signal/art/dawn_dish.js"] --> n41["p/signal/art/common.js"]
-  n44["p/signal/art/radio_room.js"] --> n26["core/svg.js"]
-  n44["p/signal/art/radio_room.js"] --> n41["p/signal/art/common.js"]
-  n45["p/signal/pack.js"] --> n41["p/signal/art/common.js"]
-  n45["p/signal/pack.js"] --> n44["p/signal/art/radio_room.js"]
-  n45["p/signal/pack.js"] --> n42["p/signal/art/carrier_scope.js"]
-  n45["p/signal/pack.js"] --> n40["p/signal/art/antenna_field.js"]
-  n45["p/signal/pack.js"] --> n43["p/signal/art/dawn_dish.js"]
-  n46["p/signal/project.mjs"] --> n47["p/signal/screenplay.js"]
-  n46["p/signal/project.mjs"] --> n45["p/signal/pack.js"]
-  n48["p/the_last_light/project.mjs"] --> n49["p/the_last_light/screenplay.js"]
-  n48["p/the_last_light/project.mjs"] --> n50["p/the_last_light/pack.js"]
-  n51["tests/acting.test.mjs"] --> n1["creative/kit.js"]
-  n51["tests/acting.test.mjs"] --> n12["packs/anime/rig.js"]
-  n51["tests/acting.test.mjs"] --> n13["packs/anime/palette.js"]
-  n51["tests/acting.test.mjs"] --> n2["creative/project.js"]
-  n51["tests/acting.test.mjs"] --> n5["core/timeline.js"]
-  n51["tests/acting.test.mjs"] --> n6["core/registry.js"]
-  n51["tests/acting.test.mjs"] --> n7["core/compose.js"]
-  n52["tests/checks.test.mjs"] --> n18["checks.js"]
-  n53["tests/creative.test.mjs"] --> n1["creative/kit.js"]
-  n53["tests/creative.test.mjs"] --> n2["creative/project.js"]
-  n53["tests/creative.test.mjs"] --> n3["packs/anime/index.js"]
-  n53["tests/creative.test.mjs"] --> n5["core/timeline.js"]
-  n53["tests/creative.test.mjs"] --> n6["core/registry.js"]
-  n53["tests/creative.test.mjs"] --> n7["core/compose.js"]
-  n53["tests/creative.test.mjs"] --> n8["core/project.js"]
-  n54["tests/episode.test.mjs"] --> n1["creative/kit.js"]
-  n54["tests/episode.test.mjs"] --> n27["creative/series.js"]
-  n54["tests/episode.test.mjs"] --> n15["creative/episode.js"]
-  n54["tests/episode.test.mjs"] --> n5["core/timeline.js"]
-  n54["tests/episode.test.mjs"] --> n18["checks.js"]
-  n55["tests/fountain.test.mjs"] --> n10["creative/fountain.js"]
-  n55["tests/fountain.test.mjs"] --> n4["creative/scaffold.js"]
-  n55["tests/fountain.test.mjs"] --> n1["creative/kit.js"]
-  n55["tests/fountain.test.mjs"] --> n2["creative/project.js"]
-  n55["tests/fountain.test.mjs"] --> n5["core/timeline.js"]
-  n56["tests/kit.test.mjs"] --> n1["creative/kit.js"]
-  n57["tests/render_mux.test.mjs"] --> n23["render/engine.js"]
-  n58["tests/scaffold.test.mjs"] --> n4["creative/scaffold.js"]
-  n58["tests/scaffold.test.mjs"] --> n8["core/project.js"]
-  n58["tests/scaffold.test.mjs"] --> n1["creative/kit.js"]
-  n59["tests/staging.test.mjs"] --> n1["creative/kit.js"]
-  n59["tests/staging.test.mjs"] --> n2["creative/project.js"]
-  n59["tests/staging.test.mjs"] --> n5["core/timeline.js"]
-  n59["tests/staging.test.mjs"] --> n6["core/registry.js"]
-  n59["tests/staging.test.mjs"] --> n7["core/compose.js"]
-  n59["tests/staging.test.mjs"] --> n12["packs/anime/rig.js"]
-  n59["tests/staging.test.mjs"] --> n13["packs/anime/palette.js"]
-  n60["tests/timing.test.mjs"] --> n1["creative/kit.js"]
-  n60["tests/timing.test.mjs"] --> n11["packs/anime/timing.js"]
-  n60["tests/timing.test.mjs"] --> n2["creative/project.js"]
-  n60["tests/timing.test.mjs"] --> n5["core/timeline.js"]
-  n60["tests/timing.test.mjs"] --> n6["core/registry.js"]
-  n60["tests/timing.test.mjs"] --> n7["core/compose.js"]
-  n61["tools/build.js"] --> n17["tools/timeline.js"]
-  n61["tools/build.js"] --> n62["tools/serve.js"]
-  n61["tools/build.js"] --> n63["tools/srt.js"]
-  n64["tools/render.js"] --> n17["tools/timeline.js"]
-  n63["tools/srt.js"] --> n17["tools/timeline.js"]
-  n65["tools/still.js"] --> n17["tools/timeline.js"]
-  n66["tools/test.js"] --> n17["tools/timeline.js"]
+  n29["creative/series.js"] --> n1["creative/kit.js"]
+  n30["packs/anime/backdrops.js"] --> n31["packs/anime/backdrops/index.js"]
+  n32["packs/anime/backdrops/abstract.js"] --> n28["core/svg.js"]
+  n32["packs/anime/backdrops/abstract.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n32["packs/anime/backdrops/abstract.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n35["packs/anime/backdrops/classroom.js"] --> n28["core/svg.js"]
+  n35["packs/anime/backdrops/classroom.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n36["packs/anime/backdrops/hill.js"] --> n28["core/svg.js"]
+  n36["packs/anime/backdrops/hill.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n36["packs/anime/backdrops/hill.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n31["packs/anime/backdrops/index.js"] --> n15["packs/anime/palette.js"]
+  n31["packs/anime/backdrops/index.js"] --> n36["packs/anime/backdrops/hill.js"]
+  n31["packs/anime/backdrops/index.js"] --> n37["packs/anime/backdrops/room.js"]
+  n31["packs/anime/backdrops/index.js"] --> n38["packs/anime/backdrops/street.js"]
+  n31["packs/anime/backdrops/index.js"] --> n32["packs/anime/backdrops/abstract.js"]
+  n31["packs/anime/backdrops/index.js"] --> n35["packs/anime/backdrops/classroom.js"]
+  n31["packs/anime/backdrops/index.js"] --> n39["packs/anime/backdrops/train.js"]
+  n31["packs/anime/backdrops/index.js"] --> n40["packs/anime/backdrops/shrine/index.js"]
+  n31["packs/anime/backdrops/index.js"] --> n41["packs/anime/backdrops/seaside.js"]
+  n31["packs/anime/backdrops/index.js"] --> n42["packs/anime/backdrops/nightcity.js"]
+  n31["packs/anime/backdrops/index.js"] --> n43["packs/anime/backdrops/rooftop.js"]
+  n31["packs/anime/backdrops/index.js"] --> n44["packs/anime/backdrops/weather.js"]
+  n42["packs/anime/backdrops/nightcity.js"] --> n28["core/svg.js"]
+  n42["packs/anime/backdrops/nightcity.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n42["packs/anime/backdrops/nightcity.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n42["packs/anime/backdrops/nightcity.js"] --> n45["packs/anime/backdrops/skyline.js"]
+  n43["packs/anime/backdrops/rooftop.js"] --> n28["core/svg.js"]
+  n43["packs/anime/backdrops/rooftop.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n43["packs/anime/backdrops/rooftop.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n43["packs/anime/backdrops/rooftop.js"] --> n45["packs/anime/backdrops/skyline.js"]
+  n37["packs/anime/backdrops/room.js"] --> n28["core/svg.js"]
+  n37["packs/anime/backdrops/room.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n37["packs/anime/backdrops/room.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n41["packs/anime/backdrops/seaside.js"] --> n28["core/svg.js"]
+  n41["packs/anime/backdrops/seaside.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n41["packs/anime/backdrops/seaside.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n33["packs/anime/backdrops/shared.js"] --> n28["core/svg.js"]
+  n46["packs/anime/backdrops/shrine/gate.js"] --> n28["core/svg.js"]
+  n47["packs/anime/backdrops/shrine/hall.js"] --> n28["core/svg.js"]
+  n40["packs/anime/backdrops/shrine/index.js"] --> n28["core/svg.js"]
+  n40["packs/anime/backdrops/shrine/index.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n40["packs/anime/backdrops/shrine/index.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n40["packs/anime/backdrops/shrine/index.js"] --> n48["packs/anime/backdrops/shrine/props.js"]
+  n40["packs/anime/backdrops/shrine/index.js"] --> n47["packs/anime/backdrops/shrine/hall.js"]
+  n40["packs/anime/backdrops/shrine/index.js"] --> n46["packs/anime/backdrops/shrine/gate.js"]
+  n48["packs/anime/backdrops/shrine/props.js"] --> n28["core/svg.js"]
+  n34["packs/anime/backdrops/sky.js"] --> n28["core/svg.js"]
+  n34["packs/anime/backdrops/sky.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n45["packs/anime/backdrops/skyline.js"] --> n28["core/svg.js"]
+  n38["packs/anime/backdrops/street.js"] --> n28["core/svg.js"]
+  n38["packs/anime/backdrops/street.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n38["packs/anime/backdrops/street.js"] --> n34["packs/anime/backdrops/sky.js"]
+  n38["packs/anime/backdrops/street.js"] --> n45["packs/anime/backdrops/skyline.js"]
+  n39["packs/anime/backdrops/train.js"] --> n28["core/svg.js"]
+  n39["packs/anime/backdrops/train.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n44["packs/anime/backdrops/weather.js"] --> n28["core/svg.js"]
+  n44["packs/anime/backdrops/weather.js"] --> n15["packs/anime/palette.js"]
+  n44["packs/anime/backdrops/weather.js"] --> n33["packs/anime/backdrops/shared.js"]
+  n3["packs/anime/index.js"] --> n15["packs/anime/palette.js"]
+  n3["packs/anime/index.js"] --> n49["packs/anime/shots.js"]
+  n3["packs/anime/index.js"] --> n50["packs/anime/symbols.js"]
+  n15["packs/anime/palette.js"] --> n28["core/svg.js"]
+  n14["packs/anime/rig.js"] --> n51["packs/anime/rig/index.js"]
+  n52["packs/anime/rig/acting.js"] --> n28["core/svg.js"]
+  n53["packs/anime/rig/appearance.js"] --> n28["core/svg.js"]
+  n54["packs/anime/rig/arms.js"] --> n28["core/svg.js"]
+  n55["packs/anime/rig/back.js"] --> n28["core/svg.js"]
+  n55["packs/anime/rig/back.js"] --> n56["packs/anime/rig/hair.js"]
+  n57["packs/anime/rig/character.js"] --> n28["core/svg.js"]
+  n57["packs/anime/rig/character.js"] --> n58["packs/anime/rig/constants.js"]
+  n57["packs/anime/rig/character.js"] --> n52["packs/anime/rig/acting.js"]
+  n57["packs/anime/rig/character.js"] --> n59["packs/anime/rig/eyes.js"]
+  n57["packs/anime/rig/character.js"] --> n60["packs/anime/rig/mouth.js"]
+  n57["packs/anime/rig/character.js"] --> n56["packs/anime/rig/hair.js"]
+  n57["packs/anime/rig/character.js"] --> n61["packs/anime/rig/outfits/index.js"]
+  n57["packs/anime/rig/character.js"] --> n54["packs/anime/rig/arms.js"]
+  n57["packs/anime/rig/character.js"] --> n55["packs/anime/rig/back.js"]
+  n57["packs/anime/rig/character.js"] --> n53["packs/anime/rig/appearance.js"]
+  n59["packs/anime/rig/eyes.js"] --> n28["core/svg.js"]
+  n56["packs/anime/rig/hair.js"] --> n28["core/svg.js"]
+  n51["packs/anime/rig/index.js"] --> n58["packs/anime/rig/constants.js"]
+  n51["packs/anime/rig/index.js"] --> n52["packs/anime/rig/acting.js"]
+  n51["packs/anime/rig/index.js"] --> n57["packs/anime/rig/character.js"]
+  n60["packs/anime/rig/mouth.js"] --> n28["core/svg.js"]
+  n62["packs/anime/rig/outfits/coat.js"] --> n28["core/svg.js"]
+  n63["packs/anime/rig/outfits/dress.js"] --> n28["core/svg.js"]
+  n64["packs/anime/rig/outfits/hoodie.js"] --> n28["core/svg.js"]
+  n61["packs/anime/rig/outfits/index.js"] --> n65["packs/anime/rig/outfits/shell.js"]
+  n61["packs/anime/rig/outfits/index.js"] --> n66["packs/anime/rig/outfits/sailor.js"]
+  n61["packs/anime/rig/outfits/index.js"] --> n62["packs/anime/rig/outfits/coat.js"]
+  n61["packs/anime/rig/outfits/index.js"] --> n64["packs/anime/rig/outfits/hoodie.js"]
+  n61["packs/anime/rig/outfits/index.js"] --> n63["packs/anime/rig/outfits/dress.js"]
+  n61["packs/anime/rig/outfits/index.js"] --> n67["packs/anime/rig/outfits/shirt.js"]
+  n66["packs/anime/rig/outfits/sailor.js"] --> n28["core/svg.js"]
+  n65["packs/anime/rig/outfits/shell.js"] --> n28["core/svg.js"]
+  n65["packs/anime/rig/outfits/shell.js"] --> n58["packs/anime/rig/constants.js"]
+  n67["packs/anime/rig/outfits/shirt.js"] --> n28["core/svg.js"]
+  n49["packs/anime/shots.js"] --> n68["packs/anime/shots/index.js"]
+  n69["packs/anime/shots/camera.js"] --> n28["core/svg.js"]
+  n68["packs/anime/shots/index.js"] --> n28["core/svg.js"]
+  n68["packs/anime/shots/index.js"] --> n15["packs/anime/palette.js"]
+  n68["packs/anime/shots/index.js"] --> n30["packs/anime/backdrops.js"]
+  n68["packs/anime/shots/index.js"] --> n14["packs/anime/rig.js"]
+  n68["packs/anime/shots/index.js"] --> n50["packs/anime/symbols.js"]
+  n68["packs/anime/shots/index.js"] --> n13["packs/anime/timing.js"]
+  n68["packs/anime/shots/index.js"] --> n69["packs/anime/shots/camera.js"]
+  n68["packs/anime/shots/index.js"] --> n70["packs/anime/shots/staging.js"]
+  n68["packs/anime/shots/index.js"] --> n71["packs/anime/shots/layers.js"]
+  n71["packs/anime/shots/layers.js"] --> n28["core/svg.js"]
+  n70["packs/anime/shots/staging.js"] --> n69["packs/anime/shots/camera.js"]
+  n50["packs/anime/symbols.js"] --> n72["packs/anime/symbols/index.js"]
+  n73["packs/anime/symbols/bird.js"] --> n28["core/svg.js"]
+  n72["packs/anime/symbols/index.js"] --> n74["packs/anime/symbols/snow.js"]
+  n72["packs/anime/symbols/index.js"] --> n75["packs/anime/symbols/petal.js"]
+  n72["packs/anime/symbols/index.js"] --> n76["packs/anime/symbols/letter.js"]
+  n72["packs/anime/symbols/index.js"] --> n77["packs/anime/symbols/star.js"]
+  n72["packs/anime/symbols/index.js"] --> n73["packs/anime/symbols/bird.js"]
+  n72["packs/anime/symbols/index.js"] --> n78["packs/anime/symbols/lantern.js"]
+  n78["packs/anime/symbols/lantern.js"] --> n28["core/svg.js"]
+  n76["packs/anime/symbols/letter.js"] --> n28["core/svg.js"]
+  n75["packs/anime/symbols/petal.js"] --> n28["core/svg.js"]
+  n74["packs/anime/symbols/snow.js"] --> n28["core/svg.js"]
+  n77["packs/anime/symbols/star.js"] --> n28["core/svg.js"]
+  n13["packs/anime/timing.js"] --> n28["core/svg.js"]
+  n25["render/engine.js"] --> n8["core/project.js"]
+  n79["render/runtime.js"] --> n5["core/timeline.js"]
+  n79["render/runtime.js"] --> n6["core/registry.js"]
+  n79["render/runtime.js"] --> n7["core/compose.js"]
+  n24["render/stills.js"] --> n7["core/compose.js"]
+  n80["render/worker.js"] --> n8["core/project.js"]
+  n80["render/worker.js"] --> n81["render/bundle.js"]
+  n26["studio/build.js"] --> n81["render/bundle.js"]
+  n27["studio/server.js"] --> n8["core/project.js"]
+  n27["studio/server.js"] --> n26["studio/build.js"]
+  n82["p/afterglow/project.mjs"] --> n2["creative/project.js"]
+  n82["p/afterglow/project.mjs"] --> n83["p/afterglow/creative.mjs"]
+  n84["p/paper_lanterns/project.mjs"] --> n2["creative/project.js"]
+  n84["p/paper_lanterns/project.mjs"] --> n85["p/paper_lanterns/creative.mjs"]
+  n86["p/paper_lanterns_ep1/episode.mjs"] --> n17["creative/episode.js"]
+  n87["p/paper_lanterns_ep1/project.mjs"] --> n86["p/paper_lanterns_ep1/episode.mjs"]
+  n88["p/signal/art/antenna_field.js"] --> n28["core/svg.js"]
+  n88["p/signal/art/antenna_field.js"] --> n89["p/signal/art/common.js"]
+  n90["p/signal/art/carrier_scope.js"] --> n28["core/svg.js"]
+  n90["p/signal/art/carrier_scope.js"] --> n89["p/signal/art/common.js"]
+  n89["p/signal/art/common.js"] --> n28["core/svg.js"]
+  n91["p/signal/art/dawn_dish.js"] --> n28["core/svg.js"]
+  n91["p/signal/art/dawn_dish.js"] --> n89["p/signal/art/common.js"]
+  n92["p/signal/art/radio_room.js"] --> n28["core/svg.js"]
+  n92["p/signal/art/radio_room.js"] --> n89["p/signal/art/common.js"]
+  n93["p/signal/pack.js"] --> n89["p/signal/art/common.js"]
+  n93["p/signal/pack.js"] --> n92["p/signal/art/radio_room.js"]
+  n93["p/signal/pack.js"] --> n90["p/signal/art/carrier_scope.js"]
+  n93["p/signal/pack.js"] --> n88["p/signal/art/antenna_field.js"]
+  n93["p/signal/pack.js"] --> n91["p/signal/art/dawn_dish.js"]
+  n94["p/signal/project.mjs"] --> n95["p/signal/screenplay.js"]
+  n94["p/signal/project.mjs"] --> n93["p/signal/pack.js"]
+  n96["p/the_last_light/project.mjs"] --> n97["p/the_last_light/screenplay.js"]
+  n96["p/the_last_light/project.mjs"] --> n98["p/the_last_light/pack.js"]
+  n99["tests/acting.test.mjs"] --> n1["creative/kit.js"]
+  n99["tests/acting.test.mjs"] --> n14["packs/anime/rig.js"]
+  n99["tests/acting.test.mjs"] --> n15["packs/anime/palette.js"]
+  n99["tests/acting.test.mjs"] --> n2["creative/project.js"]
+  n99["tests/acting.test.mjs"] --> n5["core/timeline.js"]
+  n99["tests/acting.test.mjs"] --> n6["core/registry.js"]
+  n99["tests/acting.test.mjs"] --> n7["core/compose.js"]
+  n100["tests/checks.test.mjs"] --> n20["checks.js"]
+  n101["tests/creative.test.mjs"] --> n1["creative/kit.js"]
+  n101["tests/creative.test.mjs"] --> n2["creative/project.js"]
+  n101["tests/creative.test.mjs"] --> n3["packs/anime/index.js"]
+  n101["tests/creative.test.mjs"] --> n5["core/timeline.js"]
+  n101["tests/creative.test.mjs"] --> n6["core/registry.js"]
+  n101["tests/creative.test.mjs"] --> n7["core/compose.js"]
+  n101["tests/creative.test.mjs"] --> n8["core/project.js"]
+  n102["tests/episode.test.mjs"] --> n1["creative/kit.js"]
+  n102["tests/episode.test.mjs"] --> n29["creative/series.js"]
+  n102["tests/episode.test.mjs"] --> n17["creative/episode.js"]
+  n102["tests/episode.test.mjs"] --> n5["core/timeline.js"]
+  n102["tests/episode.test.mjs"] --> n20["checks.js"]
+  n103["tests/fountain.test.mjs"] --> n12["creative/fountain.js"]
+  n103["tests/fountain.test.mjs"] --> n4["creative/scaffold.js"]
+  n103["tests/fountain.test.mjs"] --> n1["creative/kit.js"]
+  n103["tests/fountain.test.mjs"] --> n2["creative/project.js"]
+  n103["tests/fountain.test.mjs"] --> n5["core/timeline.js"]
+  n104["tests/kit.test.mjs"] --> n1["creative/kit.js"]
+  n105["tests/modularity.test.mjs"] --> n10["tools/audit.js"]
+  n106["tests/render_mux.test.mjs"] --> n25["render/engine.js"]
+  n107["tests/scaffold.test.mjs"] --> n4["creative/scaffold.js"]
+  n107["tests/scaffold.test.mjs"] --> n8["core/project.js"]
+  n107["tests/scaffold.test.mjs"] --> n1["creative/kit.js"]
+  n108["tests/staging.test.mjs"] --> n1["creative/kit.js"]
+  n108["tests/staging.test.mjs"] --> n2["creative/project.js"]
+  n108["tests/staging.test.mjs"] --> n5["core/timeline.js"]
+  n108["tests/staging.test.mjs"] --> n6["core/registry.js"]
+  n108["tests/staging.test.mjs"] --> n7["core/compose.js"]
+  n108["tests/staging.test.mjs"] --> n14["packs/anime/rig.js"]
+  n108["tests/staging.test.mjs"] --> n15["packs/anime/palette.js"]
+  n109["tests/timing.test.mjs"] --> n1["creative/kit.js"]
+  n109["tests/timing.test.mjs"] --> n13["packs/anime/timing.js"]
+  n109["tests/timing.test.mjs"] --> n2["creative/project.js"]
+  n109["tests/timing.test.mjs"] --> n5["core/timeline.js"]
+  n109["tests/timing.test.mjs"] --> n6["core/registry.js"]
+  n109["tests/timing.test.mjs"] --> n7["core/compose.js"]
+  n110["tools/build.js"] --> n19["tools/timeline.js"]
+  n110["tools/build.js"] --> n111["tools/serve.js"]
+  n110["tools/build.js"] --> n112["tools/srt.js"]
+  n113["tools/craft_lab.js"] --> n8["core/project.js"]
+  n113["tools/craft_lab.js"] --> n7["core/compose.js"]
+  n114["tools/render.js"] --> n19["tools/timeline.js"]
+  n112["tools/srt.js"] --> n19["tools/timeline.js"]
+  n115["tools/still.js"] --> n19["tools/timeline.js"]
+  n116["tools/test.js"] --> n19["tools/timeline.js"]
 ```
 
 Edges are also listed in the tables above; the Mermaid view is for a quick visual
@@ -462,7 +625,7 @@ build.py ──► mixer.py (voice stem, ducking, mix)
 
 ```
 experiments/
-  exp_audio_determinism.py  exp_audio_determinism_v2.py  exp_av_sync.py  exp_creative_layer.mjs  exp_determinism.mjs  exp_ducking.py  exp_font_dependency.py  exp_legacy_parity.py  exp_phase2_craft.mjs  exp_phase3_episode.mjs  exp_render_bench.mjs  exp_render_v2_bench.mjs  exp_svg_profile.mjs  exp_threejs_eval.mjs  exp_tts_voices.py  exp_voice_bakeoff.py  exp_worker_scaling.mjs  voice_bakeoff_asr.py
+  exp_audio_determinism.py  exp_audio_determinism_v2.py  exp_av_sync.py  exp_creative_layer.mjs  exp_determinism.mjs  exp_ducking.py  exp_font_dependency.py  exp_legacy_parity.py  exp_modularity_audit.mjs  exp_phase2_craft.mjs  exp_phase3_episode.mjs  exp_render_bench.mjs  exp_render_v2_bench.mjs  exp_svg_profile.mjs  exp_threejs_eval.mjs  exp_tts_voices.py  exp_voice_bakeoff.py  exp_worker_scaling.mjs  voice_bakeoff_asr.py
 film/
   the_last_light.js
 lumen/
@@ -481,6 +644,18 @@ lumen/creative/
   episode.js  fountain.js  kit.js  project.js  scaffold.js  series.js
 lumen/packs/anime/
   backdrops.js  index.js  palette.js  rig.js  shots.js  symbols.js  timing.js
+lumen/packs/anime/backdrops/
+  abstract.js  classroom.js  hill.js  index.js  nightcity.js  rooftop.js  room.js  seaside.js  shared.js  sky.js  skyline.js  street.js  train.js  weather.js
+lumen/packs/anime/backdrops/shrine/
+  gate.js  hall.js  index.js  props.js
+lumen/packs/anime/rig/
+  acting.js  appearance.js  arms.js  back.js  character.js  constants.js  eyes.js  hair.js  index.js  mouth.js
+lumen/packs/anime/rig/outfits/
+  coat.js  dress.js  hoodie.js  index.js  sailor.js  shell.js  shirt.js
+lumen/packs/anime/shots/
+  camera.js  index.js  layers.js  staging.js
+lumen/packs/anime/symbols/
+  bird.js  index.js  lantern.js  letter.js  petal.js  snow.js  star.js
 lumen/render/
   bundle.js  engine.js  runtime.js  stills.js  worker.js
 lumen/studio/
@@ -512,9 +687,9 @@ src/studio/
 studio/
   studio.bundle.js
 tests/
-  acting.test.mjs  checks.test.mjs  creative.test.mjs  episode.test.mjs  fountain.test.mjs  kit.test.mjs  render_mux.test.mjs  scaffold.test.mjs  scorepack.test.mjs  staging.test.mjs  timing.test.mjs
+  acting.test.mjs  checks.test.mjs  creative.test.mjs  episode.test.mjs  fountain.test.mjs  kit.test.mjs  modularity.test.mjs  render_mux.test.mjs  scaffold.test.mjs  scorepack.test.mjs  staging.test.mjs  timing.test.mjs
 tools/
-  build.js  compile.js  graph.js  render.js  serve.js  srt.js  still.js  test.js  timeline.js
+  audit.js  build.js  compile.js  craft_lab.js  graph.js  render.js  serve.js  srt.js  still.js  test.js  timeline.js
 ```
 
 ## 7. Evidence & outputs map
@@ -539,6 +714,9 @@ Build outputs live in `out/<slug>/` (see `pipeline.md` P6 for the layout).
 | `out/experiments/font_dependency.json` | system font resolution/dependency | yes (2971 B) |
 | `out/experiments/determinism.json` | v1 frame determinism baseline | yes (2873 B) |
 | `out/experiments/phase2_craft.json` | Phase 2 craft: timing tokens, acting/visemes, 1,200 backdrops, staging/outfits, Fountain, animatic, score checks, Paper Lanterns 1080p pilot, `-shortest` edge | yes (55985 B) |
+| `out/experiments/phase3_episode.json` | Phase 3: episode compiler/report/layout, MuxGuard, strict checks, cached rebuild, legacy guard, Paper Lanterns Episode One pilot | yes (21478 B) |
+| `out/experiments/threejs_eval.json` | Three.js viability + procedural craft/skills survey (read-only snapshot + software WebGL2 probe) | yes (25105 B) |
+| `out/experiments/modularity_audit.json` | Anime pack modularity/purity/import/cycle audit (53 modules; advisory large non-pack files) | yes (2089 B) |
 
 Published legacy artifacts whose SHA-256 must never change:
 `out/the_last_light.mp4`, `out/audio/the_last_light_master.wav`, `out/audio/premaster.wav`,
@@ -556,6 +734,8 @@ node tools/test.js --strict                    # legacy smoke suite (36 checks, 
 node bin/lumen check the_last_light            # legacy published film (41 pass / 3 skip)
 node experiments/exp_phase2_craft.mjs          # Phase 2 craft evidence
 node experiments/exp_creative_layer.mjs        # Phase 1 evidence (cached build)
+node experiments/exp_modularity_audit.mjs       # modularity/purity audit evidence
+npm run audit                                  # static pack audit (ceiling 220 lines)
 ```
 
-Current source inventory: **131 files** (92 JS, 39 Python), **32742 lines**.
+Current source inventory: **181 files** (142 JS, 39 Python), **34265 lines**.

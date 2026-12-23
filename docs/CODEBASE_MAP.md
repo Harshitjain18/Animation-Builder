@@ -20,10 +20,12 @@ are cheap and editing a pack/kit/project invalidates exactly what changed.
    checks). New fields must be additive; breaking changes bump versions + ADR.
 2. `docs/CODEBASE_GRAPH.md` — module index + change map.
 3. `lumen/creative/kit.js` — how creator intent becomes normalized scenes/shots/audio.
-4. `lumen/packs/anime/shots.js` → `rig.js` → `backdrops.js` → `symbols.js` — how a shot
-   composes. All pure functions of `ctx = { t, lt, dur, shot, scene, tl, tg, W, H, style }`;
-   `art` is the per-shot direction bag (framing, setting, time, weather, focus, cast, moods,
-   pose, gestures, timing tokens…).
+4. `lumen/packs/anime/shots/index.js` → `rig/index.js` → `backdrops/index.js` →
+   `symbols/index.js` — how a shot composes (top-level `shots.js`/`rig.js`/`backdrops.js`/
+   `symbols.js` are 2-line compatibility facades). All pure functions of
+   `ctx = { t, lt, dur, shot, scene, tl, tg, W, H, style }`; `art` is the per-shot
+   direction bag (framing, setting, time, weather, focus, cast, moods, pose, gestures,
+   timing tokens…).
 5. `lumen/core/compose.js` + `lumen/core/svg.js` — frame wrapper, subtitle overlay, SVG
    primitives. `svg.js` has `ease`, `hash`, `noise1`, `seededArray`, `smoothstep`, gradients.
 6. `lumen/cli.js` build stages + fingerprints; `lumen/render/engine.js` worker pool.
@@ -36,7 +38,7 @@ are cheap and editing a pack/kit/project invalidates exactly what changed.
 |---|---|---|
 | Creative Kit | `lumen/creative/kit.js` | Pure ESM. Collects **all** problems into `CreativeError`. Auto timing uses `estimateSpeech`; explicit `at` skips fit check. |
 | Kit → manifest | `lumen/creative/project.js` | Binds `createAnimePack(kit.cast)`; engine never imports kit/pack by name. |
-| Anime pack | `lumen/packs/anime/*` | `index.js` factory; `palette.js` (`an-` namespaced defs); `shots.js` staging/camera/effects; `rig.js` bust rig; `backdrops.js` procedural worlds; `symbols.js` inserts. No ids may repeat within one frame. |
+| Anime pack | `lumen/packs/anime/{backdrops,rig,shots,symbols}/` + flat `palette.js`, `timing.js`, `index.js` | Folder modules (ceiling 220 lines each, audited); `shots/` staging/camera/effects; `rig/` character/face/hair/arms/outfits; `backdrops/` procedural worlds + shared sky/weather/shrine; `symbols/` one module per insert. Top-level `shots.js`/`rig.js`/`backdrops.js`/`symbols.js` re-export only for compatibility. No ids may repeat within one frame. |
 | Fountain / helpers | `lumen/creative/fountain.js`; `scaffoldFromKit` in `lumen/creative/scaffold.js`; CLI glue in `lumen/cli.js` (`import`, `animatic`) | Text format → raw kit fragment → normal kit path; animatic reuses render engine options. |
 | Timing & acting | `lumen/packs/anime/timing.js`, `rig.js`, `shots.js` | Pure phase interpreter (`hold/anticipation/action/impact/settle`); 8 poses, 6 gestures, 6 gazes, 5 eye states, Rhubarb mouth shapes; timing/acting fields normalized by kit into `shot.art`. |
 | Timeline | `lumen/core/timeline.js` | `compileScreenplay` is simple and film-agnostic; `attachVoiceManifest` attaches envelopes/words and flags overruns. |
@@ -70,24 +72,32 @@ compiled dialogue cues onto each shot too, which is what `speechAt` reads).
 ## 5. Extension recipes
 
 - **New kit field**: add enum/normalizer in `kit.js` → pass into `shot.art` → read in
-  `shots.js`/`rig.js` → contract C1 note → test in `tests/kit.test.mjs` / `creative.test.mjs`.
+  `shots/index.js` / `rig/` → contract C1 note → test in `tests/kit.test.mjs` /
+  `creative.test.mjs`.
 - **New setting**: `SETTINGS` + `SETTING_ALIASES` in `kit.js`, `drawBackdrop` switch in
-  `backdrops.js`, `deriveAmbience`/`ambienceTarget` if sound should change, scaffold
-  template/docs, matrix test covers it automatically.
-- **New symbol**: draw function in `symbols.js`, add to `SYMBOL_NAMES` + `symbolSvg`, add
-  to `SYMBOLS` in `kit.js`.
-- **New pose / gesture / expression**: `rig.js` (+ `kit.js` enum) — keep pure SVG and
-  deterministic from `(tg, seed, art)`.
+  `backdrops/index.js` + setting module `backdrops/<name>.js`, `deriveAmbience`/
+  `ambienceTarget` if sound should change, scaffold template/docs, matrix test covers it
+  automatically.
+- **New symbol**: draw function in `symbols/<name>.js`, wire into `symbols/index.js`
+  dispatch + `SYMBOL_NAMES`, add to `SYMBOLS` in `kit.js`.
+- **New pose / gesture / expression**: `rig/arms.js`, `rig/constants.js`, `rig/character.js`
+  (+ `kit.js` enum) — keep pure SVG and deterministic from `(tg, seed, art)`.
+- **Modularity rule**: pack modules stay <=220 lines, pure functions, relative imports
+  only, no unused imports or cycles — run `npm run audit` after adding files.
 - **Timing token**: kit validates and writes numbers into `art.timing` (seconds); the pack
   turns them into deterministic motion curves (no extra engine state).
 - **New score preset**: `lumen/audio/presets/<name>.py` + register in `presets/__init__.py`.
 - **New experiment**: `experiments/exp_<name>.mjs|py` writing `out/experiments/<name>.json`,
   add to `experiments/run_all.sh`, link from `report.md` ADR.
-- **New test**: `tests/<area>.test.mjs` (node:test, no deps) — picked up by `npm run test:core`.
+- **New test**: `tests/<area>.test.mjs` (node:test, no deps) — picked up by `npm run test:core`
+  (12 files / 57 tests after modularity audit).
 
 ## 6. Verification quick reference
 
 See `docs/CODEBASE_GRAPH.md` §8 and `plan.md` for the full list and recorded hashes.
+`npm run audit` statically enforces the anime-pack modularity/purity/import/cycle rules
+and writes no files; `node experiments/exp_modularity_audit.mjs` refreshes the tracked
+evidence `out/experiments/modularity_audit.json`.
 Published legacy hashes must stay unchanged; Afterglow (`out/afterglow/`) is the live
 creative demo and is expected to be rebuilt when the pack changes (it is not a published
 hash artifact, though `out/experiments/*.json` is tracked).
@@ -176,3 +186,36 @@ hash artifact, though `out/experiments/*.json` is tracked).
   `projects/<ep>/episode.mjs` exporting `defineEpisodeProject(...)`, then
   `node bin/lumen build <ep> --strict-check --workers 2 --streaming`; new research/craft
   idea → add to `docs/RESEARCH_CRAFT.md` §9.6 backlog and test only via experiment + ADR.
+
+## 9. Modularization & pack audit (2026-12-24)
+
+The built-in anime pack is now folder-based pure-function modules with thin compatibility
+facades, plus an enforced static audit:
+
+- **Layout (53 `.js` files, 3,287 lines, largest 175 lines):**
+  - `lumen/packs/anime/backdrops/` — `index`, `shared`, `sky`, `skyline`, `rooftop`,
+    `hill`, `room`, `street`, `abstract`, `classroom`, `train`, `seaside`, `nightcity`,
+    `weather`, `shrine/{index,props,hall,gate}`.
+  - `lumen/packs/anime/rig/` — `index`, `constants`, `acting`, `eyes`, `mouth`, `hair`,
+    `character`, `appearance`, `arms`, `back`, `outfits/{index,shell,sailor,coat,hoodie,dress,shirt}`.
+  - `lumen/packs/anime/shots/` — `index`, `camera`, `staging`, `layers`.
+  - `lumen/packs/anime/symbols/` — `index`, `snow`, `petal`, `letter`, `star`, `bird`,
+    `lantern`.
+  - Flat: `index.js`, `palette.js`, `timing.js`. Top-level `backdrops.js`, `rig.js`,
+    `shots.js`, `symbols.js` are compatibility facades (preserve public exports including
+    default export of `shots.js`).
+- **Audit (`tools/audit.js`, wired as `npm run audit`):** enforced on
+  `lumen/packs/anime/**/*.js` only — <=220 lines per module, no classes/top-level
+  mutable state, no clock/random/console/Node/browser globals or dynamic execution, no
+  external/raster assets, relative imports only, all imported/re-exported names exist,
+  no unused imports, no import cycles. Reports advisory non-pack files >400 lines
+  (`lumen/cli.js` 751, `lumen/creative/kit.js` 585, etc. — intentionally not enforced).
+- **Evidence & tests:** `out/experiments/modularity_audit.json` (2,089 B, PASS, 0
+  violations); generated by `experiments/exp_modularity_audit.mjs` (step 18/18 in
+  `experiments/run_all.sh`); `tests/modularity.test.mjs` (3 tests: clean pack, synthetic
+  size/purity/import/cycle violations, deterministic report shape). Full suite **12
+  files / 57 tests pass**. Post-split golden snapshot **581 checks / 0 mismatches**
+  against the pre-split 580-key SVG oracle (all backdrops/weather, palette defs, symbols
+  and 4 projects × 3 frames per shot).
+- **No behavior change:** `palette.js` expanded key set was preserved through the split;
+  published legacy artifacts untouched (5/5 hashes verified).
