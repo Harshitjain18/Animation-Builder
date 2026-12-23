@@ -13,7 +13,11 @@ import { createAnimePack, ANIME_PACK_VERSION } from '../packs/anime/index.js';
  * a normal manifest whose visual pack is the built-in anime pack bound to the cast.
  */
 export function defineCreativeProject(rawKit) {
-  const kit = normalizeCreativeKit(rawKit);
+  return manifestFromKit(normalizeCreativeKit(rawKit));
+}
+
+/** Build a normal project manifest from an already-normalized Creative Kit. */
+export function manifestFromKit(kit) {
   return {
     slug: kit.slug,
     title: kit.title,

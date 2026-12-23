@@ -30,6 +30,7 @@ import { attachShutdown } from './studio/server.js';
 import { runChecks } from './checks.js';
 import { scaffoldProject, scaffoldFromKit, doctorReport } from './creative/scaffold.js';
 import { parseFountain } from './creative/fountain.js';
+import { buildEpisodeReport } from './creative/episode.js';
 
 const PYTHON = process.env.LUMEN_PYTHON || 'python3';
 const ALL_STAGES = ['compile', 'voice', 'audio', 'studio', 'srt', 'stills', 'render'];
@@ -50,6 +51,7 @@ Commands:
   animatic <slug>                  fast low-res timing preview (12 fps, half scale, audio muxed)
       --out FILE --fps N --scale S --crf N --preset NAME --quality N --workers N
       --no-mux --no-subs
+  episode <slug> [--json]          write/print episode segment and chapter report
   doctor [--json]                  check local toolchain (node/python/ffmpeg/chrome/TTS/fonts)
   build <slug> [stages...]         compile -> voice -> audio -> studio -> srt -> stills -> render
       --out DIR                    output directory (defaults to the project's outDir)
@@ -353,6 +355,24 @@ async function cmdAnimatic(args) {
   return 0;
 }
 
+async function cmdEpisode(args) {
+  const slug = args._[0];
+  if (!slug) throw new Error('usage: lumen episode <slug> [--json]');
+  const state = await loadProject(slug, absOut(args) ? { outDir: absOut(args) } : {});
+  if (!state.project.episode) throw new Error(`project "${state.project.slug}" is not an episode (no project.episode descriptor)`);
+  const report = buildEpisodeReport(state.tl, state.project.episode, state.project);
+  fs.mkdirSync(path.dirname(state.paths.episodeReport), { recursive: true });
+  fs.writeFileSync(state.paths.episodeReport, JSON.stringify(report, null, 1));
+  if (args.json) { console.log(JSON.stringify(report, null, 1)); return 0; }
+  console.log(`[episode] ${report.slug} — ${report.title}`);
+  console.log(`  ${report.duration}s, ${report.frames} frames, ${report.format.width}x${report.format.height} @ ${report.format.fps} fps, ${report.scenes} scenes, ${report.shots} shots, ${report.cues} cues`);
+  for (const s of report.segments) {
+    console.log(`  ${String(s.start).padStart(7)}–${String(s.end).padEnd(7)} ${s.kind.padEnd(9)} ${s.id.padEnd(14)} ${String(s.duration).padEnd(7)} ${s.title}`);
+  }
+  console.log(`  chapters: ${report.chapters.length} -> ${path.relative(state.root, state.paths.episodeReport)}`);
+  return 0;
+}
+
 async function cmdDoctor(args) {
   const report = doctorReport({ root: REPO_ROOT });
   if (args.json) { console.log(JSON.stringify(report, null, 1)); return report.ok ? 0 : 1; }
@@ -415,11 +435,21 @@ async function cmdBuild(args) {
   const reload = async () => { state = await loadProject(slug, loadOpts); return state; };
 
   // ---- 1. compile
+  const writeEpisodeReport = () => {
+    if (!state.project.episode) return null;
+    const rep = buildEpisodeReport(state.tl, state.project.episode, state.project);
+    fs.mkdirSync(path.dirname(state.paths.episodeReport), { recursive: true });
+    fs.writeFileSync(state.paths.episodeReport, JSON.stringify(rep, null, 1));
+    return rep;
+  };
+  const compileOutputs = () => [state.paths.timelineBase, ...(state.project.episode ? [state.paths.episodeReport] : [])];
   let compileFp = compileFingerprint(state);
   if (wantStage(args, 'compile')) {
-    await stage('compile', compileFp, () => [state.paths.timelineBase], async () => {
+    await stage('compile', compileFp, compileOutputs, async () => {
       const base = saveTimelineBase(state);
       console.log(`  timeline: ${base.duration}s, ${base.scenes.length} scenes, ${base.cues.length} cues, ${base.sfx.length} sfx`);
+      const rep = writeEpisodeReport();
+      if (rep) console.log(`  episode: ${rep.segments.length} segments, ${rep.chapters.length} chapters -> ${path.relative(state.root, state.paths.episodeReport)}`);
     });
     await reload();
     compileFp = compileFingerprint(state);
@@ -429,7 +459,8 @@ async function cmdBuild(args) {
     if (!fs.existsSync(state.paths.timelineBase)) {
       console.log('[build] timeline.base.json missing; running compile stage');
       saveTimelineBase(state);
-      recordStage(manifest, 'compile', compileFp, state.outDir, [state.paths.timelineBase]);
+      writeEpisodeReport();
+      recordStage(manifest, 'compile', compileFp, state.outDir, compileOutputs());
       saveBuildManifest(manifestPath, manifest);
       await reload();
     }
@@ -690,6 +721,7 @@ async function main(argv = process.argv.slice(2)) {
       case 'new': return await cmdNew(args);
       case 'import': return await cmdImport(args);
       case 'animatic': return await cmdAnimatic(args);
+      case 'episode': return await cmdEpisode(args);
       case 'doctor': return await cmdDoctor(args);
       case 'build': return await cmdBuild(args);
       case 'render': return await cmdRender(args);

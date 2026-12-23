@@ -9,6 +9,7 @@ import { spawnSync } from 'child_process';
 import { renderFrame, shotAt } from './core/compose.js';
 import { buildSrt } from './core/srt.js';
 import { outputsValid } from './core/cache.js';
+import { validateEpisodeLayout, buildEpisodeReport } from './creative/episode.js';
 
 export const CHECK_SECTIONS = ['timeline', 'svg', 'voice', 'audio', 'delivery', 'build'];
 
@@ -93,6 +94,18 @@ export function runChecks(state, opts = {}) {
   ok('scenes and shots are contiguous to the end',
     flat.every((f, i) => Math.abs(f.shot.start - (i ? flat[i - 1].shot.end : 0)) < 1e-6) &&
     Math.abs(flat.at(-1).shot.end - tl.duration) < 1e-6, '', 'timeline');
+  const episode = project.episode;
+  if (episode) {
+    const epProblems = validateEpisodeLayout(tl, episode);
+    ok('episode segments cover the timeline contiguously', epProblems.length === 0,
+      epProblems.length ? epProblems.slice(0, 3).join('; ') : `${episode.segments.length} segments`, 'timeline');
+    if (episode.targetDuration) {
+      const delta = Math.abs(tl.duration - episode.targetDuration);
+      const tol = Math.max(1, episode.targetDuration * 0.02);
+      ok(`episode runtime is within tolerance of ${fmtDur(episode.targetDuration)} target`, delta <= tol,
+        `${tl.duration}s (${delta.toFixed(2)}s off, tolerance ${tol.toFixed(2)}s)`, 'timeline');
+    }
+  }
   ok('every cue has speaker, text and subtitle',
     tl.cues.every((c) => c.speaker && tl.cast?.[c.speaker] && c.text && c.subtitle), '', 'timeline');
   const hasVoice = fs.existsSync(paths.voiceManifest);
@@ -278,6 +291,19 @@ export function runChecks(state, opts = {}) {
         `${n} cues, ${Buffer.byteLength(text)} bytes`, 'delivery');
       ok('SRT matches compiler output', text === expected, '', 'delivery');
     } else skip('SRT generated', 'missing', 'delivery');
+  }
+  if (episode) {
+    if (fs.existsSync(paths.episodeReport)) {
+      let rep = null;
+      try { rep = JSON.parse(fs.readFileSync(paths.episodeReport, 'utf8')); } catch { /* reported below */ }
+      const expected = buildEpisodeReport(tl, episode, project);
+      const same = rep && rep.slug === expected.slug && rep.duration === expected.duration &&
+        rep.frames === expected.frames &&
+        JSON.stringify(rep.segments) === JSON.stringify(expected.segments) &&
+        JSON.stringify(rep.chapters) === JSON.stringify(expected.chapters);
+      ok('episode report matches timeline segments and chapters', !!same,
+        rep ? `${expected.segments.length} segments, ${expected.chapters.length} chapters` : 'invalid JSON', 'delivery');
+    } else skip('episode report generated', 'missing', 'delivery');
   }
   if (fs.existsSync(paths.studioBundle)) {
     const b = fs.readFileSync(paths.studioBundle, 'utf8');

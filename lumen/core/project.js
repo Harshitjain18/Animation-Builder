@@ -39,6 +39,7 @@ export function outputPaths(project, outDirAbs) {
     loudness: path.join(audioDir, 'loudness_curve.json'),
     sfxSchedule: path.join(audioDir, 'sfx_schedule.json'),
     timelineBase: path.join(out, 'timeline.base.json'),
+    episodeReport: path.join(out, 'reports', 'episode.json'),
     srt: path.join(out, `${slug}.srt`),
     mp4: path.join(out, `${slug}.mp4`),
     videoOnly: path.join(out, `${slug}_video.mp4`),
